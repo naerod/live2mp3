@@ -120,8 +120,9 @@
     color:var(--fg);font-weight:500;margin-top:4px;width:fit-content}
   .album .date-pill .material-symbols-outlined{font-size:13px;color:var(--muted)}
   /* Filtre panel */
+  /* Fermé : marge négative qui absorbe une partie du gap de .toolbar (barre → grille = 16 px au lieu de 32). */
   .filter-panel{display:flex;background:var(--card);border:1px solid var(--border);
-    border-radius:12px;padding:0 16px;margin-top:0;gap:12px;flex-wrap:wrap;align-items:flex-end;
+    border-radius:12px;padding:0 16px;margin-top:-16px;gap:12px;flex-wrap:wrap;align-items:flex-end;
     max-height:0;opacity:0;overflow:hidden;visibility:hidden;border-width:0;transform:translateY(-6px);
     transition:max-height .28s ease,opacity .2s ease,transform .28s ease,padding .28s ease,
       margin .28s ease,visibility 0s linear .28s}
@@ -375,7 +376,6 @@
 
 // ── Langue ────────────────────────────────────────────────────────────────
 function setLang(l){localStorage.setItem("l2m-lang",l);
-  const _ll=document.getElementById("lang-label");if(_ll)_ll.textContent=l.toUpperCase();
   if(window.applyI18n)applyI18n(l);
   const _h=document.querySelector(".hero h1");if(_h)_h.textContent=T[l].hero_title;
   const _s=document.querySelector(".hero p");if(_s)_s.textContent=T[l].hero_sub;

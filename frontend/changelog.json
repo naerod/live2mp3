@@ -2,6 +2,28 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.28.3",
+      "date": "2026-11-08",
+      "title": {
+        "fr": "Navigation entre albums et réglages d'affichage",
+        "en": "Album navigation and display tweaks"
+      },
+      "fr": [
+        "Les flèches album précédent / suivant suivent l'ordre de la grille et ne restent plus grisées.",
+        "Passage d'un album à l'autre en glissement ; sur mobile, balayer l'écran change d'album.",
+        "Setlists longues sur deux colonnes.",
+        "Langue : bascule FR / EN, la langue active mise en avant.",
+        "Plus de décalage de la page quand la barre de défilement apparaît ; filtres plus proches des albums."
+      ],
+      "en": [
+        "The previous / next album arrows follow the grid order and no longer stay greyed out.",
+        "Albums slide from one to the next; on mobile, swipe to change album.",
+        "Long setlists on two columns.",
+        "Language: FR / EN switch, with the active language highlighted.",
+        "The page no longer shifts when the scrollbar appears; filters sit closer to the albums."
+      ]
+    },
+    {
       "v": "1.28.2",
       "date": "2026-11-05",
       "title": {

@@ -107,6 +107,8 @@
   .setlist li{display:flex;align-items:center;gap:10px;padding:6px 0;
     border-bottom:1px solid var(--border);font-size:13.5px}
   .setlist li:last-child{border-bottom:none}
+  /* Essai preprod : setlist longue sur 2 colonnes (lecture de haut en bas, colonne par colonne). */
+  @media(min-width:720px){.setlist.two-col{columns:2;column-gap:32px}.setlist.two-col li{break-inside:avoid}}
   .setlist li .n{color:var(--accent);font-variant-numeric:tabular-nums;min-width:22px;font-weight:600}
   .setlist li .tt{flex:1}
   .setlist li a{color:var(--muted);display:flex}
@@ -612,7 +614,7 @@ const t=k=>{const v=(T[L()]||T.fr)[k];return typeof v==='function'?v:v||k;};
 function setLang(l){
   localStorage.setItem('l2m-lang',l);
   document.documentElement.lang=l;
-  const _ll=document.getElementById('lang-label');if(_ll)_ll.textContent=l.toUpperCase();
+  
   document.getElementById('t-back').textContent=t('back');
   const mg=document.getElementById('t-manage');if(mg)mg.textContent=t('manage');
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
@@ -778,7 +780,7 @@ function renderAlbum(d){
     ${videoSectionHtml(d)}
     <div class="sec">
       <h3>${t('setlist')}</h3>
-      <ul class="setlist">${set||'<li style="color:var(--muted)">—</li>'}</ul>
+      <ul class="setlist${(d.tracks||[]).length>6?' two-col':''}">${set||'<li style="color:var(--muted)">—</li>'}</ul>
       ${d.setlistfm_url?`<p class="setlist-credit">${t('setlist_src')} <a href="${d.setlistfm_url}" target="_blank" rel="noopener">setlist.fm</a></p>`:''}
     </div>
     <div class="sec" id="sec-comments"></div>
@@ -1675,42 +1677,60 @@ async function initAlbumNav(){
   const prev=document.getElementById('nav-prev');
   const next=document.getElementById('nav-next');
   if(!prev||!next)return;
-  try{
-    _navData=await fetch(`/api/catalogue/${slug}/nav`).then(r=>r.json());
-  }catch(e){return;}
+  // Ordre de la grille d'où l'on vient (tri + filtres de la vitrine) ; sinon ordre d'import du serveur.
+  let slugs=null;
+  try{slugs=JSON.parse(sessionStorage.getItem('l2m-album-nav')||'null')?.slugs;}catch(e){}
+  const i=Array.isArray(slugs)?slugs.indexOf(slug):-1;
+  if(i>=0)_navData={prev:slugs[i-1]||null,next:slugs[i+1]||null};
+  else try{_navData=await fetch(`/api/catalogue/${slug}/nav`).then(r=>r.json());}catch(e){return;}
   prev.classList.add('visible');
   next.classList.add('visible');
-  if(!_navData.prev)prev.classList.add('disabled');
-  if(!_navData.next)next.classList.add('disabled');
+  prev.classList.toggle('disabled',!_navData.prev);
+  next.classList.toggle('disabled',!_navData.next);
 }
 
+// Glissement horizontal : l'album sort du côté opposé à la direction, le suivant entre par l'autre bord.
+const _slide=(el,from,to,ms,easing)=>el.animate([from,to],{duration:ms,easing,fill:'forwards'}).finished;
+const _noMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let _navBusy=false;
+async function swapAlbum(dir,load){
+  const m=document.querySelector('main'), d=_noMotion()?0:48*dir;
+  await _slide(m,{transform:'none',opacity:1},{transform:`translateX(${-d}px)`,opacity:0},140,'ease-in');
+  window.scrollTo(0,0);
+  await load();
+  await initAlbumNav();
+  await _slide(m,{transform:`translateX(${d}px)`,opacity:0},{transform:'none',opacity:1},200,'ease-out');
+  m.getAnimations().forEach(a=>a.cancel());
+}
 async function navAlbum(dir){
   const target=dir===-1?_navData.prev:_navData.next;
-  if(!target)return;
-  const _m=document.querySelector('main');
-  _m.style.transition='opacity .2s ease';
-  _m.style.opacity='0';
-  await new Promise(r=>setTimeout(r,200));
-  history.pushState(null,'','/album/'+target);
-  slug=target;
-  window.scrollTo(0,0);
-  _m.style.transition='none';
-  _m.style.opacity='0';
-  await loadContent();
-  await initAlbumNav();
-  _m.style.transition='opacity .25s ease';
-  _m.style.opacity='1';
+  if(!target||_navBusy)return;
+  _navBusy=true;
+  try{
+    await swapAlbum(dir,async()=>{history.pushState(null,'','/album/'+target);slug=target;await loadContent();});
+  }finally{_navBusy=false;}
 }
+
+// Mobile : balayage horizontal = album précédent / suivant (les flèches sont masquées sous 860 px).
+(()=>{
+  let x0=null,y0=0;
+  const scrollsX=(el)=>{for(;el&&el!==document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowX))return true;}return false;};
+  document.addEventListener('touchstart',e=>{
+    const t=e.touches[0];
+    x0=(e.touches.length===1&&!e.target.closest('input,textarea,select,audio,video,.modal,[role="dialog"]')&&!scrollsX(e.target))?t.clientX:null;y0=t.clientY;
+  },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(x0===null)return;
+    const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))navAlbum(dx<0?1:-1);
+  },{passive:true});
+})();
 
 loadPage();
 setTimeout(initAlbumNav, 0);
 window.addEventListener('popstate',async()=>{
   slug=decodeURIComponent((location.pathname.split('/album/')[1]||'').replace(/\/$/,''));
-  const _m=document.querySelector('main');
-  _m.style.transition='none';_m.style.opacity='0';
-  await loadContent();
-  await initAlbumNav();
-  _m.style.transition='opacity .25s ease';_m.style.opacity='1';
+  await swapAlbum(0,loadContent);
 });
 </script>
   <button class="album-nav-btn prev" id="nav-prev" onclick="navAlbum(-1)" title="Album précédent" aria-label="Album précédent"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
