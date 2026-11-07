@@ -325,14 +325,15 @@
   /* Navigation prev/next album */
   .album-nav-btn{position:fixed;top:50%;transform:translateY(-50%);z-index:900;
     width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--border);
-    display:none;align-items:center;justify-content:center;cursor:pointer;
+    display:none;align-items:center;justify-content:center;cursor:pointer;padding:0;
     transition:background .15s,opacity .15s;box-shadow:0 4px 16px rgba(0,0,0,.3)}
   .album-nav-btn.visible{display:flex}
   .album-nav-btn.disabled{opacity:.3;cursor:default;pointer-events:none}
   .album-nav-btn:hover:not(.disabled){background:var(--border)}
   .album-nav-btn.prev{left:14px}
   .album-nav-btn.next{right:14px}
-  .album-nav-btn .material-symbols-outlined{font-size:28px}
+  /* Icône seule : boîte carrée sans marge du bouton, sinon le glyphe déborde et se décentre selon le zoom. */
+  .album-nav-btn .material-symbols-outlined{display:block;font-size:28px;width:28px;height:28px;line-height:1}
   @media(max-width:860px){.album-nav-btn{display:none!important}}
   .tcv2-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;display:none;align-items:center;justify-content:center}
   .tcv2-overlay.open{display:flex}
