@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.28.5",
+      "date": "2026-11-08",
+      "title": {"fr": "Flèches centrées", "en": "Centred arrows"},
+      "fr": ["Les flèches album précédent / suivant sont centrées dans leur bouton, quel que soit le zoom de l'écran."],
+      "en": ["The previous / next album arrows are centred in their button, whatever the screen zoom."]
+    },
+    {
       "v": "1.28.4",
       "date": "2026-11-08",
       "title": {"fr": "Sélection plus lisible", "en": "Clearer selection"},
