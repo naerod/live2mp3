@@ -142,6 +142,8 @@ const L2M = (function () {
   function getTheme() { return document.documentElement.dataset.theme || localStorage.getItem("l2m-theme") || "dark"; }
   function applyTheme(x) { document.documentElement.dataset.theme = x; localStorage.setItem("l2m-theme", x); }
   function getLang() { return localStorage.getItem("l2m-lang") || "fr"; }
+  // Bascule à 2 langues : FR et EN visibles, la langue active mise en avant.
+  function langSeg(l) { return ["fr", "en"].map(c => `<span${c === l ? ' class="on"' : ""}>${c.toUpperCase()}</span>`).join(""); }
   function applyLang(l) { localStorage.setItem("l2m-lang", l); document.documentElement.lang = l; }
 
   /* ---------------- Fenêtre de choix d'import ---------------- */
@@ -380,7 +382,7 @@ const L2M = (function () {
       <a class="brand" href="/"><img class="brand-icon" src="/static/favicon.svg" alt="" width="24" height="24"> live2mp3</a>
       <div class="tools">
         <button id="import-btn" class="icon-btn" data-hk-aria="import"><span class="material-symbols-outlined" aria-hidden="true">library_add</span><span data-hk="import"></span></button>
-        <button id="lang" class="icon-btn"><span class="material-symbols-outlined">translate</span><span id="lang-label"></span></button>
+        <button id="lang" class="icon-btn"><span id="lang-label" class="lang-seg" aria-hidden="true"></span></button>
         <button id="theme" class="icon-btn icon-only"><span class="material-symbols-outlined" aria-hidden="true"></span></button>
         <a id="login" class="icon-btn" style="display:none"><span class="material-symbols-outlined">login</span><span data-hk="login"></span></a>
         <div id="notif-bell" class="notif-bell" style="display:none"></div>
@@ -472,7 +474,9 @@ const L2M = (function () {
       header.querySelectorAll("[data-hk]").forEach(el => { el.textContent = tx[el.dataset.hk] || ""; });
       // Le libellé texte est masqué en mobile : nom accessible explicite.
       header.querySelectorAll("[data-hk-aria]").forEach(el => el.setAttribute("aria-label", tx[el.dataset.hkAria] || ""));
-      document.getElementById("lang-label").textContent = lang.toUpperCase();
+      document.getElementById("lang-label").innerHTML = langSeg(lang);
+      // Nom accessible = action proposée (le sélecteur est décoratif).
+      document.getElementById("lang").setAttribute("aria-label", lang === "fr" ? "Switch to English" : "Passer en français");
       const themeIcon = document.querySelector("#theme .material-symbols-outlined");
       themeIcon.textContent = getTheme() === "dark" ? "dark_mode" : "light_mode";
       // Nom accessible = action proposée (l'icône seule est lue « dark_mode »).
@@ -561,7 +565,7 @@ const L2M = (function () {
         <a class="um-item" href="/u/${encodeURIComponent(uname)}"><span class="material-symbols-outlined">account_circle</span><span data-k="profile"></span></a>
         <div class="um-sep"></div>
         <a class="um-item" href="/settings"><span class="material-symbols-outlined">settings</span><span data-k="settings"></span></a>
-        <button class="um-item" data-act="lang"><span class="material-symbols-outlined">translate</span><span data-k="lang"></span><span class="um-val" data-k="langval"></span></button>
+        <button class="um-item" data-act="lang"><span class="material-symbols-outlined">translate</span><span data-k="lang"></span><span class="um-val lang-seg" data-k="langval" aria-hidden="true"></span></button>
         <button class="um-item" data-act="theme"><span class="material-symbols-outlined" data-k="themeic"></span><span data-k="theme"></span></button>
         <div class="um-sep"></div>
         ${(opts.extraItems||[]).map((it,i)=>`<button class="um-item" data-extra="${i}"><span class="material-symbols-outlined">${it.icon}</span><span data-k="extra${i}">${it.label}</span></button>`).join("")}
@@ -571,7 +575,7 @@ const L2M = (function () {
     const set = (k, v) => { const el = mountEl.querySelector(`[data-k="${k}"]`); if (el) el.textContent = v; };
     function refresh() {
       const dark = getTheme() === "dark";
-      set("profile", t("view_profile")); set("lang", t("language")); set("langval", getLang().toUpperCase());
+      set("profile", t("view_profile")); set("lang", t("language")); mountEl.querySelector('[data-k="langval"]').innerHTML = langSeg(getLang());
       set("settings", t("settings"));
       set("logout", t("logout")); set("themeic", dark ? "light_mode" : "dark_mode");
       set("theme", dark ? t("theme_light") : t("theme_dark"));
