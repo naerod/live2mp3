@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.28.4",
+      "date": "2026-11-08",
+      "title": {"fr": "Sélection plus lisible", "en": "Clearer selection"},
+      "fr": ["Les albums cochés gardent leur espacement : le contour est dessiné à l'intérieur de la carte."],
+      "en": ["Selected albums keep their spacing: the outline is drawn inside the card."]
+    },
+    {
       "v": "1.28.3",
       "date": "2026-11-08",
       "title": {
