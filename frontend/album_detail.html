@@ -88,8 +88,8 @@
   /* :not(.dl-toggle) : la flèche porte aussi .icon-btn, elle perdait sa bordure droite */
   .dl-split>.icon-btn:not(.dl-toggle){border-top-right-radius:0;border-bottom-right-radius:0;border-right:none}
   .dl-split>.dl-toggle{border-top-left-radius:0;border-bottom-left-radius:0;border-top-right-radius:10px;border-bottom-right-radius:10px;
-    padding:0 6px;min-width:0;margin:0;height:32px;font-size:12.5px}
-  .dl-split>.dl-toggle .material-symbols-outlined{font-size:14px}
+    padding:0;width:30px;min-width:0;margin:0;height:32px;justify-content:center}
+  .dl-split>.dl-toggle .chev{display:block;flex:none}
   .dl-menu{position:absolute;top:100%;left:0;margin-top:4px;min-width:160px;z-index:20;
     background:var(--card);border:1px solid var(--border);border-radius:10px;
     box-shadow:0 8px 24px rgba(0,0,0,.3);padding:4px;display:none}
@@ -323,7 +323,7 @@
   .tc-slot-wrap{position:relative;width:44px;height:44px;border-radius:6px;flex-shrink:0}
   /* Track cover viewer modal */
   /* Navigation prev/next album */
-  .album-nav-btn{position:fixed;top:50%;transform:translateY(-50%);z-index:900;
+  .album-nav-btn{position:fixed;top:calc(50vh - 24px);z-index:900;
     width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--border);
     display:none;align-items:center;justify-content:center;cursor:pointer;padding:0;
     transition:background .15s,opacity .15s;box-shadow:0 4px 16px rgba(0,0,0,.3)}
@@ -687,7 +687,7 @@ function posterFor(username){
 function dlSplit(icon,label,pngUrl,pdfUrl){
   return `<div class="dl-split">
     <a class="icon-btn" href="${pngUrl}"><span class="material-symbols-outlined">${icon}</span> ${label}</a>
-    <button class="icon-btn dl-toggle" onclick="this.nextElementSibling.classList.toggle('open');event.stopPropagation()" aria-label="Plus d’options"><span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">expand_more</span></button>
+    <button class="icon-btn dl-toggle" onclick="this.nextElementSibling.classList.toggle('open');event.stopPropagation()" aria-label="Plus d’options"><svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><polyline points="6 8.5 12 14.5 18 8.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="dl-menu">
       <a href="${pngUrl}"><span class="material-symbols-outlined">image</span> ${t('dl_png')}</a>
       <a href="${pdfUrl}"><span class="material-symbols-outlined">picture_as_pdf</span> ${t('dl_pdf')}</a>
@@ -951,8 +951,8 @@ function renderCarousel(){
       <div class="al-cover${kind==='traycard'?' is-tray':''}" id="cr-art">${faceHtml(c,kind)}</div>
       ${showPinBadge(c)&&kind==='cover'?`<span class="cr-pin" title="${t('cv_pinned')}"><span class="material-symbols-outlined">push_pin</span></span>`:''}
       ${multi?`<span class="cr-count">${IDX+1}/${SLIDES.length}</span>
-        <button class="cr-arrow prev" id="cr-prev" title="${t('cv_prev')}" aria-label="${t('cv_prev')}"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="15 6 9 12 15 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="cr-arrow next" id="cr-next" title="${t('cv_next')}" aria-label="${t('cv_next')}"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="9 6 15 12 9 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
+        <button class="cr-arrow prev" id="cr-prev" title="${t('cv_prev')}" aria-label="${t('cv_prev')}"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="15.5 6 9.5 12 15.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="cr-arrow next" id="cr-next" title="${t('cv_next')}" aria-label="${t('cv_next')}"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="8.5 6 14.5 12 8.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
       ${uploadOverlay}
     </div>
     ${multi?`<div class="cr-dots">${SLIDES.map((sl,i)=>
@@ -1734,8 +1734,8 @@ window.addEventListener('popstate',async()=>{
   await swapAlbum(0,loadContent);
 });
 </script>
-  <button class="album-nav-btn prev" id="nav-prev" onclick="navAlbum(-1)" title="Album précédent" aria-label="Album précédent"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="15 6 9 12 15 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button class="album-nav-btn next" id="nav-next" onclick="navAlbum(1)" title="Album suivant" aria-label="Album suivant"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="9 6 15 12 9 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="album-nav-btn prev" id="nav-prev" onclick="navAlbum(-1)" title="Album précédent" aria-label="Album précédent"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="15.5 6 9.5 12 15.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="album-nav-btn next" id="nav-next" onclick="navAlbum(1)" title="Album suivant" aria-label="Album suivant"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="8.5 6 14.5 12 8.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="site-foot" id="site-foot"></div>
   <!-- Track cover viewer modal -->
   <div class="tcv2-overlay" id="tcv2-overlay" onclick="closeTcv2(event)">

@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.28.7",
+      "date": "2026-11-08",
+      "title": {"fr": "Flèches centrées", "en": "Centred arrows"},
+      "fr": ["Les flèches de navigation sont dessinées au centre exact de leur bouton, sur tous les systèmes."],
+      "en": ["Navigation arrows are drawn at the exact centre of their button, on every system."]
+    },
+    {
       "v": "1.28.6",
       "date": "2026-11-08",
       "title": {"fr": "Flèches vraiment centrées", "en": "Truly centred arrows"},
