@@ -332,8 +332,8 @@
   .album-nav-btn:hover:not(.disabled){background:var(--border)}
   .album-nav-btn.prev{left:14px}
   .album-nav-btn.next{right:14px}
-  /* Icône seule : boîte carrée sans marge du bouton, sinon le glyphe déborde et se décentre selon le zoom. */
-  .album-nav-btn .material-symbols-outlined{display:block;font-size:28px;width:28px;height:28px;line-height:1}
+  /* Chevrons en SVG centrés par construction : le glyphe de police n'est pas centré dans sa boîte et son rendu varie selon l'OS. */
+  .album-nav-btn .chev{display:block}
   @media(max-width:860px){.album-nav-btn{display:none!important}}
   .tcv2-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;display:none;align-items:center;justify-content:center}
   .tcv2-overlay.open{display:flex}
@@ -951,8 +951,8 @@ function renderCarousel(){
       <div class="al-cover${kind==='traycard'?' is-tray':''}" id="cr-art">${faceHtml(c,kind)}</div>
       ${showPinBadge(c)&&kind==='cover'?`<span class="cr-pin" title="${t('cv_pinned')}"><span class="material-symbols-outlined">push_pin</span></span>`:''}
       ${multi?`<span class="cr-count">${IDX+1}/${SLIDES.length}</span>
-        <button class="cr-arrow prev" id="cr-prev" title="${t('cv_prev')}" aria-label="${t('cv_prev')}"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
-        <button class="cr-arrow next" id="cr-next" title="${t('cv_next')}" aria-label="${t('cv_next')}"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>`:''}
+        <button class="cr-arrow prev" id="cr-prev" title="${t('cv_prev')}" aria-label="${t('cv_prev')}"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="15 6 9 12 15 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="cr-arrow next" id="cr-next" title="${t('cv_next')}" aria-label="${t('cv_next')}"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="9 6 15 12 9 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
       ${uploadOverlay}
     </div>
     ${multi?`<div class="cr-dots">${SLIDES.map((sl,i)=>
@@ -1734,8 +1734,8 @@ window.addEventListener('popstate',async()=>{
   await swapAlbum(0,loadContent);
 });
 </script>
-  <button class="album-nav-btn prev" id="nav-prev" onclick="navAlbum(-1)" title="Album précédent" aria-label="Album précédent"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
-  <button class="album-nav-btn next" id="nav-next" onclick="navAlbum(1)" title="Album suivant" aria-label="Album suivant"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+  <button class="album-nav-btn prev" id="nav-prev" onclick="navAlbum(-1)" title="Album précédent" aria-label="Album précédent"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="15 6 9 12 15 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="album-nav-btn next" id="nav-next" onclick="navAlbum(1)" title="Album suivant" aria-label="Album suivant"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="9 6 15 12 9 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="site-foot" id="site-foot"></div>
   <!-- Track cover viewer modal -->
   <div class="tcv2-overlay" id="tcv2-overlay" onclick="closeTcv2(event)">
