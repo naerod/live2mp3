@@ -221,6 +221,7 @@ async function uploadLocalFile(file){
       const pr=await fetch(base,{method:"PUT",
         headers:{"X-Chunk-Offset":String(off)},body:buf});
       if(pr.status===409){off=((await pr.json()).detail||{}).received||off;continue;}
+      if(pr.status===429){await _sleep((+pr.headers.get("retry-after")||5)*1000);continue;}
       if(!pr.ok)throw new Error("HTTP "+pr.status);
       off=(await pr.json()).received;
       showFileProgress(off/file.size,file.name);
