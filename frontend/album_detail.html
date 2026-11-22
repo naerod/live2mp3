@@ -1465,18 +1465,24 @@ function paintVs(){
   const img=document.getElementById('vs-img');
   if(img)img.onclick=()=>openLbx('image',win.cover_url||win.cover_medium);
   const bi=document.getElementById('vs-imp');
-  if(bi)bi.onclick=()=>{VM_UP_KIND=kind;document.getElementById('vm-file').click();};
+  if(bi)bi.onclick=()=>{VM_UP_KIND=kind;
+    // « Remplacer » = l'ancienne part si on a le droit (sinon la nouvelle est juste proposée en plus).
+    VM_REPL_ID=(win&&(ME.is_gestionnaire||win.username===ME.username))?win.id:null;
+    document.getElementById('vm-file').click();};
   const bp=document.getElementById('vs-pin');
   if(bp)bp.onclick=()=>vmPin(win.id);
   const bd=document.getElementById('vs-del');
   if(bd)bd.onclick=()=>vmDel(win.id);
 }
 
+let VM_REPL_ID=null;
 document.getElementById('vm-file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f||!VM_UP_KIND)return;
   const fd=new FormData();fd.append('cover',f);
   try{const r=await fetch(`/api/social/albums/${slug}/images/${VM_UP_KIND}`,{method:'POST',body:fd});
-    if(r.ok){VM_DATA[VM_UP_KIND]=(await r.json()).covers||[];vmRepaintKeepPlayback();vmSyncThumb();}
+    if(r.ok){VM_DATA[VM_UP_KIND]=(await r.json()).covers||[];
+      if(VM_REPL_ID){await fetch(`/api/social/covers/${VM_REPL_ID}`,{method:'DELETE'});VM_REPL_ID=null;await loadVmImages();}
+      vmRepaintKeepPlayback();vmSyncThumb();}
     else alert('Erreur ('+r.status+')');}catch(e){alert('Erreur réseau');}
 };
 async function vmPin(id){try{await fetch(`/api/social/covers/${id}/pin`,{method:'POST'});await loadVmImages();vmRepaintKeepPlayback();vmSyncThumb();}catch(e){}}
