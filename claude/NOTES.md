@@ -1561,3 +1561,5 @@ fait diverger les deux dépôts. Toujours `git push preprod-origin preprod`.
       `https://naerod.com/profil` par défaut, surchargeable `window.NAEROD_PROFILE_URL`).
 - [ ] Miniature d'un job : une URL interne (`http://127.0.0.1…`) est ignorée (SSRF).
 - [ ] Promotion prod via `deploy-prod` habituel (merge preprod → main + tag).
+- 2026-11-22 v1.30.1-1.30.4 preprod : import gros fichiers/vidéos en arrière-plan (upload chunké + L2M.bgUpload kind=import), progression, fenêtre refermable, « import prêt » dans la cloche (localStorage l2m-import-ready) ; vidéo seule → /app?local=<token>&file=… (découpe IA). Piège : ne jamais redessiner les boutons à chaque morceau (ils se dérobent au clic).
+- 2026-11-22 v1.30.6-1.30.7 : chevron <select> dessiné (appearance:none), bouton setlist.fm à hauteur du champ ; dépôts reçus en arrière-plan listés dans Brouillons (staging/draft.json, TTL 14 j, import_album.list_received).
