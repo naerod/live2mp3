@@ -798,20 +798,29 @@ def download_artwork(slug: str, identity: dict = Depends(require_user)) -> FileR
     concert ». L'archive est construite sur disque puis servie en
     `FileResponse` et supprimée après envoi : jamais d'archive en RAM.
     """
-    _ensure_album_visible(slug, identity)
-    # Mêmes garanties que l'affichage : la pochette du manifest et la miniature
-    # extraite de la vidéo existent en base avant qu'on aille les chercher.
-    _ensure_auto_cover(slug)
-    _ensure_auto_thumbnail(slug)
+    m = _ensure_album_visible(slug, identity)
     entries: list[tuple[Path, str]] = []
-    with get_conn() as conn:
+    if not owns_shared_files(m.data):
+        # Album de l'autre environnement : mêmes visuels que la fenêtre (repli
+        # sur les gagnants publiés dans le manifest partagé).
+        album = m.data.get("album", {})
         for kind in ("cover", "thumbnail", "banner", "poster"):
-            win = top_cover(conn, slug, kind)
-            if not win:
-                continue
-            src = cover_file(slug, win["file_key"], win["cover_ext"], kind)
-            if src.is_file():
-                entries.append((src, f"{slug}-{kind}{win['cover_ext']}"))
+            src = _project_file(slug, album.get(kind))
+            if src and src.is_file():
+                entries.append((src, f"{slug}-{kind}{src.suffix}"))
+    else:
+        # Mêmes garanties que l'affichage : la pochette du manifest et la miniature
+        # extraite de la vidéo existent en base avant qu'on aille les chercher.
+        _ensure_auto_cover(slug)
+        _ensure_auto_thumbnail(slug)
+        with get_conn() as conn:
+            for kind in ("cover", "thumbnail", "banner", "poster"):
+                win = top_cover(conn, slug, kind)
+                if not win:
+                    continue
+                src = cover_file(slug, win["file_key"], win["cover_ext"], kind)
+                if src.is_file():
+                    entries.append((src, f"{slug}-{kind}{win['cover_ext']}"))
     if not entries:
         raise HTTPException(404, "aucun visuel pour cet album")
     fd, tmp = tempfile.mkstemp(prefix="l2m_art_", suffix=".zip")

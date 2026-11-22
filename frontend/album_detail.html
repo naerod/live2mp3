@@ -1513,19 +1513,19 @@ function paintVs(){
     ?`<button class="vs-nav prev" id="vs-prev" aria-label="${VT('prev')}"><span class="material-symbols-outlined">chevron_left</span></button>
       <button class="vs-nav next" id="vs-next" aria-label="${VT('next')}"><span class="material-symbols-outlined">chevron_right</span></button>
       <span class="vs-count">${VS_IDX+1} / ${list.length}</span>`:'';
-  const like=(win&&!ro)?`<button class="vm-act${win.liked?' liked':''}" id="vs-like"
+  const like=(win&&!ro&&win.id)?`<button class="vm-act${win.liked?' liked':''}" id="vs-like"
         title="${ME.authenticated?VT('like'):VT('login_to_like')}">
         <span class="material-symbols-outlined" aria-hidden="true">favorite</span>${win.likes||0}</button>`:'';
 
   const dl=(win&&ME.authenticated)
-    ?`<a class="vm-act" href="${ro?win.dl:`/download/cover/${win.id}`}">
+    ?`<a class="vm-act" href="${ro?win.dl:win.id?`/download/cover/${win.id}`:win.cover_url}" ${win.id?'':'download'}>
         <span class="material-symbols-outlined" aria-hidden="true">download</span>${VT('dl')}</a>`:'';
   const imp=(!ro&&ME.authenticated)
     ?`<button class="vm-act" id="vs-imp">
         <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>${win?VT('prop'):VT('impn')}</button>`:'';
-  const pin=(win&&g)?`<button class="vm-act${win.pinned?' on':''}" id="vs-pin">
+  const pin=(win&&g&&win.id)?`<button class="vm-act${win.pinned?' on':''}" id="vs-pin">
         <span class="material-symbols-outlined" aria-hidden="true">push_pin</span>${win.pinned?VT('unpin'):VT('pin')}</button>`:'';
-  const del=(win&&!ro&&ME.authenticated&&(ME.is_gestionnaire||win.username===ME.username))?`<button class="vm-act danger" id="vs-del">
+  const del=(win&&!ro&&win.id&&ME.authenticated&&(ME.is_gestionnaire||win.username===ME.username))?`<button class="vm-act danger" id="vs-del">
         <span class="material-symbols-outlined" aria-hidden="true">delete</span>${VT('del')}</button>`:'';
   const badge=(win&&win.auto)?`<span class="vm-auto"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>${VT('auto')}</span>`:'';
 
