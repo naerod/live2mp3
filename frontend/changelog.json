@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.30.9",
+      "date": "2026-11-22",
+      "title": {"fr": "Préparation : détection fiable des arrêts", "en": "Preparation: reliable stop detection"},
+      "fr": ["Une préparation arrêtée par un redémarrage du serveur est reconnue en une minute et peut être relancée aussitôt."],
+      "en": ["A preparation stopped by a server restart is detected within a minute and can be restarted right away."]
+    },
+    {
       "v": "1.30.8",
       "date": "2026-11-22",
       "title": {"fr": "Avancement de la préparation", "en": "Preparation progress"},

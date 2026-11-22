@@ -79,13 +79,37 @@ def history(slug: str) -> list[dict]:
 
 # Étapes de la préparation (téléchargement → repérage IA), cf. main._run_prepare_bg.
 PREP_STAGES = ("download", "preview", "waveform", "ai_markers")
-# Sans nouvel évènement depuis ce délai, la préparation est considérée arrêtée
-# (thread perdu au redémarrage du conteneur API) : chaque étape longue publie
-# bien plus souvent (pour-cent du téléchargement, segments whisper).
-PREP_STALE_S = 600
+# Signal de vie : renouvelé par la préparation tant que son thread tourne. Il
+# expire seul si le thread meurt (redémarrage du conteneur API, déploiement).
+PREP_ALIVE_TTL = 60
 
 
-def prep_state(slug: str, now: float | None = None) -> dict | None:
+def _alive_key(slug: str) -> str:
+    return f"l2m:prepalive:{slug}"
+
+
+def prep_heartbeat(slug: str, stop) -> None:
+    """Boucle à lancer dans un thread : signale la préparation vivante jusqu'à `stop`."""
+    while not stop.is_set():
+        try:
+            client().set(_alive_key(slug), "1", ex=PREP_ALIVE_TTL)
+        except redis.RedisError:
+            pass
+        stop.wait(PREP_ALIVE_TTL / 3)
+    try:
+        client().delete(_alive_key(slug))
+    except redis.RedisError:
+        pass
+
+
+def prep_alive(slug: str) -> bool:
+    try:
+        return bool(client().exists(_alive_key(slug)))
+    except redis.RedisError:
+        return False
+
+
+def prep_state(slug: str) -> dict | None:
     """Où en est la préparation d'un brouillon : étape, phase, pour-cent.
 
     `None` si aucune préparation n'est en cours ou si elle est terminée."""
@@ -103,8 +127,7 @@ def prep_state(slug: str, now: float | None = None) -> dict | None:
         return None
     if stage == "ai_markers" and ev.get("status") == "done":
         return None
-    stale = (now or time.time()) - float(ev.get("ts") or 0) > PREP_STALE_S
-    return {"state": "stalled" if stale else "running", "stage": stage,
+    return {"state": "running" if prep_alive(slug) else "stalled", "stage": stage,
             "phase": info.get("phase", ""), "pct": info.get("pct")}
 
 

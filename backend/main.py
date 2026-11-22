@@ -1563,6 +1563,8 @@ def _run_prepare_bg(slug: str, username: str) -> None:
     """Téléchargement -> preview -> waveform -> pochette -> marqueurs IA."""
     project_dir = PROJECTS_DIR / slug
     cb = _make_cb(slug)
+    stop = threading.Event()
+    threading.Thread(target=progress.prep_heartbeat, args=(slug, stop), daemon=True).start()
     try:
         m = Manifest.load(project_dir / "manifest.yaml")
         src = m.data.get("source", {})
@@ -1673,6 +1675,8 @@ def _run_prepare_bg(slug: str, username: str) -> None:
     except Exception as e:  # pragma: no cover
         _publish(slug, {"stage": "error", "status": "error",
                         "info": {"message": str(e)}, "ts": time.time()})
+    finally:
+        stop.set()
 
 
 def _wav_duration(wav: Path) -> float:
@@ -1692,8 +1696,7 @@ def start_prepare(slug: str,
         raise HTTPException(404, "projet introuvable")
     # Déjà en cours (brouillon rouvert depuis la liste ou la cloche) : ne pas
     # lancer un second thread sur le même projet, le front suit le journal.
-    st = progress.prep_state(slug)
-    if st and st["state"] == "running":
+    if progress.prep_alive(slug):
         return {"ok": True, "slug": slug, "already_running": True}
     progress.reset(slug)
     _skip_detection.discard(slug)   # repart d'un état propre
