@@ -674,10 +674,48 @@ def list_images(slug: str, kind: str,
     _check_image_kind(kind)
     if not _album_visible(slug, identity):
         raise HTTPException(404, "album introuvable")
-    if kind == "thumbnail":
+    mpath = PROJECTS_DIR / slug / "manifest.yaml"
+    data = Manifest.load(mpath).data if mpath.exists() else {}
+    owner = owns_shared_files(data)
+    if kind == "thumbnail" and owner:
         _ensure_auto_thumbnail(slug)  # miniature auto (frame) si vidéo + aucune encore
     with get_conn() as conn:
-        return {"kind": kind, **_list_payload(conn, slug, identity.get("username"), kind)}
+        payload = _list_payload(conn, slug, identity.get("username"), kind)
+    # Album de l'autre environnement : sa base sociale nous est invisible, mais
+    # il publie sa gagnante dans le manifest partagé. Sans ce repli, la preprod
+    # n'affichait aucun des visuels posés en prod (2026-11-22).
+    rel = (data.get("album") or {}).get(kind)
+    if not owner and rel and (PROJECTS_DIR / slug / rel).is_file():
+        own = [c for c in payload["covers"] if not c.get("auto")]
+        payload["covers"] = [_shared_image(slug, kind)] + own
+    return {"kind": kind, **payload}
+
+
+def _shared_image(slug: str, kind: str) -> dict:
+    """Visuel publié par l'environnement propriétaire : lecture seule ici."""
+    url = f"/shared-img/{slug}/{kind}"
+    return {"id": None, "shared": True, "kind": kind, "username": None,
+            "display_name": None, "avatar": None, "pinned": False, "auto": False,
+            "liked": False, "likes": 0, "comments": 0, "cover_url": url,
+            "cover_thumb": url + "?w=320", "cover_medium": url + "?w=640"}
+
+
+@router.get("/shared-img/{slug}/{kind}")
+def get_shared_img(slug: str, kind: str, w: int = 0,
+                   identity: dict = Depends(current_identity)) -> FileResponse:
+    _check_image_kind(kind)
+    if not _album_visible(slug, identity):
+        raise HTTPException(404, "album introuvable")
+    mpath = PROJECTS_DIR / slug / "manifest.yaml"
+    rel = (Manifest.load(mpath).data.get("album") or {}).get(kind) if mpath.exists() else None
+    path = (PROJECTS_DIR / slug / rel).resolve() if rel else None
+    # Le pointeur vient d'un fichier partagé : on reste dans le dossier de l'album.
+    if not path or not path.is_file() or (PROJECTS_DIR / slug).resolve() not in path.parents:
+        raise HTTPException(404, "visuel absent")
+    derived = thumbs.derive(path, w) if w else None
+    if derived:
+        return FileResponse(derived, media_type="image/webp")
+    return FileResponse(path, media_type=MEDIA_TYPES.get(path.suffix.lower(), "application/octet-stream"))
 
 
 @router.post("/api/social/albums/{slug}/images/{kind}")

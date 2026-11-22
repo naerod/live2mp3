@@ -171,3 +171,28 @@ def test_video_bonus_ajout_lecture_suppression(client, synth_audio_only):
     assert c.delete(f"/api/albums/{slug}/extras/0", headers=GEST).status_code == 200
     assert not ex[0].exists()
     assert Manifest.load(synth_audio_only / "manifest.yaml").data["video_extras"] == []
+
+
+def test_visuels_de_l_autre_environnement_affiches(client, synth_audio_only, monkeypatch):
+    """Album possédé par l'autre env : ses visuels (manifest partagé) restent visibles."""
+    import io
+    import zipfile
+    from backend import covers
+    c, root = client
+    slug = synth_audio_only.name
+    m = Manifest.load(synth_audio_only / "manifest.yaml")
+    monkeypatch.setattr(covers, "APP_ENV", "preprod")  # album de prod vu depuis la preprod
+    rel = "artwork/covers/abc_banner.jpg"
+    (synth_audio_only / "artwork" / "covers").mkdir(parents=True, exist_ok=True)
+    (synth_audio_only / rel).write_bytes(b"\xff\xd8jpeg")
+    m.data["album"]["banner"] = rel
+    m.save()
+    d = c.get(f"/api/social/albums/{slug}/images/banner", headers=USER).json()
+    assert len(d["covers"]) == 1 and d["covers"][0]["id"] is None
+    r = c.get(d["covers"][0]["cover_url"], headers=USER)
+    assert r.status_code == 200 and r.content == b"\xff\xd8jpeg"
+    z = zipfile.ZipFile(io.BytesIO(c.get(f"/download/{slug}/artwork", headers=USER).content))
+    assert f"{slug}-banner.jpg" in z.namelist()
+    # Pas de miniature auto écrite dans le dossier partagé d'un album qu'on ne possède pas.
+    c.get(f"/api/social/albums/{slug}/images/thumbnail", headers=USER)
+    assert not list((synth_audio_only / "artwork" / "covers").glob("*_thumbnail.*"))
