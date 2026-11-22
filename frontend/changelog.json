@@ -2,6 +2,22 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.28.11",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Notifications plus discrètes",
+        "en": "Quieter notifications"
+      },
+      "fr": [
+        "Les notifications de fin de rendu ne réapparaissent plus à chaque chargement de page.",
+        "Plusieurs notifications s'empilent proprement au lieu de se chevaucher."
+      ],
+      "en": [
+        "Render-complete notifications no longer reappear on every page load.",
+        "Several notifications now stack neatly instead of overlapping."
+      ]
+    },
+    {
       "v": "1.28.10",
       "date": "2026-11-22",
       "title": {
