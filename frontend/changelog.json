@@ -2,6 +2,20 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.28.12",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Pochette automatique supprimable",
+        "en": "Automatic cover can be deleted"
+      },
+      "fr": [
+        "Les gestionnaires peuvent supprimer la pochette automatique d'un album depuis sa fenêtre de pochette."
+      ],
+      "en": [
+        "Managers can delete an album's automatic cover from its cover window."
+      ]
+    },
+    {
       "v": "1.28.11",
       "date": "2026-11-22",
       "title": {
