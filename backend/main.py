@@ -2036,6 +2036,38 @@ def delete_job(slug: str,
     return {"ok": True}
 
 
+@app.delete("/api/albums/{slug}")
+def delete_album(slug: str,
+                 identity: dict = Depends(require_gestionnaire)) -> dict:
+    """Supprime définitivement un album rendu : fichiers, données sociales, Jellyfin.
+
+    Irréversible (hors sauvegarde PBS) : réservé à l'admin. Prod et preprod
+    partagent le stockage, la suppression vaut donc pour les deux.
+    """
+    if not _is_app_admin(identity):
+        raise HTTPException(403, "suppression d'album réservée à l'admin")
+    if not slug or slug.startswith(".") or "/" in slug or "\\" in slug:
+        raise HTTPException(400, "slug invalide")
+    project_dir = PROJECTS_DIR / slug
+    if not (project_dir / "manifest.yaml").exists():
+        raise HTTPException(404, "album introuvable")
+    linktool.delete_project_social(slug)
+    with get_conn() as conn:
+        conn.execute("DELETE FROM comment_likes WHERE comment_id IN "
+                     "(SELECT id FROM comments WHERE slug=?)", (slug,))
+        for sql in ("DELETE FROM comments WHERE slug=?",
+                    "DELETE FROM favorites WHERE slug=?",
+                    "DELETE FROM notifications WHERE slug=?",
+                    "DELETE FROM post_announcements WHERE slug=?",
+                    "DELETE FROM slug_aliases WHERE new_slug=?",
+                    "DELETE FROM track_covers WHERE slug=?"):
+            conn.execute(sql, (slug,))
+    shutil.rmtree(project_dir, ignore_errors=True)
+    progress.reset(slug)
+    jellyfin.trigger_sync()  # sync-media.sh retire le lien mort de la bibliothèque
+    return {"ok": True}
+
+
 @app.post("/api/albums/{slug}/promote")
 def promote_album(slug: str,
                   identity: dict = Depends(require_gestionnaire)) -> dict:
