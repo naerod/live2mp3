@@ -1984,7 +1984,10 @@ def list_drafts(identity: dict = Depends(require_gestionnaire)) -> dict:
     dupliquer la règle de droits (bouton corbeille grisé si faux) — la
     vérification faisant autorité reste celle de `DELETE /api/jobs/{slug}`.
     """
-    drafts = catalogue.list_drafts()
+    from . import import_album as imp
+    # Dépôts reçus en arrière-plan, pas encore transformés en album.
+    drafts = imp.list_received() + catalogue.list_drafts()
+    drafts.sort(key=lambda d: d.get("updated_at", ""), reverse=True)
     owners = {d["imported_by"] for d in drafts if d["imported_by"]}
     profiles: dict[str, dict] = {}
     if owners:
