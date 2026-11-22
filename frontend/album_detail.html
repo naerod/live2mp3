@@ -163,14 +163,17 @@
   .cr-upload-overlay .material-symbols-outlined{font-size:20px;color:#fff}
   .cr-upload-overlay span:last-child{font-size:12px;color:#fff;font-weight:600}
   /* ── Vidéo du concert + pop-up visuels Jellyfin ── */
-  .sec-video h3{display:flex;align-items:center;gap:6px}
+  .sec-video .vid-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;min-height:34px}
+  .sec-video .vid-head h3{display:flex;align-items:center;gap:6px;margin:0;flex:1;min-width:0}
+  .sec-video .vid-head button{flex:none;margin:0;height:34px;padding:0 12px;border-radius:10px;font-size:13px;line-height:1}
+  .sec-video .vid-head button .material-symbols-outlined{font-size:18px}
+  .sec-video .vid-head .vid-busy{font-size:13px}
   .vid-thumb{aspect-ratio:16/9;border-radius:12px;background:#000 center/cover no-repeat;
-    position:relative;cursor:pointer;overflow:hidden;border:1px solid var(--border);max-width:640px}
+    position:relative;cursor:pointer;overflow:hidden;border:1px solid var(--border);width:100%}
   .vid-thumb .vid-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     background:rgba(0,0,0,.25);transition:background .15s}
   .vid-thumb:hover .vid-play{background:rgba(0,0,0,.45)}
   .vid-thumb .vid-play .material-symbols-outlined{font-size:64px;color:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-  .vid-sub{color:var(--muted);font-size:12.5px;margin:8px 0 0}
   /* Sans vidéo (gestionnaires) : simple bandeau d'une ligne — icône, message court, et
      l'action « Importer » à droite si elle est permise. Plus de zone 16:9 vide : la
      vidéo, en arrivant, agrandit la section (le bandeau est en pointillés, comme un
@@ -192,7 +195,6 @@
     .sec-video-empty{padding:8px 12px;flex-wrap:wrap}
     .sec-video-empty button{min-height:44px}
   }
-  .vid-actions{display:flex;justify-content:flex-end;gap:8px;max-width:640px;margin-top:8px}
   .vid-busy{display:flex;align-items:center;gap:8px;color:var(--run);font-size:14px}
   .vi-box{max-width:640px}
   .vi-box h2{display:flex;align-items:center;gap:8px;margin:0 0 4px;padding-right:48px;font-size:19px}
@@ -1096,11 +1098,11 @@ function videoSectionHtml(d){
   const can=ME.is_gestionnaire&&d.video_can_import;
   const busy=ME.is_gestionnaire&&d.video_job;
   if(d.has_video_full){
-    return `<div class="sec sec-video">${head}
+    // Action dans l'en-tête, alignée sur le bord droit de la vidéo.
+    const act=busy?`<p class="vid-busy"><span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span><span data-vt="vi_busy">${VT('vi_busy')}</span></p>`
+      :can?`<button class="icon-btn" id="vi-open" data-replace="1"><span class="material-symbols-outlined" aria-hidden="true">video_file</span><span data-vt="vi_replace">${VT('vi_replace')}</span></button>`:'';
+    return `<div class="sec sec-video"><div class="vid-head">${head}${act}</div>
       <div class="vid-thumb" id="vid-thumb" title="${VT('video_open')}"><span class="vid-play"><span class="material-symbols-outlined">play_circle</span></span></div>
-      <p class="vid-sub" data-vt="video_sub">${VT('video_sub')}</p>
-      ${busy?`<p class="vid-busy"><span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span><span data-vt="vi_busy">${VT('vi_busy')}</span></p>`
-        :can?`<div class="vid-actions"><button class="icon-btn" id="vi-open" data-replace="1"><span class="material-symbols-outlined" aria-hidden="true">video_file</span><span data-vt="vi_replace">${VT('vi_replace')}</span></button></div>`:''}
     </div>`;
   }
   if(!ME.is_gestionnaire)return '';
