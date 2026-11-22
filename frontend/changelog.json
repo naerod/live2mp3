@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.31.6",
+      "date": "2026-11-22",
+      "title": {"fr": "Section vidéo redessinée", "en": "Redesigned video section"},
+      "fr": ["Fiche album : la vidéo du concert occupe toute la largeur, le bouton « Remplacer la vidéo » est aligné dans l'en-tête."],
+      "en": ["Album page: the concert video spans the full width, the \"Replace the video\" button sits aligned in the header."]
+    },
+    {
       "v": "1.31.5",
       "date": "2026-11-22",
       "title": {"fr": "Année des concerts dans Jellyfin", "en": "Concert year in Jellyfin"},
