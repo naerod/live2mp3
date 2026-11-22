@@ -2,6 +2,24 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.30.1",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Import de vidéos en arrière-plan",
+        "en": "Background video import"
+      },
+      "fr": [
+        "La fenêtre d'import accepte les vidéos de concert et les gros fichiers : envoi en morceaux avec barre de progression.",
+        "Vous pouvez fermer la fenêtre et continuer à naviguer : l'envoi se suit dans les notifications, qui préviennent quand l'album est prêt à compléter.",
+        "Une vidéo de concert seule part directement vers la découpe par l'IA."
+      ],
+      "en": [
+        "The import window accepts concert videos and large files: chunked upload with a progress bar.",
+        "You can close the window and keep browsing: the upload is tracked in notifications, which tell you when the album is ready to complete.",
+        "A single concert video goes straight to AI splitting."
+      ]
+    },
+    {
       "v": "1.30.0",
       "date": "2026-11-22",
       "title": {
