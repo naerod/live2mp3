@@ -885,7 +885,7 @@ const L2M = (function () {
 
   // Cloche dans le header : compteur de non-lus + menu déroulant des récentes.
   async function notifBell(mountEl) {
-    let unread = 0, open = false;
+    let unread = 0, open = false, primed = false;
     mountEl.innerHTML = `
       <button class="nb-trigger icon-btn icon-only" aria-haspopup="true" aria-label="${esc(t("notifications"))}" title="${esc(t("notifications"))}">
         <span class="material-symbols-outlined">notifications</span>
@@ -908,7 +908,10 @@ const L2M = (function () {
       // site mérite un signal : un rendu dure 20 min, personne ne surveille la
       // cloche. On ne signale que les fins de rendu — les interactions
       // sociales n'ont pas à interrompre.
-      if (unread > before) announceRenderDone();
+      // Premier comptage = état au chargement : déjà annoncé (ou visible dans la
+      // cloche), le rejouer à chaque page faisait clignoter les toasts.
+      if (primed && unread > before) announceRenderDone();
+      primed = true;
     }
 
     let announced = new Set();
@@ -1381,7 +1384,10 @@ const L2M = (function () {
     el.querySelector(".nrd-rtoast-x").onclick = (e) => {
       e.preventDefault(); e.stopPropagation(); el.remove();
     };
-    document.body.appendChild(el);
+    // Pile commune : plusieurs toasts se superposent en colonne, pas au même endroit.
+    let stack = document.querySelector(".nrd-rtoasts");
+    if (!stack) { stack = document.createElement("div"); stack.className = "nrd-rtoasts"; document.body.appendChild(stack); }
+    stack.appendChild(el);
     requestAnimationFrame(() => el.classList.add("show"));
     // Assez long pour être lu sans être bloquant ; le clic reste possible.
     setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 400); }, 12000);
