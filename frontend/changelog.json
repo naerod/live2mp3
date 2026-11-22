@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.31.2",
+      "date": "2026-11-22",
+      "title": {"fr": "Lecture complète dans l'éditeur de coupes", "en": "Full playback in the cut editor"},
+      "fr": ["Correction : l'écoute pouvait s'arrêter en plein concert si la préparation de l'audio avait été interrompue ; il est désormais régénéré automatiquement."],
+      "en": ["Fix: playback could stop mid-concert if audio preparation had been interrupted; it is now regenerated automatically."]
+    },
+    {
       "v": "1.31.1",
       "date": "2026-11-22",
       "title": {
