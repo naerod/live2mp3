@@ -47,6 +47,13 @@ const L2M = (function () {
       notif_video_tag: "Rendu vidéo en cours",
       notif_video_msg: "Album audio prêt, la vidéo s'encode en arrière-plan",
       notif_vdone_tag: "Vidéo terminée",
+      close: "Fermer", up_tag: "Envoi de vidéo", up_msg: "Vidéo en cours d'envoi",
+      up_perm: "Envoi en pause : cliquez pour le reprendre",
+      up_err: "Envoi interrompu : cliquez pour réessayer",
+      up_saving: "Enregistrement de la vidéo…",
+      up_done: a => `La vidéo de ${a} est importée !`,
+      up_done_cta: "Cliquez ici pour ouvrir l'album", up_done_cta_recut: "Cliquez ici pour ouvrir l'éditeur",
+      up_fail: "L'envoi de la vidéo a échoué : ",
       notif_vdone_msg: a => `La vidéo du concert ${a} est disponible.`,
     },
     en: {
@@ -92,6 +99,13 @@ const L2M = (function () {
       notif_video_tag: "Video render in progress",
       notif_video_msg: "Audio album ready, video encoding in the background",
       notif_vdone_tag: "Video ready",
+      close: "Close", up_tag: "Video upload", up_msg: "Uploading video",
+      up_perm: "Upload paused: click to resume",
+      up_err: "Upload interrupted: click to retry",
+      up_saving: "Saving the video…",
+      up_done: a => `The video of ${a} is imported!`,
+      up_done_cta: "Click here to open the album", up_done_cta_recut: "Click here to open the editor",
+      up_fail: "The video upload failed: ",
       notif_vdone_msg: a => `The video of ${a} is available.`,
     },
   };
@@ -142,6 +156,8 @@ const L2M = (function () {
   function getTheme() { return document.documentElement.dataset.theme || localStorage.getItem("l2m-theme") || "dark"; }
   function applyTheme(x) { document.documentElement.dataset.theme = x; localStorage.setItem("l2m-theme", x); }
   function getLang() { return localStorage.getItem("l2m-lang") || "fr"; }
+  // Bascule à 2 langues : FR et EN visibles, la langue active mise en avant.
+  function langSeg(l) { return ["fr", "en"].map(c => `<span${c === l ? ' class="on"' : ""}>${c.toUpperCase()}</span>`).join(""); }
   function applyLang(l) { localStorage.setItem("l2m-lang", l); document.documentElement.lang = l; }
 
   /* ---------------- Fenêtre de choix d'import ---------------- */
@@ -380,7 +396,7 @@ const L2M = (function () {
       <a class="brand" href="/"><img class="brand-icon" src="/static/favicon.svg" alt="" width="24" height="24"> live2mp3</a>
       <div class="tools">
         <button id="import-btn" class="icon-btn" data-hk-aria="import"><span class="material-symbols-outlined" aria-hidden="true">library_add</span><span data-hk="import"></span></button>
-        <button id="lang" class="icon-btn"><span class="material-symbols-outlined">translate</span><span id="lang-label"></span></button>
+        <button id="lang" class="icon-btn"><span id="lang-label" class="lang-seg" aria-hidden="true"></span></button>
         <button id="theme" class="icon-btn icon-only"><span class="material-symbols-outlined" aria-hidden="true"></span></button>
         <a id="login" class="icon-btn" style="display:none"><span class="material-symbols-outlined">login</span><span data-hk="login"></span></a>
         <div id="notif-bell" class="notif-bell" style="display:none"></div>
@@ -472,7 +488,9 @@ const L2M = (function () {
       header.querySelectorAll("[data-hk]").forEach(el => { el.textContent = tx[el.dataset.hk] || ""; });
       // Le libellé texte est masqué en mobile : nom accessible explicite.
       header.querySelectorAll("[data-hk-aria]").forEach(el => el.setAttribute("aria-label", tx[el.dataset.hkAria] || ""));
-      document.getElementById("lang-label").textContent = lang.toUpperCase();
+      document.getElementById("lang-label").innerHTML = langSeg(lang);
+      // Nom accessible = action proposée (le sélecteur est décoratif).
+      document.getElementById("lang").setAttribute("aria-label", lang === "fr" ? "Switch to English" : "Passer en français");
       const themeIcon = document.querySelector("#theme .material-symbols-outlined");
       themeIcon.textContent = getTheme() === "dark" ? "dark_mode" : "light_mode";
       // Nom accessible = action proposée (l'icône seule est lue « dark_mode »).
@@ -561,7 +579,7 @@ const L2M = (function () {
         <a class="um-item" href="/u/${encodeURIComponent(uname)}"><span class="material-symbols-outlined">account_circle</span><span data-k="profile"></span></a>
         <div class="um-sep"></div>
         <a class="um-item" href="/settings"><span class="material-symbols-outlined">settings</span><span data-k="settings"></span></a>
-        <button class="um-item" data-act="lang"><span class="material-symbols-outlined">translate</span><span data-k="lang"></span><span class="um-val" data-k="langval"></span></button>
+        <button class="um-item" data-act="lang"><span class="material-symbols-outlined">translate</span><span data-k="lang"></span><span class="um-val lang-seg" data-k="langval" aria-hidden="true"></span></button>
         <button class="um-item" data-act="theme"><span class="material-symbols-outlined" data-k="themeic"></span><span data-k="theme"></span></button>
         <div class="um-sep"></div>
         ${(opts.extraItems||[]).map((it,i)=>`<button class="um-item" data-extra="${i}"><span class="material-symbols-outlined">${it.icon}</span><span data-k="extra${i}">${it.label}</span></button>`).join("")}
@@ -571,7 +589,7 @@ const L2M = (function () {
     const set = (k, v) => { const el = mountEl.querySelector(`[data-k="${k}"]`); if (el) el.textContent = v; };
     function refresh() {
       const dark = getTheme() === "dark";
-      set("profile", t("view_profile")); set("lang", t("language")); set("langval", getLang().toUpperCase());
+      set("profile", t("view_profile")); set("lang", t("language")); mountEl.querySelector('[data-k="langval"]').innerHTML = langSeg(getLang());
       set("settings", t("settings"));
       set("logout", t("logout")); set("themeic", dark ? "light_mode" : "dark_mode");
       set("theme", dark ? t("theme_light") : t("theme_dark"));
@@ -867,7 +885,7 @@ const L2M = (function () {
 
   // Cloche dans le header : compteur de non-lus + menu déroulant des récentes.
   async function notifBell(mountEl) {
-    let unread = 0, open = false;
+    let unread = 0, open = false, primed = false;
     mountEl.innerHTML = `
       <button class="nb-trigger icon-btn icon-only" aria-haspopup="true" aria-label="${esc(t("notifications"))}" title="${esc(t("notifications"))}">
         <span class="material-symbols-outlined">notifications</span>
@@ -890,7 +908,10 @@ const L2M = (function () {
       // site mérite un signal : un rendu dure 20 min, personne ne surveille la
       // cloche. On ne signale que les fins de rendu — les interactions
       // sociales n'ont pas à interrompre.
-      if (unread > before) announceRenderDone();
+      // Premier comptage = état au chargement : déjà annoncé (ou visible dans la
+      // cloche), le rejouer à chaque page faisait clignoter les toasts.
+      if (primed && unread > before) announceRenderDone();
+      primed = true;
     }
 
     let announced = new Set();
@@ -906,37 +927,23 @@ const L2M = (function () {
     }
 
     function renderToast(n) {
-      const el = document.createElement("a");
-      el.className = "nrd-rtoast";
-      el.href = `/app/album/${encodeURIComponent(n.slug)}`;
-      const who = (n.subtitle ? n.subtitle + " — " : "") + n.title;
-      // `TXT`, pas `T` : la variable n'existe pas dans ce module et le toast
-      // levait donc une ReferenceError au lieu de s'afficher — la notification
-      // de fin de rendu n'a jamais été annoncée à l'écran.
       const dict = TXT[LANG()] || TXT.fr;
       const video = n.type === "video_done";
-      el.innerHTML = `<span class="material-symbols-outlined">${video ? "movie" : "check_circle"}</span>
-        <span class="nrd-rtoast-body">
-          <b>${esc((video ? dict.notif_vdone_msg : dict.notif_done_msg)(who))}</b>
-          <span>${esc(t("notif_done_cta"))}</span>
-        </span>
-        <button class="nrd-rtoast-x" aria-label="fermer"><span class="material-symbols-outlined">close</span></button>`;
-      el.querySelector(".nrd-rtoast-x").onclick = (e) => {
-        e.preventDefault(); e.stopPropagation(); el.remove();
-      };
-      document.body.appendChild(el);
-      requestAnimationFrame(() => el.classList.add("show"));
-      // Assez long pour être lu sans être bloquant ; le clic reste possible.
-      setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 400); }, 12000);
+      const who = (n.subtitle ? n.subtitle + " — " : "") + n.title;
+      showToast({ icon: video ? "movie" : "check_circle",
+        title: (video ? dict.notif_vdone_msg : dict.notif_done_msg)(who),
+        sub: t("notif_done_cta"), href: `/app/album/${encodeURIComponent(n.slug)}` });
     }
     async function loadPop() {
       pop.innerHTML = `
         <div class="nb-head"><b>${t("notifications")}</b>
           <button class="nb-markall">${t("notif_mark_all")}</button></div>
+        <div class="nb-uploads"></div>
         <div class="nb-list"><div class="soc-empty">…</div></div>
         <a class="nb-all" href="/notifications">${t("notif_see_all")}</a>`;
       let d = { items: [] };
       try { d = await api("GET", "/api/social/notifications?limit=8"); } catch (e) {}
+      paintUploads();
       const list = pop.querySelector(".nb-list");
       list.innerHTML = d.items.length ? d.items.map(notifItem).join("")
         : `<div class="soc-empty">${t("notif_empty")}</div>`;
@@ -960,6 +967,28 @@ const L2M = (function () {
         });
       });
     }
+    // Envois de vidéo en cours (côté navigateur) : en tête de liste, comme un
+    // rendu ; un clic reprend un envoi en pause, sinon ouvre l'album.
+    function paintUploads() {
+      const box = pop.querySelector(".nb-uploads"); if (!box) return;
+      box.innerHTML = bgUpload.jobs().map(({ job, frac, state }) => {
+        const msg = state === "perm" ? t("up_perm") : state === "error" ? t("up_err")
+                  : state === "save" ? t("up_saving") : t("up_msg");
+        return `<a class="notif-item notif-render" href="/app/album/${encodeURIComponent(job.slug)}" data-up="${esc(job.id)}" data-st="${state}">
+          <span class="notif-ic material-symbols-outlined">${state === "send" || state === "save" ? "upload" : "pause_circle"}</span>
+          <span class="notif-body">
+            <span class="notif-draft-tag"><span class="material-symbols-outlined">upload</span>${esc(t("up_tag"))}<span class="notif-fmt">${Math.floor(frac * 100)} %</span></span>
+            <span class="notif-reason">${esc(msg)}</span>
+            <span class="notif-post">${esc(job.title)}${job.subtitle ? " · " + esc(job.subtitle) : ""}</span>
+          </span>
+        </a>`;
+      }).join("");
+      box.querySelectorAll("[data-st=perm],[data-st=error]").forEach(a => a.onclick = (e) => {
+        e.preventDefault(); bgUpload.resume(a.dataset.up);
+      });
+    }
+    bgUpload.subscribe(() => { if (open) paintUploads(); });
+
     const _closeNotifs = () => { open = false; mountEl.classList.remove("open"); pop.hidden = true; };
     _registerPanel(_closeNotifs);
     trigger.onclick = (e) => {
@@ -1343,10 +1372,154 @@ const L2M = (function () {
     };
   }
 
+
+  // Toast bas d'écran cliquable (fin de rendu, fin d'envoi…).
+  function showToast({ icon, title, sub, href }) {
+    const el = document.createElement("a");
+    el.className = "nrd-rtoast";
+    el.href = href;
+    el.innerHTML = `<span class="material-symbols-outlined">${icon}</span>
+      <span class="nrd-rtoast-body"><b>${esc(title)}</b><span>${esc(sub)}</span></span>
+      <button class="nrd-rtoast-x" aria-label="${esc(t("close"))}"><span class="material-symbols-outlined">close</span></button>`;
+    el.querySelector(".nrd-rtoast-x").onclick = (e) => {
+      e.preventDefault(); e.stopPropagation(); el.remove();
+    };
+    // Pile commune : plusieurs toasts se superposent en colonne, pas au même endroit.
+    let stack = document.querySelector(".nrd-rtoasts");
+    if (!stack) { stack = document.createElement("div"); stack.className = "nrd-rtoasts"; document.body.appendChild(stack); }
+    stack.appendChild(el);
+    requestAnimationFrame(() => el.classList.add("show"));
+    // Assez long pour être lu sans être bloquant ; le clic reste possible.
+    setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 400); }, 12000);
+  }
+
+  // Envoi de vidéo en arrière-plan : survit aux changements de page.
+  // Le fichier est choisi par showOpenFilePicker (Chrome/Edge) : son « handle »
+  // est rangé dans IndexedDB et chaque page reprend l'envoi à l'octet près (le
+  // serveur garde l'offset reçu). Un verrou Web Locks évite que deux onglets
+  // envoient le même fichier. Sans ces API, l'envoi reste lié à la page.
+  const bgUpload = (function () {
+    const supported = "showOpenFilePicker" in window && "locks" in navigator && "indexedDB" in window;
+    const CHUNK = 8 * 1024 * 1024;
+    const live = new Map();  // id -> {job, frac, state: send|save|perm|error, abort}
+    const subs = new Set();
+    const emit = () => subs.forEach(f => { try { f(); } catch (e) {} });
+    function store(mode, fn) {
+      return new Promise((res, rej) => {
+        const o = indexedDB.open("l2m-bgupload", 1);
+        o.onupgradeneeded = () => o.result.createObjectStore("jobs", { keyPath: "id" });
+        o.onerror = () => rej(o.error);
+        o.onsuccess = () => {
+          const tx = o.result.transaction("jobs", mode);
+          const r = fn(tx.objectStore("jobs"));
+          tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error);
+        };
+      });
+    }
+    const saveJob = j => store("readwrite", s => s.put(j));
+    const dropJob = id => store("readwrite", s => s.delete(id));
+    const fail = (msg, extra) => Object.assign(new Error(msg), extra);
+
+    async function start(handle, { slug, title, subtitle, mode }) {
+      const file = await handle.getFile();
+      const r = await fetch("/api/import/upload/init", { method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: file.name, size: file.size }) });
+      if (!r.ok) throw fail((await r.json().catch(() => ({}))).detail || "HTTP " + r.status, { status: r.status });
+      const { token, file_id } = await r.json();
+      const job = { id: token + "/" + file_id, handle, name: file.name, size: file.size,
+                    token, file_id, slug, title, subtitle, mode };
+      await saveJob(job);
+      run(job);
+      return job.id;
+    }
+
+    function run(job) {
+      return navigator.locks.request("l2m-bgupload:" + job.id, { ifAvailable: true }, async lock => {
+        if (!lock) return;  // un autre onglet s'en occupe déjà
+        const st = { job, frac: 0, state: "send", abort: false };
+        live.set(job.id, st); emit();
+        try {
+          // Permission perdue (onglet fermé puis rouvert) : il faut un clic.
+          if (await job.handle.queryPermission({ mode: "read" }) !== "granted") {
+            st.state = "perm"; emit(); return;
+          }
+          const file = await job.handle.getFile();
+          const base = `/api/import/upload/${job.token}/${job.file_id}`;
+          let off = 0, fails = 0;
+          const status = async () => {
+            const g = await fetch(base);
+            if (g.status === 404 || g.status === 401 || g.status === 403)
+              throw fail("HTTP " + g.status, { fatal: true });
+            return (await g.json()).received;
+          };
+          off = await status();
+          while (off < file.size) {
+            if (st.abort) return;
+            const buf = await file.slice(off, off + CHUNK).arrayBuffer();
+            try {
+              const pr = await fetch(base, { method: "PUT", headers: { "X-Chunk-Offset": String(off) }, body: buf });
+              if (pr.status === 409) { off = ((await pr.json()).detail || {}).received || off; continue; }
+              if (pr.status === 429) { await new Promise(res => setTimeout(res, (+pr.headers.get("retry-after") || 5) * 1000)); continue; }
+              if ([401, 403, 404].includes(pr.status)) throw fail("HTTP " + pr.status, { fatal: true });
+              if (!pr.ok) throw new Error("HTTP " + pr.status);
+              off = (await pr.json()).received;
+              st.frac = off / file.size; emit();
+              fails = 0;
+            } catch (e) {
+              // Coupure réseau : on se recale sur l'octet reçu et on réessaie.
+              if (e.fatal || ++fails > 8) throw e;
+              await new Promise(res => setTimeout(res, 1500));
+              try { off = await status(); } catch (e2) { if (e2.fatal) throw e2; }
+            }
+          }
+          st.state = "save"; emit();
+          let r = await fetch(`${base}/finish`, { method: "POST",
+            headers: { "Content-Type": "application/json" }, body: JSON.stringify({ size: file.size }) });
+          if (!r.ok) throw fail((await r.json().catch(() => ({}))).detail || "HTTP " + r.status, { fatal: true });
+          const up = await r.json();
+          r = await fetch(`/api/albums/${encodeURIComponent(job.slug)}/video`, { method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token: job.token, file: up.file, mode: job.mode }) });
+          if (!r.ok) throw fail((await r.json().catch(() => ({}))).detail || "HTTP " + r.status, { fatal: true });
+          await dropJob(job.id); live.delete(job.id); emit();
+          const recut = job.mode === "recut";
+          const dict = TXT[LANG()] || TXT.fr;
+          if (!bgUpload.onDone(job)) showToast({ icon: "movie",
+            title: dict.up_done((job.subtitle ? job.subtitle + " — " : "") + job.title),
+            sub: t(recut ? "up_done_cta_recut" : "up_done_cta"),
+            href: recut ? `/app#${encodeURIComponent(job.slug)}` : `/app/album/${encodeURIComponent(job.slug)}` });
+        } catch (e) {
+          if (e.fatal) {
+            // Envoi périmé (purgé après 6 h), refusé ou rejeté : rien à reprendre.
+            await dropJob(job.id).catch(() => {}); live.delete(job.id); emit();
+            showToast({ icon: "error", title: t("up_fail") + e.message, sub: job.name,
+              href: `/app/album/${encodeURIComponent(job.slug)}` });
+          } else { st.state = "error"; emit(); }
+        }
+      });
+    }
+
+    // Reprise après un clic (permission à redonner ou coupure prolongée).
+    async function resume(id) {
+      const st = live.get(id); if (!st) return;
+      if (st.state === "perm" && await st.job.handle.requestPermission({ mode: "read" }) !== "granted") return;
+      live.delete(id); run(st.job);
+    }
+    async function cancel(id) {
+      const st = live.get(id); if (st) st.abort = true;
+      live.delete(id); await dropJob(id).catch(() => {}); emit();
+    }
+    if (supported) store("readonly", s => s.getAll()).then(jobs => (jobs || []).forEach(run)).catch(() => {});
+    return { supported, start, resume, cancel, jobs: () => [...live.values()],
+             subscribe: f => { subs.add(f); return () => subs.delete(f); },
+             onDone: () => false };  // une page qui affiche elle-même la fin renvoie true
+  })();
+
   return {
     t, esc, avatar, userLink, poster, profiles, timeAgo, loginUrl, me,
     likeButton, followButton, roleBadge, entityHref, comments, userMenu,
-    notifBell, notifItem, loadArtistThumbs, autocomplete, LANG,
+    notifBell, notifItem, bgUpload, showToast, loadArtistThumbs, autocomplete, LANG,
     getTheme, applyTheme, getLang, applyLang, initHeader, initFooter,
   };
 })();

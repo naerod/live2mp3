@@ -116,7 +116,11 @@ class RateLimit:
         if path.startswith(_EXEMPT):
             return await self.app(scope, receive, send)
         write = method in _WRITE_METHODS
-        limit = _int_env("L2M_RATE_WRITE" if write else "L2M_RATE_READ",
+        # Morceaux d'un envoi chunké (8 Mo) : une connexion > 8 Mo/s dépasse
+        # 60 écritures/min et l'envoi échouait (429). Ils restent bornés par la
+        # session d'envoi (init comptée) et la garde disque ci-dessous.
+        chunk = method == "PUT" and path.startswith("/api/import/upload/")
+        limit = 0 if chunk else _int_env("L2M_RATE_WRITE" if write else "L2M_RATE_READ",
                          60 if write else 600)
         if limit > 0:
             wait = self.win.hit(("w|" if write else "r|") + client_key(scope),

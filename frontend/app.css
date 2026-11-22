@@ -367,12 +367,18 @@ button,.primary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;
   main{margin:20px auto;padding:0 14px}
   input,select,textarea{font-size:16px}
 }
+/* Bascule de langue FR|EN (header et menu de compte) ; place de la barre de défilement réservée : aucun décalage quand une page devient scrollable */
+html{scrollbar-gutter:stable}
+.lang-seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--border);border-radius:999px;font-size:12px;font-weight:600}
+.lang-seg>span{padding:4px 8px;border-radius:999px;color:var(--muted);line-height:1}
+.lang-seg>.on{background:var(--accent);color:#0d0f13;animation:seg-in .16s ease-out}
+@keyframes seg-in{from{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.lang-seg>.on{animation:none}}
+#lang{padding:0 4px}
 @media (max-width:480px){
   /* Header serré : le bouton Importer garde son icône seule */
   #import-btn [data-hk]{display:none}
   #import-btn{width:46px;padding:0}
-  #lang #lang-label{display:none}
-  #lang{width:46px;padding:0}
 }
 
 /* ---- Outil : création d'album depuis un lien ---- */

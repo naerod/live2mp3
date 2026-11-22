@@ -2,6 +2,182 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.29.0",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Envoi de vidéo en arrière-plan",
+        "en": "Background video upload"
+      },
+      "fr": [
+        "Pendant l'envoi d'une vidéo, vous pouvez fermer la fenêtre et naviguer : l'envoi continue et se suit dans les notifications (Chrome et Edge).",
+        "Bouton « Réessayer » en cas d'erreur d'envoi ; les envois rapides ne sont plus interrompus.",
+        "Notifications de fin de rendu mises en forme, empilées, et plus rejouées à chaque chargement de page.",
+        "Les gestionnaires peuvent supprimer la pochette automatique.",
+        "Bouton « Télécharger la pochette » : la flèche est alignée sur le bouton."
+      ],
+      "en": [
+        "While a video uploads, you can close the window and browse: the upload continues and shows in the notifications (Chrome and Edge).",
+        "“Retry” button on upload errors; fast uploads are no longer interrupted.",
+        "Render-complete notifications are styled, stacked, and no longer replayed on every page load.",
+        "Managers can delete the automatic cover.",
+        "“Download cover” button: the arrow is aligned with the button."
+      ]
+    },
+    {
+      "v": "1.28.12",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Pochette automatique supprimable",
+        "en": "Automatic cover can be deleted"
+      },
+      "fr": [
+        "Les gestionnaires peuvent supprimer la pochette automatique d'un album depuis sa fenêtre de pochette."
+      ],
+      "en": [
+        "Managers can delete an album's automatic cover from its cover window."
+      ]
+    },
+    {
+      "v": "1.28.11",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Notifications plus discrètes",
+        "en": "Quieter notifications"
+      },
+      "fr": [
+        "Les notifications de fin de rendu ne réapparaissent plus à chaque chargement de page.",
+        "Plusieurs notifications s'empilent proprement au lieu de se chevaucher."
+      ],
+      "en": [
+        "Render-complete notifications no longer reappear on every page load.",
+        "Several notifications now stack neatly instead of overlapping."
+      ]
+    },
+    {
+      "v": "1.28.10",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Bouton de téléchargement aligné",
+        "en": "Aligned download button"
+      },
+      "fr": [
+        "La flèche des boutons « Télécharger la pochette » et « Télécharger la tray card » a la même hauteur que le bouton, sur ordinateur comme sur mobile."
+      ],
+      "en": [
+        "The arrow of the “Download cover” and “Download tray card” buttons now matches the button height, on desktop and mobile."
+      ]
+    },
+    {
+      "v": "1.28.9",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Envoi de vidéo en arrière-plan",
+        "en": "Background video upload"
+      },
+      "fr": [
+        "Pendant l'envoi d'une vidéo, vous pouvez fermer la fenêtre et naviguer sur le site : l'envoi continue et se suit dans les notifications (Chrome et Edge).",
+        "Bouton « Réessayer » en cas d'erreur : l'envoi reprend là où il s'était arrêté.",
+        "Les envois rapides ne sont plus interrompus par la limite de requêtes."
+      ],
+      "en": [
+        "While a video uploads, you can close the window and browse the site: the upload continues and shows in the notifications (Chrome and Edge).",
+        "“Retry” button on error: the upload resumes where it stopped.",
+        "Fast uploads are no longer interrupted by the request limit."
+      ]
+    },
+    {
+      "v": "1.28.8",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Notification de fin de rendu",
+        "en": "Render-complete notification"
+      },
+      "fr": [
+        "La notification de fin de rendu s'affiche en carte centrée en bas de l'écran."
+      ],
+      "en": [
+        "The render-complete notification now shows as a card centred at the bottom of the screen."
+      ]
+    },
+    {
+      "v": "1.28.7",
+      "date": "2026-11-08",
+      "title": {
+        "fr": "Flèches centrées",
+        "en": "Centred arrows"
+      },
+      "fr": [
+        "Les flèches de navigation sont dessinées au centre exact de leur bouton, sur tous les systèmes."
+      ],
+      "en": [
+        "Navigation arrows are drawn at the exact centre of their button, on every system."
+      ]
+    },
+    {
+      "v": "1.28.6",
+      "date": "2026-11-08",
+      "title": {
+        "fr": "Flèches vraiment centrées",
+        "en": "Truly centred arrows"
+      },
+      "fr": [
+        "Les flèches de navigation entre albums et du carrousel de pochettes sont dessinées au centre exact de leur bouton, sur tous les systèmes."
+      ],
+      "en": [
+        "The album navigation and cover carousel arrows are drawn at the exact centre of their button, on every system."
+      ]
+    },
+    {
+      "v": "1.28.5",
+      "date": "2026-11-08",
+      "title": {
+        "fr": "Flèches centrées",
+        "en": "Centred arrows"
+      },
+      "fr": [
+        "Les flèches album précédent / suivant sont centrées dans leur bouton, quel que soit le zoom de l'écran."
+      ],
+      "en": [
+        "The previous / next album arrows are centred in their button, whatever the screen zoom."
+      ]
+    },
+    {
+      "v": "1.28.4",
+      "date": "2026-11-08",
+      "title": {
+        "fr": "Sélection plus lisible",
+        "en": "Clearer selection"
+      },
+      "fr": [
+        "Les albums cochés gardent leur espacement : le contour est dessiné à l'intérieur de la carte."
+      ],
+      "en": [
+        "Selected albums keep their spacing: the outline is drawn inside the card."
+      ]
+    },
+    {
+      "v": "1.28.3",
+      "date": "2026-11-08",
+      "title": {
+        "fr": "Navigation entre albums et réglages d'affichage",
+        "en": "Album navigation and display tweaks"
+      },
+      "fr": [
+        "Les flèches album précédent / suivant suivent l'ordre de la grille et ne restent plus grisées.",
+        "Passage d'un album à l'autre en glissement ; sur mobile, balayer l'écran change d'album.",
+        "Setlists longues sur deux colonnes.",
+        "Langue : bascule FR / EN, la langue active mise en avant.",
+        "Plus de décalage de la page quand la barre de défilement apparaît ; filtres plus proches des albums."
+      ],
+      "en": [
+        "The previous / next album arrows follow the grid order and no longer stay greyed out.",
+        "Albums slide from one to the next; on mobile, swipe to change album.",
+        "Long setlists on two columns.",
+        "Language: FR / EN switch, with the active language highlighted.",
+        "The page no longer shifts when the scrollbar appears; filters sit closer to the albums."
+      ]
+    },
+    {
       "v": "1.28.2",
       "date": "2026-11-05",
       "title": {

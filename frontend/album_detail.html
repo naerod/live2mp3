@@ -84,12 +84,14 @@
     font-size:12.5px}
   .al-dl .lock-inline .material-symbols-outlined{font-size:15px}
   /* Dropdown format (PNG/PDF) */
-  .dl-split{position:relative;display:inline-flex}
-  /* :not(.dl-toggle) : la flèche porte aussi .icon-btn, elle perdait sa bordure droite */
-  .dl-split>.icon-btn:not(.dl-toggle){border-top-right-radius:0;border-bottom-right-radius:0;border-right:none}
-  .dl-split>.dl-toggle{border-top-left-radius:0;border-bottom-left-radius:0;border-top-right-radius:10px;border-bottom-right-radius:10px;
-    padding:0 6px;min-width:0;margin:0;height:32px;font-size:12.5px}
-  .dl-split>.dl-toggle .material-symbols-outlined{font-size:14px}
+  /* stretch : la flèche prend la hauteur du bouton (38 px, 46 px mobile) ; les
+     deux gardent leur bordure, superposées d'1 px, le survol passe devant. */
+  .dl-split{position:relative;display:inline-flex;align-items:stretch}
+  .dl-split>.icon-btn:not(.dl-toggle){border-top-right-radius:0;border-bottom-right-radius:0}
+  .dl-split>.dl-toggle{border-top-left-radius:0;border-bottom-left-radius:0;
+    padding:0;width:32px;min-width:0;margin:0 0 0 -1px;height:auto;justify-content:center}
+  .dl-split>.icon-btn:hover,.dl-split>.icon-btn:focus-visible{position:relative;z-index:1}
+  .dl-split>.dl-toggle .chev{display:block;flex:none}
   .dl-menu{position:absolute;top:100%;left:0;margin-top:4px;min-width:160px;z-index:20;
     background:var(--card);border:1px solid var(--border);border-radius:10px;
     box-shadow:0 8px 24px rgba(0,0,0,.3);padding:4px;display:none}
@@ -107,6 +109,8 @@
   .setlist li{display:flex;align-items:center;gap:10px;padding:6px 0;
     border-bottom:1px solid var(--border);font-size:13.5px}
   .setlist li:last-child{border-bottom:none}
+  /* Essai preprod : setlist longue sur 2 colonnes (lecture de haut en bas, colonne par colonne). */
+  @media(min-width:720px){.setlist.two-col{columns:2;column-gap:32px}.setlist.two-col li{break-inside:avoid}}
   .setlist li .n{color:var(--accent);font-variant-numeric:tabular-nums;min-width:22px;font-weight:600}
   .setlist li .tt{flex:1}
   .setlist li a{color:var(--muted);display:flex}
@@ -321,16 +325,17 @@
   .tc-slot-wrap{position:relative;width:44px;height:44px;border-radius:6px;flex-shrink:0}
   /* Track cover viewer modal */
   /* Navigation prev/next album */
-  .album-nav-btn{position:fixed;top:50%;transform:translateY(-50%);z-index:900;
+  .album-nav-btn{position:fixed;top:calc(50vh - 24px);z-index:900;
     width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--border);
-    display:none;align-items:center;justify-content:center;cursor:pointer;
+    display:none;align-items:center;justify-content:center;cursor:pointer;padding:0;
     transition:background .15s,opacity .15s;box-shadow:0 4px 16px rgba(0,0,0,.3)}
   .album-nav-btn.visible{display:flex}
   .album-nav-btn.disabled{opacity:.3;cursor:default;pointer-events:none}
   .album-nav-btn:hover:not(.disabled){background:var(--border)}
   .album-nav-btn.prev{left:14px}
   .album-nav-btn.next{right:14px}
-  .album-nav-btn .material-symbols-outlined{font-size:28px}
+  /* Chevrons en SVG centrés par construction : le glyphe de police n'est pas centré dans sa boîte et son rendu varie selon l'OS. */
+  .album-nav-btn .chev{display:block}
   @media(max-width:860px){.album-nav-btn{display:none!important}}
   .tcv2-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;display:none;align-items:center;justify-content:center}
   .tcv2-overlay.open{display:flex}
@@ -440,7 +445,6 @@
     .soc-btn .material-symbols-outlined{font-size:18px}
     .al-dl{gap:8px}
     .al-dl a,.al-dl button{height:40px;font-size:13.5px}
-    .dl-split>.dl-toggle{height:40px}
     .setlist li{padding:9px 0;font-size:14.5px}
     .sec{padding:14px}
     .cm{padding:16px 8px}
@@ -561,7 +565,7 @@ const T={
       cv_pinned:"Pochette épinglée",cv_pin:"Épingler",cv_unpin:"Désépingler",
       cv_delete:"Supprimer",cv_del_confirm:"Supprimer cette pochette et sa tray card ?",
       cv_login:"Connectez-vous pour proposer une pochette",
-      cv_dl_cover:"Télécharger la pochette",cv_dl_tray:"Télécharger la tray card",
+      cv_dl_cover:"Télécharger la pochette",cv_del_err:"Impossible de supprimer la pochette.",cv_dl_tray:"Télécharger la tray card",
       cv_add_tray:"Ajouter une tray card",cv_replace_tray:"Remplacer la tray card",
       cv_tray:"Tray card",cv_no_tray:"Pas de tray card",
       up_title:"Proposer une pochette",
@@ -594,7 +598,7 @@ const T={
       cv_pinned:"Pinned cover",cv_pin:"Pin",cv_unpin:"Unpin",
       cv_delete:"Delete",cv_del_confirm:"Delete this cover and its tray card?",
       cv_login:"Log in to submit a cover",
-      cv_dl_cover:"Download cover",cv_dl_tray:"Download tray card",
+      cv_dl_cover:"Download cover",cv_del_err:"Couldn't delete the cover.",cv_dl_tray:"Download tray card",
       cv_add_tray:"Add a tray card",cv_replace_tray:"Replace tray card",
       cv_tray:"Tray card",cv_no_tray:"No tray card",
       up_title:"Submit a cover",
@@ -612,7 +616,7 @@ const t=k=>{const v=(T[L()]||T.fr)[k];return typeof v==='function'?v:v||k;};
 function setLang(l){
   localStorage.setItem('l2m-lang',l);
   document.documentElement.lang=l;
-  const _ll=document.getElementById('lang-label');if(_ll)_ll.textContent=l.toUpperCase();
+  
   document.getElementById('t-back').textContent=t('back');
   const mg=document.getElementById('t-manage');if(mg)mg.textContent=t('manage');
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
@@ -684,7 +688,7 @@ function posterFor(username){
 function dlSplit(icon,label,pngUrl,pdfUrl){
   return `<div class="dl-split">
     <a class="icon-btn" href="${pngUrl}"><span class="material-symbols-outlined">${icon}</span> ${label}</a>
-    <button class="icon-btn dl-toggle" onclick="this.nextElementSibling.classList.toggle('open');event.stopPropagation()" aria-label="Plus d’options"><span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">expand_more</span></button>
+    <button class="icon-btn dl-toggle" onclick="this.nextElementSibling.classList.toggle('open');event.stopPropagation()" aria-label="Plus d’options"><svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><polyline points="6 8.5 12 14.5 18 8.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="dl-menu">
       <a href="${pngUrl}"><span class="material-symbols-outlined">image</span> ${t('dl_png')}</a>
       <a href="${pdfUrl}"><span class="material-symbols-outlined">picture_as_pdf</span> ${t('dl_pdf')}</a>
@@ -778,7 +782,7 @@ function renderAlbum(d){
     ${videoSectionHtml(d)}
     <div class="sec">
       <h3>${t('setlist')}</h3>
-      <ul class="setlist">${set||'<li style="color:var(--muted)">—</li>'}</ul>
+      <ul class="setlist${(d.tracks||[]).length>6?' two-col':''}">${set||'<li style="color:var(--muted)">—</li>'}</ul>
       ${d.setlistfm_url?`<p class="setlist-credit">${t('setlist_src')} <a href="${d.setlistfm_url}" target="_blank" rel="noopener">setlist.fm</a></p>`:''}
     </div>
     <div class="sec" id="sec-comments"></div>
@@ -948,8 +952,8 @@ function renderCarousel(){
       <div class="al-cover${kind==='traycard'?' is-tray':''}" id="cr-art">${faceHtml(c,kind)}</div>
       ${showPinBadge(c)&&kind==='cover'?`<span class="cr-pin" title="${t('cv_pinned')}"><span class="material-symbols-outlined">push_pin</span></span>`:''}
       ${multi?`<span class="cr-count">${IDX+1}/${SLIDES.length}</span>
-        <button class="cr-arrow prev" id="cr-prev" title="${t('cv_prev')}" aria-label="${t('cv_prev')}"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
-        <button class="cr-arrow next" id="cr-next" title="${t('cv_next')}" aria-label="${t('cv_next')}"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>`:''}
+        <button class="cr-arrow prev" id="cr-prev" title="${t('cv_prev')}" aria-label="${t('cv_prev')}"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="15.5 6 9.5 12 15.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="cr-arrow next" id="cr-next" title="${t('cv_next')}" aria-label="${t('cv_next')}"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="8.5 6 14.5 12 8.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
       ${uploadOverlay}
     </div>
     ${multi?`<div class="cr-dots">${SLIDES.map((sl,i)=>
@@ -1022,6 +1026,7 @@ const VLANG={
       vi_recut:"Redécouper les MP3 depuis cette vidéo",
       vi_recut_d:"Si la vidéo a un meilleur son que la source actuelle : l'audio de l'album est remplacé par celui de la vidéo.",
       vi_warn:"Attention : les découpes existantes vont être supprimées. Les titres des pistes sont conservés ; vous replacerez les coupes dans l'éditeur, puis les MP3 seront refaits.",
+      vi_hint_bg:"MP4, MOV, MKV, WebM ou M4V, jusqu'à 16 Go. Vous pouvez fermer cette fenêtre et continuer à naviguer : l'envoi se poursuit et se suit dans les notifications.",vi_resume:"Réessayer",
       vi_hint:"MP4, MOV, MKV, WebM ou M4V, jusqu'à 16 Go. Gardez cette page ouverte pendant l'envoi : il reprend tout seul après une coupure réseau.",
       vi_cancel:"Annuler",vi_close:"Fermer",vi_pick:"Choisir la vidéo",vi_pick_recut:"Choisir la vidéo et redécouper",
       vi_sending:"Envoi en cours…",vi_stop:"Interrompre l'envoi",vi_saving:"Enregistrement de la vidéo…",
@@ -1053,6 +1058,7 @@ const VLANG={
       vi_recut:"Re-cut the MP3s from this video",
       vi_recut_d:"If the video sounds better than the current source: the album audio is replaced with the video's.",
       vi_warn:"Warning: the existing cuts will be deleted. Track titles are kept; you will place the cuts again in the editor, then the MP3s will be rebuilt.",
+      vi_hint_bg:"MP4, MOV, MKV, WebM or M4V, up to 16 GB. You can close this window and keep browsing: the upload continues and shows in the notifications.",vi_resume:"Retry",
       vi_hint:"MP4, MOV, MKV, WebM or M4V, up to 16 GB. Keep this page open during the upload: it resumes on its own after a network drop.",
       vi_cancel:"Cancel",vi_close:"Close",vi_pick:"Choose the video",vi_pick_recut:"Choose the video and re-cut",
       vi_sending:"Uploading…",vi_stop:"Stop the upload",vi_saving:"Saving the video…",
@@ -1106,7 +1112,7 @@ function videoSectionHtml(d){
   return `<div class="sec sec-video sec-video-empty${busy?' is-busy':''}">${srHead}<span class="material-symbols-outlined" aria-hidden="true">${icon}</span>${msg}${act}</div>`;
 }
 
-const VI={d:null,mode:'keep',replace:false,abort:false,busy:false};
+const VI={d:null,mode:'keep',replace:false,abort:false,busy:false,job:null};
 function initVideoImport(d){
   VI.d=d;
   const b=document.getElementById('vi-open');
@@ -1125,7 +1131,11 @@ function viShow(on){
 }
 function openVideoImport(replace){
   VI.replace=replace;VI.mode='keep';VI.abort=false;
-  paintVideoImport();viShow(true);
+  // Un envoi de cet album tourne déjà (lancé depuis une autre page) : on le montre.
+  const cur=L2M.bgUpload.jobs().find(j=>j.job.slug===slug);
+  VI.job=cur?cur.job.id:null;
+  if(cur)paintBgJob();else paintVideoImport();
+  viShow(true);
   document.querySelector('#vi input[name=vi-mode]')?.focus();
 }
 function closeVideoImport(){
@@ -1150,8 +1160,8 @@ function paintVideoImport(state){
     const pct=Math.round((state.frac||0)*100);
     body.innerHTML=head+`
       <div class="vi-progress" aria-live="polite">
-        <div class="vi-progress-row"><span>${L2M.esc(state.name||'')}</span><span>${state.phase==='send'?pct+' %':''}</span></div>
-        <div class="vi-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div style="width:${state.phase==='send'?pct:100}%"></div></div>
+        <div class="vi-progress-row"><span>${L2M.esc(state.name||'')}</span><span>${state.phase==='send'||state.phase==='error'?pct+' %':''}</span></div>
+        <div class="vi-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div style="width:${state.phase==='send'||state.phase==='error'?pct:100}%"></div></div>
       </div>
       <p class="vi-msg${state.err?' err':''}">${L2M.esc(state.msg||'')}</p>
       <div class="vi-actions">${state.actions||''}</div>`;
@@ -1166,7 +1176,7 @@ function paintVideoImport(state){
         <span class="material-symbols-outlined" aria-hidden="true">content_cut</span><b>${VT('vi_recut')}</b><small>${VT('vi_recut_d')}</small></label>
     </div>
     ${recut?`<div class="vi-warn" role="alert"><span class="material-symbols-outlined" aria-hidden="true">warning</span><span>${VT('vi_warn')}</span></div>`:''}
-    <p class="vi-hint">${VT('vi_hint')}</p>
+    <p class="vi-hint">${VT(L2M.bgUpload.supported?'vi_hint_bg':'vi_hint')}</p>
     <div class="vi-actions">
       <button class="icon-btn" id="vi-cancel">${VT('vi_cancel')}</button>
       <button class="primary" id="vi-pick"><span class="material-symbols-outlined" aria-hidden="true">upload</span>${VT(recut?'vi_pick_recut':'vi_pick')}</button>
@@ -1176,15 +1186,66 @@ function paintVideoImport(state){
     body.querySelector(`input[value=${VI.mode}]`)?.focus();
   });
   document.getElementById('vi-cancel').onclick=closeVideoImport;
-  document.getElementById('vi-pick').onclick=()=>document.getElementById('vi-file').click();
+  document.getElementById('vi-pick').onclick=()=>L2M.bgUpload.supported?viPickBg():document.getElementById('vi-file').click();
 }
 
-document.getElementById('vi-file').addEventListener('change',async e=>{
+// Envoi en arrière-plan (Chrome/Edge) : la fenêtre peut se fermer et l'on peut
+// changer de page, l'envoi continue (cf. L2M.bgUpload dans social.js).
+async function viPickBg(){
+  let h;
+  try{[h]=await showOpenFilePicker({types:[{description:'Video',
+    accept:{'video/*':['.mp4','.mov','.mkv','.webm','.m4v']}}]});}
+  catch(e){return;}  // sélection annulée
+  const a=VI.d.album||{};
+  paintVideoImport({phase:'send',name:h.name,frac:0,msg:VT('vi_sending')});
+  try{
+    VI.job=await L2M.bgUpload.start(h,{slug,title:a.title||slug,subtitle:a.artist||'',mode:VI.mode});
+  }catch(err){
+    const msg=err.status===401||err.status===403?VT('vi_err_auth'):VT('vi_err')+err.message;
+    paintVideoImport({phase:'error',name:h.name,frac:0,err:true,msg,
+      actions:`<button class="icon-btn" id="vi-back">${VT('vi_cancel')}</button>`});
+    document.getElementById('vi-back').onclick=()=>paintVideoImport();
+  }
+}
+function paintBgJob(){
+  const st=L2M.bgUpload.jobs().find(j=>j.job.id===VI.job);
+  if(!st)return;
+  const name=st.job.name;
+  if(st.state==='send'){
+    paintVideoImport({phase:'send',name,frac:st.frac,msg:VT('vi_sending'),
+      actions:`<button class="icon-btn" id="vi-stop">${VT('vi_stop')}</button>`});
+    document.getElementById('vi-stop').onclick=()=>{L2M.bgUpload.cancel(VI.job);VI.job=null;viShow(false);};
+  }else if(st.state==='save'){
+    paintVideoImport({phase:'save',name,msg:VT('vi_saving')});
+  }else{
+    paintVideoImport({phase:'error',name,frac:st.frac,err:true,msg:VT('vi_err_up'),
+      actions:`<button class="primary" id="vi-resume">${VT('vi_resume')}</button>`});
+    document.getElementById('vi-resume').onclick=()=>L2M.bgUpload.resume(VI.job);
+  }
+}
+L2M.bgUpload.subscribe(()=>{if(VI.job&&!document.getElementById('vi').classList.contains('hidden'))paintBgJob();});
+// Fin d'envoi pendant que la fenêtre est ouverte : même suite qu'avant (éditeur
+// ou bouton « file d'attente ») ; fenêtre fermée → toast de social.js.
+L2M.bgUpload.onDone=job=>{
+  if(job.id!==VI.job||document.getElementById('vi').classList.contains('hidden'))return false;
+  VI.job=null;
+  if(job.mode==='recut'){location.href=`/app#${encodeURIComponent(slug)}`;return true;}
+  paintVideoImport({phase:'done',name:job.name,msg:VT('vi_done_keep'),
+    actions:`<button class="icon-btn" id="vi-done-close">${VT('vi_close')}</button>
+             <a class="primary" href="/app/drafts"><span class="material-symbols-outlined" aria-hidden="true">queue_play_next</span>${VT('vi_queue')}</a>`});
+  document.getElementById('vi-done-close').onclick=()=>location.reload();
+  return true;
+};
+
+document.getElementById('vi-file').addEventListener('change',e=>{
   const f=e.target.files[0];e.target.value='';
-  if(!f)return;
+  if(f)viSend(f);
+});
+async function viSend(f){
   VI.busy=true;VI.abort=false;
   const stopBtn=`<button class="icon-btn" id="vi-stop">${VT('vi_stop')}</button>`;
   const prog=frac=>{
+    VI.lastFrac=frac;
     paintVideoImport({phase:'send',name:f.name,frac,msg:VT('vi_sending'),actions:stopBtn});
     document.getElementById('vi-stop').onclick=()=>{VI.abort=true;};
   };
@@ -1212,31 +1273,40 @@ document.getElementById('vi-file').addEventListener('change',async e=>{
     VI.busy=false;
     if(err.aborted){viShow(false);return;}
     const msg=err.status===401||err.status===403?VT('vi_err_auth'):err.server?err.message:VT('vi_err_up');
-    paintVideoImport({phase:'error',name:f.name,frac:0,err:true,msg,
-      actions:`<button class="icon-btn" id="vi-back">${VT('vi_cancel')}</button>`});
-    document.getElementById('vi-back').onclick=()=>paintVideoImport();
+    paintVideoImport({phase:'error',name:f.name,frac:VI.lastFrac||0,err:true,msg,
+      actions:`<button class="icon-btn" id="vi-back">${VT('vi_cancel')}</button>`+
+        (err.server?'':`<button class="primary" id="vi-retry">${VT('vi_resume')}</button>`)});
+    document.getElementById('vi-back').onclick=()=>{VI.up=null;paintVideoImport();};
+    document.getElementById('vi-retry')?.addEventListener('click',()=>viSend(f));
   }
-});
+}
 
 // Upload chunké (~8 Mo, sous la limite Cloudflare de 100 Mo), repris après
 // une coupure réseau — même protocole que l'import (`/api/import/upload`).
 async function viUpload(file,onProgress){
   const CHUNK=8*1024*1024;
   onProgress(0);
-  let r=await fetch('/api/import/upload/init',{method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({filename:file.name,size:file.size})});
-  if(!r.ok)throw Object.assign(new Error((await r.json().catch(()=>({}))).detail||'init'),
-    {status:r.status,server:r.status!==401&&r.status!==403});
-  const {token,file_id}=await r.json();
+  let r;
+  if(!(VI.up&&VI.up.f===file)){
+    r=await fetch('/api/import/upload/init',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({filename:file.name,size:file.size})});
+    if(!r.ok)throw Object.assign(new Error((await r.json().catch(()=>({}))).detail||'init'),
+      {status:r.status,server:r.status!==401&&r.status!==403});
+    VI.up={f:file,...(await r.json())};
+  }
+  const {token,file_id}=VI.up;
   const base=`/api/import/upload/${token}/${file_id}`;
   let off=0,fails=0;
+  // Réessai : on repart de l'octet déjà reçu par le serveur.
+  try{off=(await(await fetch(base)).json()).received||0;}catch(_){}
   while(off<file.size){
     if(VI.abort)throw Object.assign(new Error('abort'),{aborted:true});
     const buf=await file.slice(off,off+CHUNK).arrayBuffer();
     try{
       const pr=await fetch(base,{method:'PUT',headers:{'X-Chunk-Offset':String(off)},body:buf});
       if(pr.status===409){off=((await pr.json()).detail||{}).received||off;continue;}
+      if(pr.status===429){await new Promise(res=>setTimeout(res,(+pr.headers.get('retry-after')||5)*1000));continue;}
       if(pr.status===401||pr.status===403)throw Object.assign(new Error('auth'),{status:pr.status,fatal:true});
       if(!pr.ok)throw new Error('HTTP '+pr.status);
       off=(await pr.json()).received;
@@ -1251,6 +1321,7 @@ async function viUpload(file,onProgress){
   r=await fetch(`${base}/finish`,{method:'POST',
     headers:{'Content-Type':'application/json'},body:JSON.stringify({size:file.size})});
   if(!r.ok)throw Object.assign(new Error((await r.json().catch(()=>({}))).detail||'finish'),{status:r.status,server:true});
+  VI.up=null;
   return {token,file:(await r.json()).file};
 }
 
@@ -1448,7 +1519,8 @@ function paintModal(id){
   // créditée comme telle, et n'est pas supprimable — elle serait recréée à la
   // lecture suivante. Pour s'en débarrasser on en propose une vraie, qui passe
   // devant (auto=0 gagne toujours).
-  const mine=ME.authenticated&&!c.auto&&(c.username===ME.username||ME.is_gestionnaire);
+  // Pochette automatique : sans auteur, seul un gestionnaire peut la retirer.
+  const mine=ME.authenticated&&(c.auto||!c.id?ME.is_gestionnaire:(c.username===ME.username||ME.is_gestionnaire));
   // La tray card a TOUJOURS son emplacement, même vide : c'est lui qui porte
   // l'ajout (plus de bouton « Ajouter une tray card » dans la barre d'actions).
   const trayInner=c.has_traycard
@@ -1534,7 +1606,10 @@ function paintModal(id){
   const del=document.getElementById('cm-del');
   if(del)del.onclick=async()=>{
     if(!confirm(t('cv_del_confirm')))return;
-    const d=await fetch(`/api/social/covers/${c.id}`,{method:'DELETE'}).then(r=>r.json());
+    // id 0 = pochette du manifeste (miniature d'import), hors collection sociale.
+    const r=await fetch(c.id?`/api/social/covers/${c.id}`:`/api/albums/${encodeURIComponent(slug)}/cover`,{method:'DELETE'});
+    if(!r.ok){alert(t('cv_del_err'));return;}
+    const d=await r.json();
     // La cover et sa tray card disparaissent ensemble : aucune face à retrouver.
     COVERS=d.covers||[];buildSlides();IDX=0;
     closeModal();renderCarousel();
@@ -1675,46 +1750,64 @@ async function initAlbumNav(){
   const prev=document.getElementById('nav-prev');
   const next=document.getElementById('nav-next');
   if(!prev||!next)return;
-  try{
-    _navData=await fetch(`/api/catalogue/${slug}/nav`).then(r=>r.json());
-  }catch(e){return;}
+  // Ordre de la grille d'où l'on vient (tri + filtres de la vitrine) ; sinon ordre d'import du serveur.
+  let slugs=null;
+  try{slugs=JSON.parse(sessionStorage.getItem('l2m-album-nav')||'null')?.slugs;}catch(e){}
+  const i=Array.isArray(slugs)?slugs.indexOf(slug):-1;
+  if(i>=0)_navData={prev:slugs[i-1]||null,next:slugs[i+1]||null};
+  else try{_navData=await fetch(`/api/catalogue/${slug}/nav`).then(r=>r.json());}catch(e){return;}
   prev.classList.add('visible');
   next.classList.add('visible');
-  if(!_navData.prev)prev.classList.add('disabled');
-  if(!_navData.next)next.classList.add('disabled');
+  prev.classList.toggle('disabled',!_navData.prev);
+  next.classList.toggle('disabled',!_navData.next);
 }
 
+// Glissement horizontal : l'album sort du côté opposé à la direction, le suivant entre par l'autre bord.
+const _slide=(el,from,to,ms,easing)=>el.animate([from,to],{duration:ms,easing,fill:'forwards'}).finished;
+const _noMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let _navBusy=false;
+async function swapAlbum(dir,load){
+  const m=document.querySelector('main'), d=_noMotion()?0:48*dir;
+  await _slide(m,{transform:'none',opacity:1},{transform:`translateX(${-d}px)`,opacity:0},140,'ease-in');
+  window.scrollTo(0,0);
+  await load();
+  await initAlbumNav();
+  await _slide(m,{transform:`translateX(${d}px)`,opacity:0},{transform:'none',opacity:1},200,'ease-out');
+  m.getAnimations().forEach(a=>a.cancel());
+}
 async function navAlbum(dir){
   const target=dir===-1?_navData.prev:_navData.next;
-  if(!target)return;
-  const _m=document.querySelector('main');
-  _m.style.transition='opacity .2s ease';
-  _m.style.opacity='0';
-  await new Promise(r=>setTimeout(r,200));
-  history.pushState(null,'','/album/'+target);
-  slug=target;
-  window.scrollTo(0,0);
-  _m.style.transition='none';
-  _m.style.opacity='0';
-  await loadContent();
-  await initAlbumNav();
-  _m.style.transition='opacity .25s ease';
-  _m.style.opacity='1';
+  if(!target||_navBusy)return;
+  _navBusy=true;
+  try{
+    await swapAlbum(dir,async()=>{history.pushState(null,'','/album/'+target);slug=target;await loadContent();});
+  }finally{_navBusy=false;}
 }
+
+// Mobile : balayage horizontal = album précédent / suivant (les flèches sont masquées sous 860 px).
+(()=>{
+  let x0=null,y0=0;
+  const scrollsX=(el)=>{for(;el&&el!==document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowX))return true;}return false;};
+  document.addEventListener('touchstart',e=>{
+    const t=e.touches[0];
+    x0=(e.touches.length===1&&!e.target.closest('input,textarea,select,audio,video,.modal,[role="dialog"]')&&!scrollsX(e.target))?t.clientX:null;y0=t.clientY;
+  },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(x0===null)return;
+    const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))navAlbum(dx<0?1:-1);
+  },{passive:true});
+})();
 
 loadPage();
 setTimeout(initAlbumNav, 0);
 window.addEventListener('popstate',async()=>{
   slug=decodeURIComponent((location.pathname.split('/album/')[1]||'').replace(/\/$/,''));
-  const _m=document.querySelector('main');
-  _m.style.transition='none';_m.style.opacity='0';
-  await loadContent();
-  await initAlbumNav();
-  _m.style.transition='opacity .25s ease';_m.style.opacity='1';
+  await swapAlbum(0,loadContent);
 });
 </script>
-  <button class="album-nav-btn prev" id="nav-prev" onclick="navAlbum(-1)" title="Album précédent" aria-label="Album précédent"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
-  <button class="album-nav-btn next" id="nav-next" onclick="navAlbum(1)" title="Album suivant" aria-label="Album suivant"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+  <button class="album-nav-btn prev" id="nav-prev" onclick="navAlbum(-1)" title="Album précédent" aria-label="Album précédent"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="15.5 6 9.5 12 15.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="album-nav-btn next" id="nav-next" onclick="navAlbum(1)" title="Album suivant" aria-label="Album suivant"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="8.5 6 14.5 12 8.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="site-foot" id="site-foot"></div>
   <!-- Track cover viewer modal -->
   <div class="tcv2-overlay" id="tcv2-overlay" onclick="closeTcv2(event)">

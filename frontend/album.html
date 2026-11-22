@@ -401,14 +401,14 @@
               <div class="cal-pop" id="cal-pop" hidden>
                 <div class="cal-head">
                   <div class="cal-nav-row">
-                    <button type="button" class="cal-nav" data-y="-1" aria-label="Précédent"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+                    <button type="button" class="cal-nav" data-y="-1" aria-label="Précédent"><svg class="material-symbols-outlined chev" viewBox="0 0 24 24" width="1em" height="1em" style="display:block;flex:none" aria-hidden="true"><polyline points="15.5 6 9.5 12 15.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     <span class="cal-year" id="cal-year"></span>
-                    <button type="button" class="cal-nav" data-y="1" aria-label="Suivant"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+                    <button type="button" class="cal-nav" data-y="1" aria-label="Suivant"><svg class="material-symbols-outlined chev" viewBox="0 0 24 24" width="1em" height="1em" style="display:block;flex:none" aria-hidden="true"><polyline points="8.5 6 14.5 12 8.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                   </div>
                   <div class="cal-nav-row">
-                    <button type="button" class="cal-nav" data-m="-1" aria-label="Précédent"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+                    <button type="button" class="cal-nav" data-m="-1" aria-label="Précédent"><svg class="material-symbols-outlined chev" viewBox="0 0 24 24" width="1em" height="1em" style="display:block;flex:none" aria-hidden="true"><polyline points="15.5 6 9.5 12 15.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     <span class="cal-month" id="cal-month"></span>
-                    <button type="button" class="cal-nav" data-m="1" aria-label="Suivant"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+                    <button type="button" class="cal-nav" data-m="1" aria-label="Suivant"><svg class="material-symbols-outlined chev" viewBox="0 0 24 24" width="1em" height="1em" style="display:block;flex:none" aria-hidden="true"><polyline points="8.5 6 14.5 12 8.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                   </div>
                 </div>
                 <div class="cal-wd" id="cal-wd"></div>
@@ -694,7 +694,6 @@ function applyLang(){
   document.getElementById("t-publish-label").textContent=t.publish_label;
   document.getElementById("t-scope-label").textContent=t.scope_label;
   refreshPublishBtn();
-  document.getElementById("lang-label").textContent=L().toUpperCase();
   document.getElementById("t-back").textContent=t.back;
   document.getElementById("t-fix-url").textContent=t.fix_url;
   document.getElementById("t-save-all").textContent=t.save_all;
