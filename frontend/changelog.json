@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.30.3",
+      "date": "2026-11-22",
+      "title": {"fr": "Import : boutons alignés", "en": "Import: aligned buttons"},
+      "fr": ["Les boutons en bas de la fenêtre d'import sont alignés."],
+      "en": ["The buttons at the bottom of the import window are aligned."]
+    },
+    {
       "v": "1.30.2",
       "date": "2026-11-22",
       "title": {"fr": "Import : boutons stables pendant l'envoi", "en": "Import: stable buttons during upload"},
