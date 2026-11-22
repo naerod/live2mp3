@@ -221,6 +221,8 @@
     border-radius:50%;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   @media(prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+  .imp-up-bar{width:min(360px,100%);height:8px;border-radius:4px;background:var(--border);overflow:hidden}
+  .imp-up-bar>div{height:100%;background:var(--accent);transition:width .3s ease}
 
   /* ── Mobile ─────────────────────────────────────────────────────────── */
   @media(max-width:700px){
@@ -364,7 +366,7 @@
     <div class="imp-foot" id="imp-foot"></div>
   </div>
 </div>
-<input type="file" id="imp-files" multiple accept=".mp3,audio/mpeg,image/*" style="display:none">
+<input type="file" id="imp-files" multiple accept=".mp3,audio/mpeg,image/*,.mp4,.mkv,.webm,.mov,.m4v,video/*" style="display:none">
 <input type="file" id="imp-zip" accept=".zip,application/zip" style="display:none">
 <input type="file" id="imp-cover-file" accept="image/jpeg,image/png,image/webp" style="display:none">
 
@@ -408,10 +410,15 @@ const T={
       view_as:"Voir en tant que…",
       imp:"Importer",imp_title:"Importer un album",
       imp_dz_title:"Déposez vos fichiers ici",
-      imp_dz_sub:"Les MP3 un par un, ou un ZIP complet (chansons + pochettes).<br>Les cases seront pré-remplies depuis les métadonnées.",
+      imp_dz_sub:"Les MP3 un par un, un ZIP complet (chansons + pochettes), ou une vidéo de concert (MP4).<br>Les cases seront pré-remplies depuis les métadonnées.",
       imp_or:"ou",imp_pick_files:"Choisir des fichiers",imp_pick_zip:"Choisir un ZIP",
       imp_reading:"Lecture des métadonnées…",imp_importing:"Import en cours…",
       imp_wait:"Ne fermez pas cette fenêtre.",
+      imp_uploading:n=>n>1?`Envoi de ${n} fichiers…`:"Envoi du fichier…",
+      imp_up_bg:"Vous pouvez fermer cette fenêtre : l'envoi continue, suivi dans les notifications.",
+      imp_up_perm:"Envoi en pause : cliquez sur Reprendre.",imp_up_err:"Envoi interrompu : cliquez sur Reprendre.",
+      imp_up_stop:"Annuler l'envoi",imp_up_resume:"Reprendre",imp_up_continue:"Continuer à naviguer",
+      imp_zip_big:"ZIP trop volumineux : décompressez-le et déposez les fichiers.",
       imp_meta:"Informations de l'album",imp_tracks:n=>`Pistes (${n})`,
       imp_artist:"Artiste",imp_album:"Titre de l'album",imp_date:"Date",
       imp_venue:"Lieu",imp_festival:"Tournée/festival",imp_source:"Lien source",
@@ -457,10 +464,15 @@ const T={
       view_as:"View as…",
       imp:"Import",imp_title:"Import an album",
       imp_dz_title:"Drop your files here",
-      imp_dz_sub:"MP3s one by one, or a full ZIP (tracks + covers).<br>Fields will be prefilled from the metadata.",
+      imp_dz_sub:"MP3s one by one, a full ZIP (tracks + covers), or a concert video (MP4).<br>Fields will be prefilled from the metadata.",
       imp_or:"or",imp_pick_files:"Choose files",imp_pick_zip:"Choose a ZIP",
       imp_reading:"Reading metadata…",imp_importing:"Importing…",
       imp_wait:"Please keep this window open.",
+      imp_uploading:n=>n>1?`Uploading ${n} files…`:"Uploading the file…",
+      imp_up_bg:"You can close this window: the upload goes on, tracked in notifications.",
+      imp_up_perm:"Upload paused: click Resume.",imp_up_err:"Upload interrupted: click Resume.",
+      imp_up_stop:"Cancel upload",imp_up_resume:"Resume",imp_up_continue:"Keep browsing",
+      imp_zip_big:"ZIP too large: unzip it and drop the files.",
       imp_meta:"Album info",imp_tracks:n=>`Tracks (${n})`,
       imp_artist:"Artist",imp_album:"Album title",imp_date:"Date",
       imp_venue:"Venue",imp_festival:"Tour/festival",imp_source:"Source link",
@@ -845,9 +857,11 @@ async function load(){
   buildFilters();
   setLang(localStorage.getItem("l2m-lang")||"fr");
   L2MAlbums.loadSocial(ME.authenticated);
-  if(new URLSearchParams(location.search).get("import")==="1"&&(ME.is_gestionnaire||ME.is_admin)){
+  const impQ=new URLSearchParams(location.search).get("import")||"";
+  if(impQ&&(ME.is_gestionnaire||ME.is_admin)){
     history.replaceState(null,"",location.pathname);
     openImport();
+    if(/^[0-9a-f]{32}$/.test(impQ))resumeImport(impQ);
   }
 }
 load();
@@ -865,7 +879,9 @@ function openImport(){IMP.step="drop";IMP.data=null;IMP.err="";IMP.cover="";
 
 function closeImport(force){
   if(IMP.step==="busy"&&!force)return;      // ne pas couper un import en cours
+  // Pendant un envoi en arrière-plan, fermer ne coupe rien : la cloche suit l'envoi.
   if(IMP.data&&IMP.data.token&&IMP.step!=="done"){
+    L2M.bgUpload.clearReady(IMP.data.token);
     // Abandon : le staging serveur est purgé sans attendre la réponse.
     fetch("/api/import/cancel",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({token:IMP.data.token})}).catch(()=>{});
@@ -900,15 +916,43 @@ function renderImport(){
       </div>`;
     foot.innerHTML=`<button class="icon-btn" onclick="closeImport()">${t.imp_cancel}</button>`;
     const dz=document.getElementById("dz");
-    dz.onclick=()=>document.getElementById("imp-files").click();
+    dz.onclick=pickFiles;
     dz.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")dz.click();};
     ["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{
       e.preventDefault();dz.classList.add("over");}));
     ["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{
       e.preventDefault();dz.classList.remove("over");}));
-    dz.addEventListener("drop",e=>{if(e.dataTransfer.files.length)analyzeFiles(e.dataTransfer.files);});
-    document.getElementById("pick-files").onclick=()=>document.getElementById("imp-files").click();
+    dz.addEventListener("drop",e=>{
+      if(!e.dataTransfer.files.length)return;
+      const files=e.dataTransfer.files;
+      // Les handles se demandent pendant l'événement, avant tout await.
+      const hp=L2M.bgUpload.supported&&DataTransferItem.prototype.getAsFileSystemHandle
+        ?[...e.dataTransfer.items].filter(i=>i.kind==="file").map(i=>i.getAsFileSystemHandle()):null;
+      (hp?Promise.all(hp).catch(()=>null):Promise.resolve(null)).then(h=>
+        analyzeFiles(files,h&&h.length===files.length&&h.every(x=>x&&x.kind==="file")?h:null));
+    });
+    document.getElementById("pick-files").onclick=pickFiles;
     document.getElementById("pick-zip").onclick=()=>document.getElementById("imp-zip").click();
+  }
+  else if(IMP.step==="upload"){
+    const jobs=L2M.bgUpload.jobs().filter(j=>j.job.token===IMP.token);
+    const tot=jobs.reduce((a,j)=>a+j.job.size,0)||1;
+    const pct=Math.floor(100*jobs.reduce((a,j)=>a+j.frac*j.job.size,0)/tot);
+    const st=jobs.find(j=>j.state==="perm"||j.state==="error");
+    body.innerHTML=`<div class="imp-busy">
+      <span class="material-symbols-outlined" style="font-size:40px;color:var(--accent)">upload</span>
+      <div>${jobs.length?t.imp_uploading(jobs.length):t.imp_reading}</div>
+      <div class="imp-up-bar"><div style="width:${pct}%"></div></div>
+      <div style="font-size:12px">${pct} % · ${st?(st.state==="perm"?t.imp_up_perm:t.imp_up_err):t.imp_up_bg}</div></div>`;
+    foot.innerHTML=`<button class="icon-btn" id="imp-up-stop">${t.imp_up_stop}</button>
+      ${st?`<button class="icon-btn" id="imp-up-resume">${t.imp_up_resume}</button>`:""}
+      <button class="primary" onclick="closeImport()">${t.imp_up_continue}</button>`;
+    document.getElementById("imp-up-stop").onclick=()=>{
+      jobs.forEach(j=>L2M.bgUpload.cancel(j.job.id));
+      fetch("/api/import/cancel",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({token:IMP.token})}).catch(()=>{});
+      IMP.token="";IMP.step="drop";renderImport();};
+    if(st)document.getElementById("imp-up-resume").onclick=()=>L2M.bgUpload.resume(st.job.id);
   }
   else if(IMP.step==="busy"){
     body.innerHTML=`<div class="imp-busy"><div class="spin"></div>
@@ -983,14 +1027,22 @@ function renderImport(){
 
 function backToDrop(){
   if(IMP.data&&IMP.data.token){
+    L2M.bgUpload.clearReady(IMP.data.token);
     fetch("/api/import/cancel",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({token:IMP.data.token})}).catch(()=>{});
   }
   IMP.data=null;IMP.err="";IMP.cover="";IMP.step="drop";renderImport();
 }
 
-async function analyzeFiles(fileList){
+// Au-delà de ~90 Mo (limite Cloudflare : 100 Mo par requête) ou dès qu'il y a
+// une vidéo, l'envoi passe en morceaux et en arrière-plan (L2M.bgUpload) :
+// barre de progression, fenêtre refermable, suivi dans la cloche.
+const BIG_IMPORT=90*1024*1024, VIDEO_RE=/\.(mp4|mkv|webm|mov|m4v)$/i;
+async function analyzeFiles(fileList,handles){
   const t=T[L()];
+  const files=[...fileList];
+  const big=files.reduce((a,f)=>a+f.size,0)>BIG_IMPORT||files.some(f=>VIDEO_RE.test(f.name));
+  if(big)return bgImport(files,handles);
   IMP.step="busy";IMP.busyMsg=t.imp_reading;IMP.err="";renderImport();
   const fd=new FormData();
   for(const f of fileList)fd.append("files",f);
@@ -998,6 +1050,53 @@ async function analyzeFiles(fileList){
     const r=await fetch("/api/import/analyze",{method:"POST",body:fd});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.detail||`HTTP ${r.status}`);
+    IMP.data=j;IMP.cover=j.cover||"";IMP.step="form";
+  }catch(e){IMP.err=e.message;IMP.step="drop";}
+  renderImport();
+}
+
+async function bgImport(files,handles){
+  const t=T[L()];
+  if(files.some(f=>/\.zip$/i.test(f.name))){IMP.err=t.imp_zip_big;IMP.step="drop";renderImport();return;}
+  const media=files.filter(f=>/\.(mp3|mp4|mkv|webm|mov|m4v)$/i.test(f.name));
+  // Un seul concert vidéo complet : il part vers la découpe IA (/app).
+  const dest=media.length===1&&VIDEO_RE.test(media[0].name)?"cut":"album";
+  IMP.step="upload";IMP.err="";IMP.token="";renderImport();
+  // Le plus gros d'abord : quand il finit, tous les autres sont déjà déclarés,
+  // donc le dépôt n'est jamais annoncé « prêt » avant son dernier fichier.
+  const order=files.map((f,i)=>i).sort((x,y)=>files[y].size-files[x].size);
+  try{
+    for(const i of order){
+      const id=await L2M.bgUpload.start((handles&&handles[i])||files[i],
+        {kind:"import",dest,token:IMP.token||null,title:(media[0]||files[0]).name});
+      IMP.token=id.split("/")[0];
+    }
+  }catch(e){IMP.err=e.message;IMP.step="drop";}
+  renderImport();
+}
+L2M.bgUpload.subscribe(()=>{if(IMP.step==="upload")renderImport();});
+L2M.bgUpload.onImportReady=r=>{
+  if(IMP.step!=="upload"||IMP.token!==r.token)return false;
+  if(r.dest==="cut"){L2M.bgUpload.clearReady(r.token);location.href=r.href;}
+  else loadStaged(r.token);
+  return true;
+};
+// Reprise depuis la cloche (?import=<token>) : envoi en cours ou dépôt prêt.
+function resumeImport(tok){
+  const r=L2M.bgUpload.ready().find(x=>x.token===tok);
+  if(r&&r.dest==="cut"){L2M.bgUpload.clearReady(tok);location.href=r.href;return;}
+  if(L2M.bgUpload.jobs().some(j=>j.job.token===tok)){IMP.token=tok;IMP.step="upload";renderImport();}
+  else loadStaged(tok);
+}
+async function loadStaged(tok){
+  const t=T[L()];
+  IMP.step="busy";IMP.busyMsg=t.imp_reading;IMP.err="";renderImport();
+  try{
+    const r=await fetch("/api/import/analyze-staged",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tok})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){if(r.status===404||r.status===400)L2M.bgUpload.clearReady(tok);
+      throw new Error(j.detail||`HTTP ${r.status}`);}
     IMP.data=j;IMP.cover=j.cover||"";IMP.step="form";
   }catch(e){IMP.err=e.message;IMP.step="drop";}
   renderImport();
@@ -1023,12 +1122,21 @@ async function doImport(){
       headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.detail||`HTTP ${r.status}`);
-    IMP.done=j;IMP.step="done";
+    IMP.done=j;IMP.step="done";L2M.bgUpload.clearReady(d.token);
     load();                                  // le catalogue reflète le nouvel album
   }catch(e){IMP.err=e.message;IMP.step="form";}
   renderImport();
 }
 
+async function pickFiles(){
+  if(!L2M.bgUpload.supported)return document.getElementById("imp-files").click();
+  let hs;
+  try{hs=await showOpenFilePicker({multiple:true,types:[{description:"Audio, video, images",
+    accept:{"audio/mpeg":[".mp3"],"video/*":[".mp4",".mkv",".webm",".mov",".m4v"],
+            "image/*":[".jpg",".jpeg",".png",".webp"]}}]});}
+  catch(e){return;}  // sélection annulée
+  analyzeFiles(await Promise.all(hs.map(h=>h.getFile())),hs);
+}
 document.getElementById("imp-files").addEventListener("change",e=>{
   if(e.target.files.length)analyzeFiles(e.target.files);e.target.value="";});
 document.getElementById("imp-zip").addEventListener("change",e=>{

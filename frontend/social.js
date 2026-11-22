@@ -49,6 +49,7 @@ const L2M = (function () {
       notif_vdone_tag: "Vidéo terminée",
       close: "Fermer", up_tag: "Envoi de vidéo", up_msg: "Vidéo en cours d'envoi",
       up_perm: "Envoi en pause : cliquez pour le reprendre",
+      up_tag_import: "Import d'album", up_import_ready: "Fichiers reçus : cliquez pour compléter l'album",
       up_err: "Envoi interrompu : cliquez pour réessayer",
       up_saving: "Enregistrement de la vidéo…",
       up_done: a => `La vidéo de ${a} est importée !`,
@@ -101,6 +102,7 @@ const L2M = (function () {
       notif_vdone_tag: "Video ready",
       close: "Close", up_tag: "Video upload", up_msg: "Uploading video",
       up_perm: "Upload paused: click to resume",
+      up_tag_import: "Album import", up_import_ready: "Files received: click to complete the album",
       up_err: "Upload interrupted: click to retry",
       up_saving: "Saving the video…",
       up_done: a => `The video of ${a} is imported!`,
@@ -896,8 +898,10 @@ const L2M = (function () {
 
     function paintBadge() {
       mountEl.querySelector(".nb-badge")?.remove();
-      if (unread > 0) trigger.insertAdjacentHTML("beforeend",
-        `<span class="nb-badge">${unread > 99 ? "99+" : unread}</span>`);
+      // Un import prêt à compléter compte comme une notification non lue.
+      const n = unread + bgUpload.ready().length;
+      if (n > 0) trigger.insertAdjacentHTML("beforeend",
+        `<span class="nb-badge">${n > 99 ? "99+" : n}</span>`);
     }
     async function refreshCount() {
       const before = unread;
@@ -971,13 +975,22 @@ const L2M = (function () {
     // rendu ; un clic reprend un envoi en pause, sinon ouvre l'album.
     function paintUploads() {
       const box = pop.querySelector(".nb-uploads"); if (!box) return;
-      box.innerHTML = bgUpload.jobs().map(({ job, frac, state }) => {
+      box.innerHTML = bgUpload.ready().map(r => `<a class="notif-item notif-render" href="${esc(r.href)}">
+          <span class="notif-ic material-symbols-outlined">library_add</span>
+          <span class="notif-body">
+            <span class="notif-draft-tag"><span class="material-symbols-outlined">task_alt</span>${esc(t("up_tag_import"))}</span>
+            <span class="notif-reason">${esc(t("up_import_ready"))}</span>
+            <span class="notif-post">${esc(r.title)}</span>
+          </span>
+        </a>`).join("") + bgUpload.jobs().map(({ job, frac, state }) => {
         const msg = state === "perm" ? t("up_perm") : state === "error" ? t("up_err")
                   : state === "save" ? t("up_saving") : t("up_msg");
-        return `<a class="notif-item notif-render" href="/app/album/${encodeURIComponent(job.slug)}" data-up="${esc(job.id)}" data-st="${state}">
+        const imp = job.kind === "import";
+        const href = imp ? `/?import=${job.token}` : `/app/album/${encodeURIComponent(job.slug)}`;
+        return `<a class="notif-item notif-render" href="${href}" data-up="${esc(job.id)}" data-st="${state}">
           <span class="notif-ic material-symbols-outlined">${state === "send" || state === "save" ? "upload" : "pause_circle"}</span>
           <span class="notif-body">
-            <span class="notif-draft-tag"><span class="material-symbols-outlined">upload</span>${esc(t("up_tag"))}<span class="notif-fmt">${Math.floor(frac * 100)} %</span></span>
+            <span class="notif-draft-tag"><span class="material-symbols-outlined">upload</span>${esc(t(imp ? "up_tag_import" : "up_tag"))}<span class="notif-fmt">${Math.floor(frac * 100)} %</span></span>
             <span class="notif-reason">${esc(msg)}</span>
             <span class="notif-post">${esc(job.title)}${job.subtitle ? " · " + esc(job.subtitle) : ""}</span>
           </span>
@@ -987,7 +1000,7 @@ const L2M = (function () {
         e.preventDefault(); bgUpload.resume(a.dataset.up);
       });
     }
-    bgUpload.subscribe(() => { if (open) paintUploads(); });
+    bgUpload.subscribe(() => { paintBadge(); if (open) paintUploads(); });
 
     const _closeNotifs = () => { open = false; mountEl.classList.remove("open"); pop.hidden = true; };
     _registerPanel(_closeNotifs);
@@ -1416,19 +1429,26 @@ const L2M = (function () {
         };
       });
     }
-    const saveJob = j => store("readwrite", s => s.put(j));
+    // Un job créé depuis un simple File (sans handle) vit en mémoire seulement :
+    // il survit à la fermeture de la fenêtre d'import, pas à un changement de page.
+    const saveJob = j => j.handle ? store("readwrite", s => s.put(j)) : Promise.resolve();
     const dropJob = id => store("readwrite", s => s.delete(id));
     const fail = (msg, extra) => Object.assign(new Error(msg), extra);
 
-    async function start(handle, { slug, title, subtitle, mode }) {
-      const file = await handle.getFile();
+    // `src` : FileSystemFileHandle (reprise après changement de page) ou File.
+    // kind "import" : fichier d'un nouvel album ; `token` regroupe les fichiers
+    // d'un même dépôt, `dest` dit où le compléter (« cut » = découpe IA sur /app).
+    async function start(src, { slug, title, subtitle, mode, kind, token: tok, dest }) {
+      const handle = src.getFile ? src : null;
+      const file = handle ? await handle.getFile() : src;
       const r = await fetch("/api/import/upload/init", { method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: file.name, size: file.size }) });
+        body: JSON.stringify({ filename: file.name, size: file.size, token: tok || null }) });
       if (!r.ok) throw fail((await r.json().catch(() => ({}))).detail || "HTTP " + r.status, { status: r.status });
       const { token, file_id } = await r.json();
-      const job = { id: token + "/" + file_id, handle, name: file.name, size: file.size,
-                    token, file_id, slug, title, subtitle, mode };
+      const job = { id: token + "/" + file_id, handle, file: handle ? null : file,
+                    name: file.name, size: file.size,
+                    token, file_id, slug, title, subtitle, mode, kind, dest };
       await saveJob(job);
       run(job);
       return job.id;
@@ -1441,10 +1461,10 @@ const L2M = (function () {
         live.set(job.id, st); emit();
         try {
           // Permission perdue (onglet fermé puis rouvert) : il faut un clic.
-          if (await job.handle.queryPermission({ mode: "read" }) !== "granted") {
+          if (job.handle && await job.handle.queryPermission({ mode: "read" }) !== "granted") {
             st.state = "perm"; emit(); return;
           }
-          const file = await job.handle.getFile();
+          const file = job.handle ? await job.handle.getFile() : job.file;
           const base = `/api/import/upload/${job.token}/${job.file_id}`;
           let off = 0, fails = 0;
           const status = async () => {
@@ -1478,6 +1498,7 @@ const L2M = (function () {
             headers: { "Content-Type": "application/json" }, body: JSON.stringify({ size: file.size }) });
           if (!r.ok) throw fail((await r.json().catch(() => ({}))).detail || "HTTP " + r.status, { fatal: true });
           const up = await r.json();
+          if (job.kind === "import") { await importFileDone(job, up.file); return; }
           r = await fetch(`/api/albums/${encodeURIComponent(job.slug)}/video`, { method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ token: job.token, file: up.file, mode: job.mode }) });
@@ -1494,11 +1515,31 @@ const L2M = (function () {
             // Envoi périmé (purgé après 6 h), refusé ou rejeté : rien à reprendre.
             await dropJob(job.id).catch(() => {}); live.delete(job.id); emit();
             showToast({ icon: "error", title: t("up_fail") + e.message, sub: job.name,
-              href: `/app/album/${encodeURIComponent(job.slug)}` });
+              href: job.kind === "import" ? "/?import=1" : `/app/album/${encodeURIComponent(job.slug)}` });
           } else { st.state = "error"; emit(); }
         }
       });
     }
+
+    // Dépôt d'import : quand le dernier fichier du token est arrivé, l'import
+    // devient « prêt à compléter » (entrée dans la cloche jusqu'au commit).
+    const ready = new Map();  // token -> {token, title, href}
+    try { (JSON.parse(localStorage.getItem("l2m-import-ready")) || []).forEach(r => ready.set(r.token, r)); } catch (e) {}
+    const saveReady = () => { try { localStorage.setItem("l2m-import-ready", JSON.stringify([...ready.values()])); } catch (e) {} };
+    const sameToken = tok => [...live.values()].some(s => s.job.token === tok);
+    async function importFileDone(job, file) {
+      await dropJob(job.id); live.delete(job.id);
+      const rest = ((await store("readonly", s => s.getAll()).catch(() => [])) || []).some(j => j.token === job.token);
+      if (rest || sameToken(job.token)) { emit(); return; }
+      const href = job.dest === "cut"
+        ? `/app?local=${job.token}&file=${encodeURIComponent(file)}`
+        : `/?import=${job.token}`;
+      const r = { token: job.token, title: job.title, href, dest: job.dest, file };
+      ready.set(job.token, r); saveReady(); emit();
+      if (!bgUpload.onImportReady(r)) showToast({ icon: "library_add",
+        title: t("up_import_ready"), sub: job.title, href });
+    }
+    function clearReady(tok) { if (ready.delete(tok)) { saveReady(); emit(); } }
 
     // Reprise après un clic (permission à redonner ou coupure prolongée).
     async function resume(id) {
@@ -1512,6 +1553,7 @@ const L2M = (function () {
     }
     if (supported) store("readonly", s => s.getAll()).then(jobs => (jobs || []).forEach(run)).catch(() => {});
     return { supported, start, resume, cancel, jobs: () => [...live.values()],
+             ready: () => [...ready.values()], clearReady, onImportReady: () => false,
              subscribe: f => { subs.add(f); return () => subs.delete(f); },
              onDone: () => false };  // une page qui affiche elle-même la fin renvoie true
   })();

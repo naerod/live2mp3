@@ -494,3 +494,27 @@ def test_setlist_lookup_needs_artist_and_date(client):
     c, _ = client
     r = c.post("/api/import/setlist-lookup", headers=GEST, json={"artist": "TOP"})
     assert r.status_code == 200 and r.json()["found"] is False
+
+
+def test_chunked_upload_cover_image_joins_staging(client, tmp_path):
+    """Gros dépôt envoyé en morceaux : la pochette suit le même chemin."""
+    c, projects = client
+    p = _mp3(tmp_path / "src" / "01_Song.mp3")
+    _tag(p, n=1, title="Song", artist="TOP", album="Live", date="2024-01-01")
+    tok, _ = _chunked_upload(c, "01_Song.mp3", p.read_bytes())
+    _chunked_upload(c, "cover.jpg", b"\xff\xd8\xff" + b"0" * 100, token=tok)
+    a = c.post("/api/import/analyze-staged", headers=GEST, json={"token": tok}).json()
+    assert a["cover"] == "cover.jpg"
+
+
+def test_chunked_upload_keeps_staging_fresh(client):
+    """Un envoi de plusieurs heures ne doit pas être purgé en cours de route."""
+    import os
+    c, projects = client
+    init = c.post("/api/import/upload/init", headers=GEST,
+                  json={"filename": "clip.mp4", "size": 10}).json()
+    staging = projects / ".l2m-import" / init["token"]
+    os.utime(staging, (0, 0))
+    c.put(f"/api/import/upload/{init['token']}/{init['file_id']}",
+          headers={**GEST, "X-Chunk-Offset": "0"}, content=b"X" * 5)
+    assert staging.stat().st_mtime > 1e9
