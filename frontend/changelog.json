@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.30.8",
+      "date": "2026-11-22",
+      "title": {"fr": "Avancement de la préparation", "en": "Preparation progress"},
+      "fr": ["Les brouillons et la cloche affichent l'étape de préparation en cours (téléchargement, transcription IA, découpage) et son pourcentage, mis à jour en direct.", "Une préparation interrompue est signalée : un clic la relance.", "Rouvrir un brouillon en préparation ne lance plus une seconde préparation en parallèle."],
+      "en": ["Drafts and the bell show the current preparation step (download, AI transcription, splitting) and its percentage, updated live.", "A stopped preparation is flagged: one click restarts it.", "Reopening a draft being prepared no longer starts a second preparation in parallel."]
+    },
+    {
       "v": "1.30.7",
       "date": "2026-11-22",
       "title": {"fr": "Imports reçus dans les brouillons", "en": "Received imports in drafts"},
