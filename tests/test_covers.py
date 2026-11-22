@@ -766,3 +766,22 @@ def test_manifest_cover_reprend_auteur_et_auto_de_l_autre_env(client):
 def covers_env():
     from backend import covers
     return covers.APP_ENV
+
+
+APP_ADMIN = {"X-authentik-username": "boss",
+             "X-authentik-groups": "live2mp3-admin|live2mp3-gestionnaire|live2mp3-user"}
+
+
+def test_suppression_album_reservee_admin_et_complete(client):
+    c, root = client
+    slug = _album(c)
+    c.post(f"/api/social/albums/{slug}/comments", json={"body": "top"}, headers=USER)
+    # Un gestionnaire ne peut pas : irréversible, admin seulement.
+    assert c.delete(f"/api/albums/{slug}", headers=GEST).status_code == 403
+    assert c.delete(f"/api/albums/{slug}", headers=APP_ADMIN).status_code == 200
+    assert not (root / slug).exists()
+    from backend.db import get_conn
+    with get_conn() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM comments WHERE slug=?", (slug,)).fetchone()[0] == 0
+    assert c.delete(f"/api/albums/{slug}", headers=APP_ADMIN).status_code == 404
+    assert c.delete("/api/albums/..", headers=APP_ADMIN).status_code in (400, 404, 405)
