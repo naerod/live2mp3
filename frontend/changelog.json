@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.30.6",
+      "date": "2026-11-22",
+      "title": {"fr": "Formulaires : finitions", "en": "Forms: polish"},
+      "fr": ["Le champ du lien setlist.fm a la même hauteur que son bouton.", "Les flèches des listes déroulantes ne collent plus au bord."],
+      "en": ["The setlist.fm link field matches its button height.", "Dropdown arrows no longer hug the edge."]
+    },
+    {
       "v": "1.30.5",
       "date": "2026-11-22",
       "title": {"fr": "Notifications : icônes centrées", "en": "Notifications: centred icons"},
