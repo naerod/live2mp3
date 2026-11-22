@@ -14,7 +14,9 @@ désabonnement prévu) mais **jamais envoyé** tant que le master-switch
 """
 from __future__ import annotations
 
+import logging
 import os
+import sqlite3
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,10 +25,12 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
-from . import entities
+from . import db, entities
 from .auth import current_identity, require_login
 from .db import get_conn
 from .manifest import PROJECTS_DIR, Manifest
+
+log = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -207,16 +211,22 @@ def notify_render_done(slug: str, recipient: str,
             album = Manifest.load(mpath).data.get("album", {}) or {}
         except Exception:
             album = {}
+    sql = ("INSERT INTO notifications(username, type, actor, reason_type, "
+           "reason_id, reason_label, slug, title, subtitle, read, created_at) "
+           "VALUES(?,?,?,?,?,?,?,?,?,0,?)")
+    row = (recipient, kind, recipient, "render",
+           album.get("artist_id", "") or "", album.get("artist", ""),
+           slug, album.get("title", "") or slug, album.get("artist", ""), _now())
     with get_conn() as conn:
-        conn.execute(
-            "INSERT INTO notifications(username, type, actor, reason_type, "
-            "reason_id, reason_label, slug, title, subtitle, read, created_at) "
-            "VALUES(?,?,?,?,?,?,?,?,?,0,?)",
-            (recipient, kind, recipient, "render",
-             album.get("artist_id", "") or "", album.get("artist", ""),
-             slug, album.get("title", "") or slug,
-             album.get("artist", ""), _now()),
-        )
+        conn.execute(sql, row)
+    # Les albums sont communs à prod et preprod : la fin d'un rendu concerne les
+    # deux. Seules ces notifications traversent ; le social reste par environnement.
+    for other in db.sibling_db_paths():
+        try:
+            with sqlite3.connect(other, timeout=10) as conn:
+                conn.execute(sql, row)
+        except sqlite3.Error as exc:
+            log.warning("notification %s non recopiée vers %s : %s", kind, other, exc)
     return True
 
 
