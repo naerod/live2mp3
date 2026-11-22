@@ -302,6 +302,8 @@
   .tm-fields label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
   .tm-fields input{width:100%;box-sizing:border-box}
   .tm-footer{display:flex;justify-content:flex-end;gap:8px}
+  .album-del-btn{width:100%;margin-top:-14px;height:38px;color:var(--danger,#e57373);border-color:var(--danger,#e57373)}
+  .album-del-btn:hover{background:color-mix(in srgb,var(--danger,#e57373) 12%,transparent)}
   .cover-del-btn{display:none;width:100%;margin-top:6px;justify-content:center;align-items:center;gap:6px;color:var(--danger,#e57373);border-color:var(--danger,#e57373)}
     .tc-del{all:unset;position:absolute;top:2px;right:2px;cursor:pointer;background:rgba(0,0,0,.65);border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;z-index:2}
   .tc-del .material-symbols-outlined{font-size:12px;color:#fff}
@@ -381,6 +383,10 @@
           <button id="btn-promote" class="pub-act icon-btn" type="button"><span class="material-symbols-outlined" aria-hidden="true">rocket_launch</span><span id="t-btn-promote">Pousser en prod</span></button>
         </div>
       </div>
+      <!-- Suppression définitive : admin seulement (le serveur le vérifie aussi). -->
+      <button class="icon-btn album-del-btn hidden" id="album-del-btn" type="button">
+        <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span><span id="t-album-del">Supprimer l'album</span>
+      </button>
     </div>
 
     <!-- Colonne droite -->
@@ -525,7 +531,7 @@ const TT={
       fix_url_hint:u=>`Adapter l'URL aux infos actuelles : ${u}`,
       fix_url_confirm:u=>`Changer l'URL de l'album en ${u} ?\n\nL'ancienne adresse redirigera automatiquement. Les favoris, commentaires et pochettes sont conservés.`,
       fix_url_done:"URL corrigée ✓",fix_dlg_yes:"Oui, corriger",fix_dlg_no:"Annuler",
-      saved:"Enregistré",tracks_h:"Pistes",cover:"Pochette",cover_del:"Supprimer la pochette",traycard:"Tray card",
+      saved:"Enregistré",tracks_h:"Pistes",cover:"Pochette",cover_del:"Supprimer la pochette",album_del:"Supprimer l'album",album_del_confirm:"Supprimer définitivement cet album ? Fichiers, pistes, pochettes, commentaires et favoris seront effacés, en prod comme en preprod. Cette action est irréversible.",album_del_err:"Impossible de supprimer l'album : ",traycard:"Tray card",
       meta_badge_title:"Ce champ est écrit dans les métadonnées (tags ID3) des fichiers MP3",
       date_ph:"AAAA-MM-JJ",date_cal:"Choisir dans le calendrier",cal_clear:"Effacer",cal_today:"Aujourd'hui",
       date_invalid:"Date non reconnue — essayez « AAAA-MM-JJ » (ou « juin 2024 », « 03/06/2024 »…) ou le calendrier.",
@@ -611,7 +617,7 @@ const TT={
       fix_url_hint:u=>`Match the URL to the current info: ${u}`,
       fix_url_confirm:u=>`Change this album's URL to ${u}?\n\nThe old address will redirect automatically. Favorites, comments and covers are kept.`,
       fix_url_done:"URL fixed ✓",fix_dlg_yes:"Yes, fix it",fix_dlg_no:"Cancel",
-      saved:"Saved",tracks_h:"Tracks",cover:"Cover",cover_del:"Delete cover",traycard:"Tray card",
+      saved:"Saved",tracks_h:"Tracks",cover:"Cover",cover_del:"Delete cover",album_del:"Delete album",album_del_confirm:"Permanently delete this album? Files, tracks, covers, comments and favourites will be erased, in prod and preprod alike. This cannot be undone.",album_del_err:"Couldn't delete the album: ",traycard:"Tray card",
       meta_badge_title:"This field is written to the MP3 files' metadata (ID3 tags)",
       date_ph:"YYYY-MM-DD",date_cal:"Pick from calendar",cal_clear:"Clear",cal_today:"Today",
       date_invalid:"Date not recognised — try “YYYY-MM-DD” (or “June 2024”, “06/03/2024”…) or the calendar.",
@@ -691,6 +697,7 @@ function L(){return localStorage.getItem("l2m-lang")||"fr";}
 function applyLang(){
   const t=TT[L()];
   document.getElementById("t-publish-h").textContent=t.publish_h;
+  document.getElementById("t-album-del").textContent=t.album_del;
   document.getElementById("t-publish-label").textContent=t.publish_label;
   document.getElementById("t-scope-label").textContent=t.scope_label;
   refreshPublishBtn();
@@ -863,6 +870,21 @@ function renderGuests(){
   box.innerHTML=guests.map((g,i)=>`<span class="guest-chip">${L2M.esc(g.name||g.label)}<button type="button" data-i="${i}" title="×" aria-label="Fermer"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></span>`).join("");
   box.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>{guests.splice(+b.dataset.i,1);renderGuests();});
 }
+
+L2M.me().then(me=>{
+  const b=document.getElementById("album-del-btn");
+  if(!me.is_admin)return;
+  b.classList.remove("hidden");
+  b.onclick=async()=>{
+    const t=TT[L()];
+    if(!confirm(t.album_del_confirm))return;
+    b.disabled=true;
+    const r=await fetch(`/api/albums/${encodeURIComponent(SLUG)}`,{method:"DELETE"}).catch(()=>null);
+    if(r&&r.ok){location.href="/";return;}
+    b.disabled=false;
+    toast(t.album_del_err+((r&&(await r.json().catch(()=>({}))).detail)||(r?"HTTP "+r.status:"—")),true);
+  };
+});
 
 function toast(msg,err=false){
   const el=document.getElementById("toast");el.textContent=msg;
