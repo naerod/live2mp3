@@ -36,6 +36,9 @@ const L2M = (function () {
       notif_role_now_neutral: "Votre rôle est désormais",
       notif_role_by: "par",
       notif_draft_tag: "Brouillon en cours",
+      prep_download: "Téléchargement", prep_audio: "Analyse audio", prep_silences: "Repérage des transitions",
+      prep_transcription: "Transcription IA", prep_llm: "Découpage IA", prep_running: "Préparation en cours",
+      prep_stalled: "Préparation interrompue : cliquez pour relancer", prep_error: "Préparation en échec : cliquez pour relancer",
       notif_render_tag: "Rendu en cours", notif_render_queued: "En attente",
       notif_render_paused: "En pause",
       notif_render_msg: "Création de l'album en cours",
@@ -90,6 +93,9 @@ const L2M = (function () {
       notif_role_now_neutral: "Your role is now",
       notif_role_by: "by",
       notif_draft_tag: "Draft in progress",
+      prep_download: "Downloading", prep_audio: "Audio analysis", prep_silences: "Finding transitions",
+      prep_transcription: "AI transcription", prep_llm: "AI splitting", prep_running: "Preparing",
+      prep_stalled: "Preparation stopped: click to restart", prep_error: "Preparation failed: click to restart",
       notif_render_tag: "Rendering", notif_render_queued: "Queued",
       notif_render_paused: "Paused",
       notif_render_msg: "Album creation in progress",
@@ -851,12 +857,26 @@ const L2M = (function () {
     </a>`;
   }
 
+  // Préparation d'un brouillon (téléchargement → repérage IA) : libellé de
+  // l'étape en cours, partagé par la cloche et la page Brouillons.
+  function prepLabel(p) {
+    if (!p) return "";
+    if (p.state === "stalled" || p.state === "error") return t("prep_" + p.state);
+    const k = p.stage === "download" ? "download" : p.stage === "ai_markers"
+      ? ({ silences: "silences", transcription: "transcription", llm: "llm" }[p.phase] || "running") : "audio";
+    return t("prep_" + k);
+  }
+  const prepPct = p => p && p.state === "running" && p.pct != null ? Math.floor(p.pct) + " %" : "";
+
   function notifDraftItem(n) {
-    return `<a class="notif-item notif-draft" href="/app#${encodeURIComponent(n.slug)}">
-      <span class="notif-ic material-symbols-outlined">drafts</span>
+    const p = n.prep, run = p && p.state === "running";
+    const tag = run ? `<span class="material-symbols-outlined">sync</span>${esc(t("prep_running"))}${prepPct(p) ? `<span class="notif-fmt">${prepPct(p)}</span>` : ""}`
+                    : `<span class="material-symbols-outlined">pending</span>${t("notif_draft_tag")}`;
+    return `<a class="notif-item notif-draft${run ? " notif-render" : ""}" href="/app#${encodeURIComponent(n.slug)}">
+      <span class="notif-ic material-symbols-outlined">${run ? "sync" : "drafts"}</span>
       <span class="notif-body">
-        <span class="notif-draft-tag"><span class="material-symbols-outlined">pending</span>${t("notif_draft_tag")}</span>
-        <span class="notif-reason">${t("notif_draft_msg")}</span>
+        <span class="notif-draft-tag">${tag}</span>
+        <span class="notif-reason">${p ? esc(prepLabel(p)) : t("notif_draft_msg")}</span>
         <span class="notif-post">${esc(n.title)}${n.subtitle ? " · " + esc(n.subtitle) : ""}</span>
         <span class="notif-time">${timeAgo(n.created_at)}</span>
       </span>
@@ -887,7 +907,7 @@ const L2M = (function () {
 
   // Cloche dans le header : compteur de non-lus + menu déroulant des récentes.
   async function notifBell(mountEl) {
-    let unread = 0, open = false, primed = false;
+    let unread = 0, open = false, primed = false, prepTimer = 0;
     mountEl.innerHTML = `
       <button class="nb-trigger icon-btn icon-only" aria-haspopup="true" aria-label="${esc(t("notifications"))}" title="${esc(t("notifications"))}">
         <span class="material-symbols-outlined">notifications</span>
@@ -948,6 +968,10 @@ const L2M = (function () {
       let d = { items: [] };
       try { d = await api("GET", "/api/social/notifications?limit=8"); } catch (e) {}
       paintUploads();
+      // Préparation en cours : on rafraîchit l'avancement tant que le panneau est ouvert.
+      clearTimeout(prepTimer);
+      if (d.items.some(n => n.prep && n.prep.state === "running"))
+        prepTimer = setTimeout(() => { if (open) loadPop(); }, 8000);
       const list = pop.querySelector(".nb-list");
       list.innerHTML = d.items.length ? d.items.map(notifItem).join("")
         : `<div class="soc-empty">${t("notif_empty")}</div>`;
@@ -1573,7 +1597,7 @@ const L2M = (function () {
   return {
     t, esc, avatar, userLink, poster, profiles, timeAgo, loginUrl, me,
     likeButton, followButton, roleBadge, entityHref, comments, userMenu,
-    notifBell, notifItem, bgUpload, showToast, loadArtistThumbs, autocomplete, LANG,
+    notifBell, notifItem, bgUpload, prepLabel, prepPct, showToast, loadArtistThumbs, autocomplete, LANG,
     getTheme, applyTheme, getLang, applyLang, initHeader, initFooter,
   };
 })();

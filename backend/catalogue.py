@@ -300,6 +300,14 @@ def list_albums(sort: str = "date_concert", include_drafts: bool = False) -> lis
     return albums
 
 
+def _prep_state(slug: str) -> dict | None:
+    try:
+        from . import progress
+        return progress.prep_state(slug)
+    except Exception:  # Redis absent (tests, outil hors conteneur)
+        return None
+
+
 def list_drafts() -> list[dict]:
     """Imports commencés mais jamais rendus — invisibles de la vitrine.
 
@@ -354,6 +362,7 @@ def list_drafts() -> list[dict]:
             "updated_at": updated_at,
             "stage": done[-1] if done else "",
             "status": "draft",
+            "prep": _prep_state(pdir.name),
         })
     drafts.sort(key=lambda d: d.get("updated_at", ""), reverse=True)
     return drafts

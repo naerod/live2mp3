@@ -441,6 +441,7 @@ def draft_reminders(username: str) -> list[dict]:
             "slug": d["slug"],
             "title": d.get("title") or d["slug"],
             "subtitle": d.get("artist", ""),
+            "prep": d.get("prep"),
             "read": False,
             "created_at": d.get("updated_at") or d.get("imported_at") or "",
         })

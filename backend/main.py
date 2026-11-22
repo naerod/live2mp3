@@ -1690,6 +1690,11 @@ def start_prepare(slug: str,
     project_dir = PROJECTS_DIR / slug
     if not (project_dir / "manifest.yaml").exists():
         raise HTTPException(404, "projet introuvable")
+    # Déjà en cours (brouillon rouvert depuis la liste ou la cloche) : ne pas
+    # lancer un second thread sur le même projet, le front suit le journal.
+    st = progress.prep_state(slug)
+    if st and st["state"] == "running":
+        return {"ok": True, "slug": slug, "already_running": True}
     progress.reset(slug)
     _skip_detection.discard(slug)   # repart d'un état propre
     threading.Thread(target=_run_prepare_bg,

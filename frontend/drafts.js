@@ -98,7 +98,11 @@
     const bits = [];
     bits.push(`<span class="dr-meta-i"><span class="material-symbols-outlined">event</span>${esc(d.date || t("no_date"))}</span>`);
     if (d.tracks) bits.push(`<span class="dr-meta-i"><span class="material-symbols-outlined">queue_music</span>${d.tracks} ${esc(t("tracks"))}</span>`);
-    bits.push(`<span class="dr-meta-i"><span class="material-symbols-outlined">timeline</span>${esc(stage)}</span>`);
+    // Préparation en cours (ou interrompue) : l'étape réelle et son pour-cent
+    // remplacent la dernière étape terminée.
+    const p = d.prep;
+    if (p) bits.push(`<span class="dr-meta-i dr-prep dr-prep-${p.state}"><span class="material-symbols-outlined">${p.state === "running" ? "sync" : "error"}</span>${esc(L2M.prepLabel(p))}${L2M.prepPct(p) ? ` · ${L2M.prepPct(p)}` : ""}</span>`);
+    else bits.push(`<span class="dr-meta-i"><span class="material-symbols-outlined">timeline</span>${esc(stage)}</span>`);
     const href = d.href || `/app#${encodeURIComponent(d.slug)}`;
     return `<div class="dr-row" data-slug="${esc(d.slug)}" role="button" tabindex="0">
       <a class="dr-open" href="${href}" tabindex="-1" aria-hidden="true"></a>
@@ -268,6 +272,7 @@
     });
   }
 
+  let draftsTimer = 0;
   async function load() {
     let d;
     try {
@@ -293,6 +298,9 @@
       </div>`;
     wire(list);
     loadQueue();
+    // Une préparation avance seule : la liste se met à jour sans recharger.
+    clearTimeout(draftsTimer);
+    if (list.some(x => x.prep && x.prep.state === "running")) draftsTimer = setTimeout(load, 8000);
     // Un rendu avance sans que l'utilisateur agisse : rafraîchissement doux.
     if (queuePoll) clearInterval(queuePoll);
     queuePoll = setInterval(loadQueue, 5000);

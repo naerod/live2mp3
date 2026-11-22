@@ -77,6 +77,37 @@ def history(slug: str) -> list[dict]:
         return []
 
 
+# Étapes de la préparation (téléchargement → repérage IA), cf. main._run_prepare_bg.
+PREP_STAGES = ("download", "preview", "waveform", "ai_markers")
+# Sans nouvel évènement depuis ce délai, la préparation est considérée arrêtée
+# (thread perdu au redémarrage du conteneur API) : chaque étape longue publie
+# bien plus souvent (pour-cent du téléchargement, segments whisper).
+PREP_STALE_S = 600
+
+
+def prep_state(slug: str, now: float | None = None) -> dict | None:
+    """Où en est la préparation d'un brouillon : étape, phase, pour-cent.
+
+    `None` si aucune préparation n'est en cours ou si elle est terminée."""
+    try:
+        raw = client().lindex(_log_key(slug), -1)
+    except redis.RedisError:
+        return None
+    if not raw:
+        return None
+    ev = json.loads(raw)
+    stage, info = ev.get("stage"), ev.get("info") or {}
+    if stage == "error":
+        return {"state": "error", "message": info.get("message", "")}
+    if stage not in PREP_STAGES:
+        return None
+    if stage == "ai_markers" and ev.get("status") == "done":
+        return None
+    stale = (now or time.time()) - float(ev.get("ts") or 0) > PREP_STALE_S
+    return {"state": "stalled" if stale else "running", "stage": stage,
+            "phase": info.get("phase", ""), "pct": info.get("pct")}
+
+
 def reset(slug: str) -> None:
     try:
         client().delete(_log_key(slug))
