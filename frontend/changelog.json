@@ -2,6 +2,22 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.30.0",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Suppression d'album et notifications partagées",
+        "en": "Album deletion and shared notifications"
+      },
+      "fr": [
+        "Les administrateurs peuvent supprimer définitivement un album depuis sa page de gestion.",
+        "Les notifications de fin de rendu et de vidéo prête apparaissent en prod comme en preprod."
+      ],
+      "en": [
+        "Administrators can permanently delete an album from its management page.",
+        "Render-complete and video-ready notifications show in both prod and preprod."
+      ]
+    },
+    {
       "v": "1.29.4",
       "date": "2026-11-22",
       "title": {
