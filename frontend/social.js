@@ -975,6 +975,17 @@ const L2M = (function () {
     // rendu ; un clic reprend un envoi en pause, sinon ouvre l'album.
     function paintUploads() {
       const box = pop.querySelector(".nb-uploads"); if (!box) return;
+      // Simple progression : seuls les pourcentages changent, sinon l'entrée
+      // serait recréée à chaque morceau et se déroberait sous le clic.
+      const key = bgUpload.ready().map(r => r.token).join() + "|" + bgUpload.jobs().map(j => j.job.id + j.state).join();
+      if (box.dataset.key === key) {
+        bgUpload.jobs().forEach(({ job, frac }) => {
+          const el = box.querySelector(`[data-up="${CSS.escape(job.id)}"] .notif-fmt`);
+          if (el) el.textContent = Math.floor(frac * 100) + " %";
+        });
+        return;
+      }
+      box.dataset.key = key;
       box.innerHTML = bgUpload.ready().map(r => `<a class="notif-item notif-render" href="${esc(r.href)}">
           <span class="notif-ic material-symbols-outlined">library_add</span>
           <span class="notif-body">
