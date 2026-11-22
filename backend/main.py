@@ -57,6 +57,7 @@ from .ratelimit import RateLimit
 from . import addtrack
 from .addtrack import router as addtrack_router
 from .recut import router as recut_router
+from . import albumvideo
 from .albumvideo import router as albumvideo_router
 from .import_album import router as import_router
 from .manifest import PROJECTS_DIR, Manifest, new_manifest, download_stem
@@ -581,6 +582,7 @@ def catalogue_detail(slug: str, identity: dict = Depends(roles)) -> dict:
         "has_mp3": cat.get("has_mp3", False),
         "has_mp4": cat.get("has_mp4", False),
         "has_video_full": cat.get("has_video_full", False),
+        "video_extras": [e.get("label", "") for e in albumvideo.extras(m)],
         "status": cat.get("status") or catalogue.album_status(
             m.data.get("published", True), cat.get("has_mp3", False),
             cat.get("has_mp4", False), cat.get("has_video_full", False)),
@@ -776,6 +778,17 @@ def stream_video(slug: str, identity: dict = Depends(require_user)) -> FileRespo
     f = _video_full_file(slug)
     return FileResponse(f, media_type="video/mp4",
                         headers={"Content-Disposition": "inline"})
+
+
+@app.get("/download/{slug}/extra/{i}")
+def download_extra(slug: str, i: int, inline: bool = False,
+                   identity: dict = Depends(require_user)) -> FileResponse:
+    """Vidéo bonus (Q&A…) : téléchargement, ou lecture (`inline=1`, Range)."""
+    _ensure_album_visible(slug, identity)
+    f = albumvideo.extra_file(slug, i)
+    if inline:
+        return FileResponse(f, media_type="video/mp4", headers={"Content-Disposition": "inline"})
+    return FileResponse(f, filename=f.name, media_type="video/mp4")
 
 
 @app.get("/download/{slug}/artwork")
