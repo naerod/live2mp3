@@ -133,6 +133,7 @@
   @media (prefers-reduced-motion:reduce){.filter-panel,.filter-panel.open{transition:opacity .15s ease;transform:none}}
   .filter-group{display:flex;flex-direction:column;gap:5px;min-width:150px}
   .filter-group label{font-size:11.5px;color:var(--muted);font-weight:500}
+  .filter-group .f-video{flex-direction:row;align-items:center;height:34px;font-size:13px;color:var(--fg);font-weight:400;cursor:pointer}
   .filter-group select{height:34px;padding:0 40px 0 10px;font-size:13px;cursor:pointer;
     appearance:none;-webkit-appearance:none;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23888'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
@@ -240,6 +241,7 @@
     .count{font-size:14px}
     .filter-group{flex:1 1 100%;min-width:0}
     .filter-group select{height:44px;font-size:15px}
+    .filter-group .f-video{height:44px;font-size:15px}
     .filter-clear{margin-left:0;width:100%;justify-content:center}
     .overlay{padding:20px 10px}
     /* Sous-menu "Voir en tant que…" : accordéon sous l'entrée (pas de place à gauche) */
@@ -328,6 +330,10 @@
         <label id="t-f-year">Année</label>
         <select id="f-year"><option value="">Toutes</option></select>
       </div>
+      <div class="filter-group">
+        <label id="t-f-video">Vidéo</label>
+        <label class="imp-pub f-video"><input type="checkbox" id="f-mp4"><span id="t-f-mp4">Avec MP4 uniquement</span></label>
+      </div>
       <div class="filter-group" style="min-width:200px">
         <label id="t-f-labels">Étiquettes</label>
         <div id="filters" style="display:flex;flex-wrap:wrap;gap:6px;padding-top:2px"></div>
@@ -404,7 +410,7 @@ const T={
       sort_artist:"Artiste",sort_title:"Titre",
       logout:"Déconnexion",source:"Source",profile:"Mon profil",comments:"Commentaires",
       hero_title:"Nos albums",hero_sub:"Captations de concerts découpées, taguées et prêtes à écouter.",
-      filter:"Filtres",f_artist:"Artiste",f_year:"Année",f_labels:"Étiquettes",
+      filter:"Filtres",f_artist:"Artiste",f_year:"Année",f_labels:"Étiquettes",f_video:"Vidéo",f_mp4:"Avec MP4 uniquement",
       clear:"Effacer",all_artists:"Tous les artistes",all_years:"Toutes les années",
       preview_visitor:"Vue visiteur",preview_user:"Vue utilisateur",preview_gestionnaire:"Vue gestionnaire",
       preview_banner:"Prévisualisation visiteur",preview_normal:"Vue standard",preview_exit:"Quitter",
@@ -458,7 +464,7 @@ const T={
       sort_artist:"Artist",sort_title:"Title",
       logout:"Log out",source:"Source",profile:"My profile",comments:"Comments",
       hero_title:"Our albums",hero_sub:"Concert recordings, edited, tagged, and ready to play.",
-      filter:"Filters",f_artist:"Artist",f_year:"Year",f_labels:"Tags",
+      filter:"Filters",f_artist:"Artist",f_year:"Year",f_labels:"Tags",f_video:"Video",f_mp4:"With MP4 only",
       clear:"Clear",all_artists:"All artists",all_years:"All years",
       preview_visitor:"Visitor view",preview_user:"User view",preview_gestionnaire:"Manager view",
       preview_banner:"Visitor preview",preview_normal:"Standard view",preview_exit:"Exit",
@@ -552,7 +558,7 @@ function setViewAs(mode){
   if(selectMode)updateBulkBar();
 }
 let currentSort="date_import";
-let filterArtist="", filterYear="";
+let filterArtist="", filterYear="", filterMp4=false;
 // Sélection multiple (actions groupées). `picked` = slugs cochés.
 let selectMode=false, picked=new Set();
 
@@ -577,6 +583,7 @@ function matches(a){
   if(q&&!hay.includes(q)) return false;
   if(filterArtist&&norm(a.artist)!==norm(filterArtist)) return false;
   if(filterYear&&extractYear(a.date)!==filterYear) return false;
+  if(filterMp4&&!(a.has_mp4||a.has_video_full)) return false;
   for(const lab of selected){if(!(a.labels||[]).map(norm).includes(norm(lab)))return false;}
   return true;
 }
@@ -714,6 +721,9 @@ function buildFilters(){
   selY.innerHTML=`<option value="">${t.all_years}</option>`+
     years.map(y=>`<option value="${y}"${filterYear===y?" selected":""}>${y}</option>`).join("");
   selY.onchange=()=>{filterYear=selY.value;updateClearBtn();render();updateCount();};
+  const cbV=document.getElementById("f-mp4");
+  cbV.checked=filterMp4;
+  cbV.onchange=()=>{filterMp4=cbV.checked;updateClearBtn();render();updateCount();};
   // Label chips — tags fixes + tags dynamiques des albums
   const FIXED_TAGS=["live","unreleased","crossover"];
   const dynamic=[...new Set(ALBUMS.flatMap(a=>a.labels||[]))]
@@ -733,10 +743,12 @@ function buildFilters(){
   document.getElementById("t-f-artist").textContent=t.f_artist;
   document.getElementById("t-f-year").textContent=t.f_year;
   document.getElementById("t-f-labels").textContent=t.f_labels;
+  document.getElementById("t-f-video").textContent=t.f_video;
+  document.getElementById("t-f-mp4").textContent=t.f_mp4;
   document.getElementById("t-clear").textContent=t.clear;
 }
 function updateClearBtn(){
-  const active=filterArtist||filterYear||selected.size>0;
+  const active=filterArtist||filterYear||filterMp4||selected.size>0;
   document.getElementById("filter-clear").style.display=active?"":"none";
 }
 document.getElementById("filter-btn").onclick=()=>{
@@ -744,7 +756,7 @@ document.getElementById("filter-btn").onclick=()=>{
   p.classList.toggle("open");
 };
 document.getElementById("filter-clear").onclick=()=>{
-  filterArtist="";filterYear="";selected.clear();
+  filterArtist="";filterYear="";filterMp4=false;selected.clear();
   buildFilters();updateClearBtn();render();updateCount();
 };
 function updateCount(){const n=ALBUMS.filter(matches).length;

@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.30.10",
+      "date": "2026-11-22",
+      "title": {"fr": "Filtre vidéo", "en": "Video filter"},
+      "fr": ["Nouveau filtre « Avec MP4 uniquement » : n'affiche que les albums qui ont leur vidéo."],
+      "en": ["New “With MP4 only” filter: shows only albums that have their video."]
+    },
+    {
       "v": "1.30.9",
       "date": "2026-11-22",
       "title": {"fr": "Préparation : détection fiable des arrêts", "en": "Preparation: reliable stop detection"},
