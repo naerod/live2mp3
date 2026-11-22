@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.30.5",
+      "date": "2026-11-22",
+      "title": {"fr": "Notifications : icônes centrées", "en": "Notifications: centred icons"},
+      "fr": ["Les icônes des notifications sont de nouveau centrées dans leur pastille."],
+      "en": ["Notification icons are centred in their badge again."]
+    },
+    {
       "v": "1.30.4",
       "date": "2026-11-22",
       "title": {"fr": "Import : boutons alignés sur mobile", "en": "Import: aligned buttons on mobile"},
