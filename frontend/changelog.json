@@ -2,6 +2,20 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.29.4",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Notifications de rendu partagées",
+        "en": "Shared render notifications"
+      },
+      "fr": [
+        "Les notifications de fin de rendu et de vidéo prête apparaissent en prod comme en preprod, puisque les albums sont communs."
+      ],
+      "en": [
+        "Render-complete and video-ready notifications now show in both prod and preprod, since albums are shared."
+      ]
+    },
+    {
       "v": "1.29.3",
       "date": "2026-11-22",
       "title": {

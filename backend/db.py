@@ -207,6 +207,13 @@ def _connect() -> sqlite3.Connection:
     return conn
 
 
+def sibling_db_paths() -> list[Path]:
+    """Bases des autres environnements (prod ↔ preprod) rangées à côté de la nôtre."""
+    return [d / "live2mp3.db" for d in DATA_DIR.parent.iterdir()
+            if d.is_dir() and d != DATA_DIR and (d / "live2mp3.db").is_file()] \
+        if DATA_DIR.parent.is_dir() else []
+
+
 @contextmanager
 def get_conn() -> Iterator[sqlite3.Connection]:
     """Connexion transactionnelle : commit si succès, rollback si exception."""
