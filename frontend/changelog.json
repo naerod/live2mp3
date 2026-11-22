@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.30.2",
+      "date": "2026-11-22",
+      "title": {"fr": "Import : boutons stables pendant l'envoi", "en": "Import: stable buttons during upload"},
+      "fr": ["Les boutons de la fenêtre d'import et de la cloche restent cliquables pendant que la barre de progression avance."],
+      "en": ["The import window and bell buttons stay clickable while the progress bar moves."]
+    },
+    {
       "v": "1.30.1",
       "date": "2026-11-22",
       "title": {
