@@ -2,6 +2,27 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.31.0",
+      "date": "2026-11-22",
+      "title": {"fr": "Import de vidéos en arrière-plan et suivi de la préparation", "en": "Background video import and preparation tracking"},
+      "fr": [
+        "Import de vidéos et de gros fichiers (plusieurs Go) : envoi en morceaux avec barre de progression, fenêtre refermable, suivi dans la cloche.",
+        "Une vidéo de concert seule part directement vers la découpe par l'IA.",
+        "Les fichiers reçus apparaissent dans les brouillons, puis l'avancement de la préparation (étape et pourcentage) s'affiche dans les brouillons et la cloche.",
+        "Une préparation interrompue est signalée et se relance d'un clic.",
+        "Nouveau filtre « Avec MP4 uniquement » sur la vitrine.",
+        "Finitions : icônes de notification centrées, listes déroulantes et champ setlist.fm alignés."
+      ],
+      "en": [
+        "Video and large file import (several GB): chunked upload with progress bar, closable window, tracking in the bell.",
+        "A single concert video goes straight to AI splitting.",
+        "Received files appear in drafts, then preparation progress (step and percentage) shows in drafts and the bell.",
+        "A stopped preparation is flagged and restarts with one click.",
+        "New “With MP4 only” filter on the catalogue.",
+        "Polish: centred notification icons, aligned dropdowns and setlist.fm field."
+      ]
+    },
+    {
       "v": "1.30.10",
       "date": "2026-11-22",
       "title": {"fr": "Filtre vidéo", "en": "Video filter"},
