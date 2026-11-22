@@ -1473,7 +1473,7 @@ const L2M = (function () {
     // `src` : FileSystemFileHandle (reprise après changement de page) ou File.
     // kind "import" : fichier d'un nouvel album ; `token` regroupe les fichiers
     // d'un même dépôt, `dest` dit où le compléter (« cut » = découpe IA sur /app).
-    async function start(src, { slug, title, subtitle, mode, kind, token: tok, dest }) {
+    async function start(src, { slug, title, subtitle, mode, label, kind, token: tok, dest }) {
       const handle = src.getFile ? src : null;
       const file = handle ? await handle.getFile() : src;
       const r = await fetch("/api/import/upload/init", { method: "POST",
@@ -1484,7 +1484,7 @@ const L2M = (function () {
       const { token, file_id } = await r.json();
       const job = { id: token + "/" + file_id, handle, file: handle ? null : file,
                     name: file.name, size: file.size,
-                    token, file_id, slug, title, subtitle, mode, kind, dest };
+                    token, file_id, slug, title, subtitle, mode, label: label || "", kind, dest };
       await saveJob(job);
       run(job);
       return job.id;
@@ -1537,7 +1537,7 @@ const L2M = (function () {
           if (job.kind === "import") { await importFileDone(job, up.file); return; }
           r = await fetch(`/api/albums/${encodeURIComponent(job.slug)}/video`, { method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ token: job.token, file: up.file, mode: job.mode }) });
+            body: JSON.stringify({ token: job.token, file: up.file, mode: job.mode, label: job.label || "" }) });
           if (!r.ok) throw fail((await r.json().catch(() => ({}))).detail || "HTTP " + r.status, { fatal: true });
           await dropJob(job.id); live.delete(job.id); emit();
           const recut = job.mode === "recut";

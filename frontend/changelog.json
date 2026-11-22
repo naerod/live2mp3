@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.31.9",
+      "date": "2026-11-22",
+      "title": {"fr": "Vidéos bonus", "en": "Bonus videos"},
+      "fr": ["Un album peut recevoir des vidéos en plus du concert (Q&A, coulisses…) : lecture et téléchargement sur la fiche, et visibles dans Jellyfin."],
+      "en": ["An album can hold videos on top of the concert (Q&A, behind the scenes…): play and download on the album page, also visible in Jellyfin."]
+    },
+    {
       "v": "1.31.8",
       "date": "2026-11-22",
       "title": {"fr": "Le rendu vidéo ne dépublie plus l'album", "en": "Video render no longer unpublishes the album"},

@@ -149,3 +149,25 @@ def test_rendu_force_apres_redecoupage_meme_depublie(client, synth_audio_only, m
     r = c.post(f"/api/jobs/{synth_audio_only.name}/render", headers=GEST)
     assert r.status_code == 200, r.text
     assert seen["republish"] is True
+
+
+def test_video_bonus_ajout_lecture_suppression(client, synth_audio_only):
+    c, root = client
+    slug = synth_audio_only.name
+    tok, name = _upload(c, "QA.mov", _mov(root / "in" / "qa.mov", seconds=2))
+    # Nom obligatoire.
+    assert c.post(f"/api/albums/{slug}/video", headers=GEST,
+                  json={"token": tok, "file": name, "mode": "extra"}).status_code == 400
+    r = c.post(f"/api/albums/{slug}/video", headers=GEST,
+               json={"token": tok, "file": name, "mode": "extra", "label": "Q&A"})
+    assert r.status_code == 200, r.text
+    ex = list((synth_audio_only / "build" / "video-extras").glob("*.mp4"))
+    assert len(ex) == 1 and ex[0].name.endswith(" - Q&A.mp4")
+    # Aucun rendu déclenché, le concert complet n'est pas touché.
+    assert not (synth_audio_only / "build" / "video-full").exists()
+    assert c.get(f"/download/{slug}/extra/0?inline=1", headers=USER).status_code == 200
+    assert c.get(f"/download/{slug}/extra/1", headers=USER).status_code == 404
+    assert c.delete(f"/api/albums/{slug}/extras/0", headers=USER).status_code == 403
+    assert c.delete(f"/api/albums/{slug}/extras/0", headers=GEST).status_code == 200
+    assert not ex[0].exists()
+    assert Manifest.load(synth_audio_only / "manifest.yaml").data["video_extras"] == []

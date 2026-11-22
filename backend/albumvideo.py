@@ -35,7 +35,10 @@ from .covers import owns_shared_files
 from .db import get_conn
 from .manifest import PROJECTS_DIR, Manifest
 from .pipeline import download
-from .pipeline.render import is_external
+from .manifest import sanitize_filename
+from .pipeline.render import is_external, video_filename
+
+EXTRAS_DIR = "video-extras"
 
 log = logging.getLogger(__name__)
 router = APIRouter()
@@ -46,7 +49,8 @@ ATTACHED_STEM = "video_attached"
 class AlbumVideoIn(BaseModel):
     token: str    # staging de l'upload chunké
     file: str     # nom du fichier déposé dans le staging
-    mode: str     # "keep" | "recut"
+    mode: str     # "keep" | "recut" | "extra"
+    label: str = ""  # "extra" : nom de la vidéo bonus (ex. « Q&A »)
 
 
 def _staged_video(token: str, name: str) -> Path:
@@ -79,6 +83,69 @@ def _attach(project_dir: Path, m: Manifest, src: Path) -> None:
     m.set_state("video", "pending")
     # Changement technique, pas une édition du contenu (cf. claude/CLAUDE.md).
     m.save(touch=False)
+
+
+def _add_extra(project_dir: Path, m: Manifest, src: Path, label: str) -> None:
+    """Vidéo bonus (Q&A, coulisses…) : rangée telle quelle à côté du concert,
+    sans ré-encodage ni lien avec les pistes. Nom = celui du concert + label,
+    pour que Jellyfin l'affiche comme un clip voisin (sync-media.sh monte
+    build/video-extras comme build/video-full).
+    shortcut: le nom est figé à l'ajout (pas renommé si l'artiste/titre change).
+    """
+    import subprocess
+    stem = Path(video_filename(m, project_dir.name)).stem
+    dest_dir = project_dir / "build" / EXTRAS_DIR
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / f"{stem} - {sanitize_filename(label)}.mp4"
+    if dest.exists():
+        raise HTTPException(409, "une vidéo bonus porte déjà ce nom")
+    if src.suffix.lower() == ".mp4":
+        shutil.move(str(src), str(dest))
+    else:
+        # Image copiée telle quelle (MKV/MOV → MP4), son converti en AAC (le PCM
+        # des exports DaVinci n'entre pas dans un MP4). Lisible par le navigateur
+        # si la vidéo est en H.264/H.265 (cas courant).
+        r = subprocess.run(["ffmpeg", "-nostdin", "-y", "-i", str(src), "-map", "0:v:0", "-map", "0:a?",
+                            "-c:v", "copy", "-c:a", "aac", "-b:a", "256k",
+                            "-movflags", "+faststart", str(dest)],
+                           capture_output=True)
+        if r.returncode:
+            dest.unlink(missing_ok=True)
+            raise HTTPException(400, "conversion en MP4 impossible : envoyez un MP4")
+    m.data.setdefault("video_extras", []).append({"label": label, "file": dest.name})
+    m.save(touch=False)
+
+
+def extras(m: Manifest) -> list[dict]:
+    return [e for e in m.data.get("video_extras") or [] if isinstance(e, dict)]
+
+
+def extra_file(slug: str, i: int) -> Path:
+    mpath = PROJECTS_DIR / slug / "manifest.yaml"
+    ex = extras(Manifest.load(mpath)) if mpath.exists() else []
+    if not 0 <= i < len(ex):
+        raise HTTPException(404, "vidéo bonus introuvable")
+    f = PROJECTS_DIR / slug / "build" / EXTRAS_DIR / Path(ex[i]["file"]).name
+    if not f.is_file():
+        raise HTTPException(404, "vidéo bonus introuvable")
+    return f
+
+
+@router.delete("/api/albums/{slug}/extras/{i}")
+def delete_extra(slug: str, i: int, identity: dict = Depends(require_gestionnaire)) -> dict:
+    mpath = PROJECTS_DIR / slug / "manifest.yaml"
+    if not mpath.exists():
+        raise HTTPException(404, "album introuvable")
+    m = Manifest.load(mpath)
+    if not owns_shared_files(m.data):
+        raise HTTPException(409, "album géré par l'autre environnement")
+    f = extra_file(slug, i)
+    f.unlink(missing_ok=True)
+    m.data["video_extras"] = [e for k, e in enumerate(extras(m)) if k != i]
+    m.save(touch=False)
+    from . import jellyfin
+    jellyfin.trigger_sync()  # sync-media.sh retire le lien mort
+    return {"ok": True}
 
 
 def _recut(project_dir: Path, m: Manifest, src: Path) -> None:
@@ -116,8 +183,11 @@ def _recut(project_dir: Path, m: Manifest, src: Path) -> None:
 @router.post("/api/albums/{slug}/video")
 def album_video(slug: str, payload: AlbumVideoIn,
                 identity: dict = Depends(require_gestionnaire)) -> dict:
-    if payload.mode not in ("keep", "recut"):
-        raise HTTPException(400, "mode inconnu (keep ou recut)")
+    if payload.mode not in ("keep", "recut", "extra"):
+        raise HTTPException(400, "mode inconnu (keep, recut ou extra)")
+    label = payload.label.strip()[:60]
+    if payload.mode == "extra" and not sanitize_filename(label):
+        raise HTTPException(400, "nom de la vidéo bonus requis")
     project_dir = PROJECTS_DIR / slug
     mpath = project_dir / "manifest.yaml"
     if not mpath.exists():
@@ -126,6 +196,12 @@ def album_video(slug: str, payload: AlbumVideoIn,
     if not owns_shared_files(m.data):
         raise HTTPException(409, "album géré par l'autre environnement : "
                                  "importez la vidéo depuis celui-ci")
+    if payload.mode == "extra":
+        _add_extra(project_dir, m, _staged_video(payload.token, payload.file), label)
+        shutil.rmtree(imp._staging(payload.token), ignore_errors=True)
+        from . import jellyfin
+        jellyfin.trigger_sync()
+        return {"ok": True, "slug": slug, "mode": "extra"}
     if renderqueue.active_kind(slug):
         raise HTTPException(409, "un rendu est déjà en cours pour cet album")
     if payload.mode == "recut" and any(is_external(t) for t in m.tracks):
