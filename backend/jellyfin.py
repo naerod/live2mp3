@@ -17,9 +17,12 @@ Sans clé, `refresh_library()` est un no-op silencieux (best-effort, comme
 """
 from __future__ import annotations
 
+import logging
 import os
 
 import requests
+import yaml
+from xml.sax.saxutils import escape
 
 from .manifest import PROJECTS_DIR
 
@@ -27,6 +30,7 @@ JELLYFIN_URL = os.environ.get("JELLYFIN_URL", "http://jellyfin:8096").rstrip("/"
 JELLYFIN_API_KEY = os.environ.get("JELLYFIN_API_KEY", "").strip()
 
 _TIMEOUT = 10
+log = logging.getLogger(__name__)
 
 # `PROJECTS_DIR` est le bind-mount hôte partagé avec CT110 (host)
 # `/opt/data/live2mp3/projects` : toucher ce fichier y est immédiatement visible.
@@ -36,12 +40,42 @@ _TIMEOUT = 10
 _SYNC_TRIGGER = PROJECTS_DIR / ".sync-trigger"
 
 
+def write_nfos(slug: str | None = None) -> None:
+    """NFO `<musicvideo>` à côté du MP4 concert-complet (bibliothèque Clips).
+
+    Sans NFO, Jellyfin n'a aucune année : il ne reconnaît pas « (2026-09-05) »
+    dans le nom de fichier et n'en trouvait une que si le titre contenait
+    « 2025 ». sync-media.sh expose tout fichier de build/video-full.
+    Réécrit seulement si le contenu change. Best-effort : ne lève jamais.
+    """
+    dirs = [PROJECTS_DIR / slug / "build" / "video-full"] if slug else \
+        sorted(PROJECTS_DIR.glob("*/build/video-full"))
+    for vfdir in dirs:
+        try:
+            mp4s = sorted(vfdir.glob("*.mp4")) if vfdir.exists() else []
+            if not mp4s:
+                continue
+            album = (yaml.safe_load((vfdir.parent.parent / "manifest.yaml").read_text(encoding="utf-8")) or {}).get("album") or {}
+            date = str(album.get("date") or "")[:10]
+            tags = [f"  <artist>{escape(str(album['artist']))}</artist>" if album.get("artist") else "",
+                    f"  <year>{date[:4]}</year>" if date[:4].isdigit() else "",
+                    f"  <premiered>{date}</premiered>" if len(date) == 10 else ""]
+            xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<musicvideo>\n" + \
+                "".join(t + "\n" for t in tags if t) + "</musicvideo>\n"
+            nfo = mp4s[0].with_suffix(".nfo")
+            if not nfo.exists() or nfo.read_text(encoding="utf-8") != xml:
+                nfo.write_text(xml, encoding="utf-8")
+        except Exception as exc:
+            log.warning("NFO Jellyfin de %s impossible : %s", vfdir, exc)
+
+
 def trigger_sync() -> bool:
     """Réveille `sync-media.sh` tout de suite (publication/dépublication).
 
     Best-effort, comme le reste de ce module : un déclenchement raté n'est
     pas grave, le cron */10 min reste le filet de sécurité.
     """
+    write_nfos()
     try:
         _SYNC_TRIGGER.touch()
         return True
@@ -111,6 +145,7 @@ def refresh_album(slug: str, replace_metadata: bool = False) -> bool:
     Best-effort : ne lève jamais. Retourne False si pas de clé, album
     introuvable ou erreur réseau.
     """
+    write_nfos(slug)  # date/artiste à jour côté Clips (titre/date modifiés)
     if not JELLYFIN_API_KEY:
         return False
     try:

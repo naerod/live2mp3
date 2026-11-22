@@ -57,6 +57,7 @@ from .ratelimit import RateLimit
 from . import addtrack
 from .addtrack import router as addtrack_router
 from .recut import router as recut_router
+from . import albumvideo
 from .albumvideo import router as albumvideo_router
 from .import_album import router as import_router
 from .manifest import PROJECTS_DIR, Manifest, new_manifest, download_stem
@@ -581,6 +582,7 @@ def catalogue_detail(slug: str, identity: dict = Depends(roles)) -> dict:
         "has_mp3": cat.get("has_mp3", False),
         "has_mp4": cat.get("has_mp4", False),
         "has_video_full": cat.get("has_video_full", False),
+        "video_extras": [e.get("label", "") for e in albumvideo.extras(m)],
         "status": cat.get("status") or catalogue.album_status(
             m.data.get("published", True), cat.get("has_mp3", False),
             cat.get("has_mp4", False), cat.get("has_video_full", False)),
@@ -778,6 +780,17 @@ def stream_video(slug: str, identity: dict = Depends(require_user)) -> FileRespo
                         headers={"Content-Disposition": "inline"})
 
 
+@app.get("/download/{slug}/extra/{i}")
+def download_extra(slug: str, i: int, inline: bool = False,
+                   identity: dict = Depends(require_user)) -> FileResponse:
+    """Vidéo bonus (Q&A…) : téléchargement, ou lecture (`inline=1`, Range)."""
+    _ensure_album_visible(slug, identity)
+    f = albumvideo.extra_file(slug, i)
+    if inline:
+        return FileResponse(f, media_type="video/mp4", headers={"Content-Disposition": "inline"})
+    return FileResponse(f, filename=f.name, media_type="video/mp4")
+
+
 @app.get("/download/{slug}/artwork")
 def download_artwork(slug: str, identity: dict = Depends(require_user)) -> FileResponse:
     """ZIP des visuels gagnants de l'album : pochette 1:1, miniature 16:9,
@@ -785,20 +798,29 @@ def download_artwork(slug: str, identity: dict = Depends(require_user)) -> FileR
     concert ». L'archive est construite sur disque puis servie en
     `FileResponse` et supprimée après envoi : jamais d'archive en RAM.
     """
-    _ensure_album_visible(slug, identity)
-    # Mêmes garanties que l'affichage : la pochette du manifest et la miniature
-    # extraite de la vidéo existent en base avant qu'on aille les chercher.
-    _ensure_auto_cover(slug)
-    _ensure_auto_thumbnail(slug)
+    m = _ensure_album_visible(slug, identity)
     entries: list[tuple[Path, str]] = []
-    with get_conn() as conn:
+    if not owns_shared_files(m.data):
+        # Album de l'autre environnement : mêmes visuels que la fenêtre (repli
+        # sur les gagnants publiés dans le manifest partagé).
+        album = m.data.get("album", {})
         for kind in ("cover", "thumbnail", "banner", "poster"):
-            win = top_cover(conn, slug, kind)
-            if not win:
-                continue
-            src = cover_file(slug, win["file_key"], win["cover_ext"], kind)
-            if src.is_file():
-                entries.append((src, f"{slug}-{kind}{win['cover_ext']}"))
+            src = _project_file(slug, album.get(kind))
+            if src and src.is_file():
+                entries.append((src, f"{slug}-{kind}{src.suffix}"))
+    else:
+        # Mêmes garanties que l'affichage : la pochette du manifest et la miniature
+        # extraite de la vidéo existent en base avant qu'on aille les chercher.
+        _ensure_auto_cover(slug)
+        _ensure_auto_thumbnail(slug)
+        with get_conn() as conn:
+            for kind in ("cover", "thumbnail", "banner", "poster"):
+                win = top_cover(conn, slug, kind)
+                if not win:
+                    continue
+                src = cover_file(slug, win["file_key"], win["cover_ext"], kind)
+                if src.is_file():
+                    entries.append((src, f"{slug}-{kind}{win['cover_ext']}"))
     if not entries:
         raise HTTPException(404, "aucun visuel pour cet album")
     fd, tmp = tempfile.mkstemp(prefix="l2m_art_", suffix=".zip")

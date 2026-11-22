@@ -502,7 +502,7 @@ html{scrollbar-gutter:stable}
 @keyframes l2mspin{to{transform:rotate(360deg)}}
 .zoom-controls{display:flex;gap:8px;margin:10px 0;align-items:center}
 .zoom-controls .zoom-spacer{flex:1}
-.zoom-range{flex:0 1 260px;max-width:320px;accent-color:var(--accent);cursor:pointer;margin:0}
+.zoom-range{direction:rtl;flex:0 1 260px;max-width:320px;accent-color:var(--accent);cursor:pointer;margin:0}
 .zoom-win-label{font-family:"Google Sans Code",monospace;font-size:13px;color:var(--muted);min-width:44px}
 #btn-reset-cuts{margin-top:0}
 /* Timecode cliquable = point d'écoute */

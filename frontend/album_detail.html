@@ -163,14 +163,18 @@
   .cr-upload-overlay .material-symbols-outlined{font-size:20px;color:#fff}
   .cr-upload-overlay span:last-child{font-size:12px;color:#fff;font-weight:600}
   /* ── Vidéo du concert + pop-up visuels Jellyfin ── */
-  .sec-video h3{display:flex;align-items:center;gap:6px}
+  .sec-video .vid-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;min-height:34px}
+  .sec-video .vid-head h3{display:flex;align-items:center;gap:6px;margin:0;flex:1;min-width:0}
+  .sec-video .vid-head button{flex:none;margin:0;height:34px;padding:0 12px;border-radius:10px;font-size:13px;line-height:1}
+  .sec-video .vid-head button .material-symbols-outlined{font-size:18px}
+  .sec-video .vid-head .vid-busy{font-size:13px}
+  @media(max-width:480px){.sec-video .vid-head button [data-vt]{display:none}.sec-video .vid-head button{width:44px;height:44px;padding:0}}
   .vid-thumb{aspect-ratio:16/9;border-radius:12px;background:#000 center/cover no-repeat;
-    position:relative;cursor:pointer;overflow:hidden;border:1px solid var(--border);max-width:640px}
+    position:relative;cursor:pointer;overflow:hidden;border:1px solid var(--border);width:100%}
   .vid-thumb .vid-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     background:rgba(0,0,0,.25);transition:background .15s}
   .vid-thumb:hover .vid-play{background:rgba(0,0,0,.45)}
   .vid-thumb .vid-play .material-symbols-outlined{font-size:64px;color:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-  .vid-sub{color:var(--muted);font-size:12.5px;margin:8px 0 0}
   /* Sans vidéo (gestionnaires) : simple bandeau d'une ligne — icône, message court, et
      l'action « Importer » à droite si elle est permise. Plus de zone 16:9 vide : la
      vidéo, en arrivant, agrandit la section (le bandeau est en pointillés, comme un
@@ -192,7 +196,6 @@
     .sec-video-empty{padding:8px 12px;flex-wrap:wrap}
     .sec-video-empty button{min-height:44px}
   }
-  .vid-actions{display:flex;justify-content:flex-end;gap:8px;max-width:640px;margin-top:8px}
   .vid-busy{display:flex;align-items:center;gap:8px;color:var(--run);font-size:14px}
   .vi-box{max-width:640px}
   .vi-box h2{display:flex;align-items:center;gap:8px;margin:0 0 4px;padding-right:48px;font-size:19px}
@@ -201,6 +204,19 @@
   .vi-mode{display:grid;grid-template-columns:24px 1fr;gap:4px 12px;align-items:start;padding:12px 16px;
     border:1px solid var(--border);border-radius:12px;cursor:pointer;background:var(--bg)}
   .vi-mode:has(input:checked){border-color:var(--accent)}
+  .vi-label{display:flex;flex-direction:column;gap:6px;margin:0 0 16px;font-size:13px;color:var(--muted)}
+  .vi-label input{margin:0;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font:inherit;font-size:14px}
+  .vid-extras{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+  .vid-extra{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+  .vid-extra-name{flex:1;min-width:0;display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0;background:none;color:var(--fg);font:inherit;font-size:14px;cursor:pointer;text-align:left;height:auto}
+  .vid-extra-name span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vid-extra-name:hover{color:var(--accent)}
+  .vid-extra .icon-btn{flex:none;margin:0;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}
+  .vid-extra .icon-btn .material-symbols-outlined{font-size:18px}
+  .vid-extra .danger{color:var(--like)}
+  .vid-extra-add{margin:8px 0 0;height:36px;padding:0 12px;border-radius:10px;font-size:13px}
+  .vid-extra-add .material-symbols-outlined{font-size:18px}
+  .lbx-inner video{max-width:90vw;max-height:88vh;border-radius:8px;display:block;background:#000}
   .vi-mode:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
   .vi-mode input{position:absolute;opacity:0;pointer-events:none}
   .vi-mode .material-symbols-outlined{grid-row:span 2;color:var(--accent);margin-top:2px}
@@ -291,6 +307,15 @@
     display:flex;align-items:center;justify-content:center}
   .vs-frame.empty{border-style:dashed}
   .vs-frame img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+  .vs-nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;margin:0;padding:0;
+    border-radius:50%;border:1px solid var(--border);background:color-mix(in srgb,var(--card) 85%,transparent);
+    color:var(--fg);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .vs-nav:hover{border-color:var(--accent);color:var(--accent)}
+  .vs-nav.prev{left:8px}.vs-nav.next{right:8px}
+  .vs-count{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:10px;
+    background:color-mix(in srgb,var(--card) 85%,transparent);font-size:11px;font-variant-numeric:tabular-nums}
+  .vm-act.liked{color:var(--like);border-color:var(--like)}
+  .vm-act.liked .material-symbols-outlined{font-variation-settings:'FILL' 1}
   .vs-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:18px}
   /* L'action destructive n'est jamais collée à l'action principale (règle DA). */
   .vs-right{margin-left:auto;display:flex;align-items:center;gap:8px}
@@ -1010,7 +1035,7 @@ const VLANG={
       art_h:"Visuels Jellyfin",dl_all:"Tout télécharger",
       dl_all_t:"Télécharger les visuels en ZIP (pochette, miniature, bannière, poster)",
       art_sub:"Images utilisées par Jellyfin pour ce concert. Cliquez un visuel pour l'agrandir et le gérer.",
-      imp:"Importer",impn:"Importer une image",repl:"Remplacer l'image",
+      imp:"Importer",impn:"Importer une image",repl:"Remplacer l'image",prop:"Proposer une image",prev:"Précédente",next:"Suivante",like:"J'aime",login_to_like:"Connectez-vous pour aimer",
       open_slot:n=>`Ouvrir ${n.toLowerCase()}`,dl:"Télécharger",pin:"Épingler",unpin:"Désépingler",
       del:"Supprimer",zoom:"Agrandir",
       empty:"Aucune image — importez-en une",empty_ro:"Aucune image",
@@ -1028,6 +1053,7 @@ const VLANG={
       vi_warn:"Attention : les découpes existantes vont être supprimées. Les titres des pistes sont conservés ; vous replacerez les coupes dans l'éditeur, puis les MP3 seront refaits.",
       vi_hint_bg:"MP4, MOV, MKV, WebM ou M4V, jusqu'à 16 Go. Vous pouvez fermer cette fenêtre et continuer à naviguer : l'envoi se poursuit et se suit dans les notifications.",vi_resume:"Réessayer",
       vi_hint:"MP4, MOV, MKV, WebM ou M4V, jusqu'à 16 Go. Gardez cette page ouverte pendant l'envoi : il reprend tout seul après une coupure réseau.",
+      vi_extra:"Vidéo bonus",vi_extra_d:"Une vidéo en plus du concert (Q&A, coulisses…). Le concert et les MP3 ne changent pas.",vi_extra_name:"Nom de la vidéo",vi_extra_add:"Ajouter une vidéo bonus",vi_extras:"Vidéos bonus",vi_extra_del:"Supprimer cette vidéo bonus ?",
       vi_cancel:"Annuler",vi_close:"Fermer",vi_pick:"Choisir la vidéo",vi_pick_recut:"Choisir la vidéo et redécouper",
       vi_sending:"Envoi en cours…",vi_stop:"Interrompre l'envoi",vi_saving:"Enregistrement de la vidéo…",
       vi_done_keep:"Vidéo ajoutée. L'encodage du concert complet a démarré dans la file de rendu (quelques minutes à plus d'une heure selon la durée).",
@@ -1042,7 +1068,7 @@ const VLANG={
       art_h:"Jellyfin artwork",dl_all:"Download all",
       dl_all_t:"Download the artwork as a ZIP (cover, thumbnail, banner, poster)",
       art_sub:"Images Jellyfin uses for this concert. Click one to enlarge and manage it.",
-      imp:"Import",impn:"Import an image",repl:"Replace image",
+      imp:"Import",impn:"Import an image",repl:"Replace image",prop:"Suggest an image",prev:"Previous",next:"Next",like:"Like",login_to_like:"Log in to like",
       open_slot:n=>`Open ${n.toLowerCase()}`,dl:"Download",pin:"Pin",unpin:"Unpin",
       del:"Delete",zoom:"Enlarge",
       empty:"No image — import one",empty_ro:"No image",
@@ -1060,6 +1086,7 @@ const VLANG={
       vi_warn:"Warning: the existing cuts will be deleted. Track titles are kept; you will place the cuts again in the editor, then the MP3s will be rebuilt.",
       vi_hint_bg:"MP4, MOV, MKV, WebM or M4V, up to 16 GB. You can close this window and keep browsing: the upload continues and shows in the notifications.",vi_resume:"Retry",
       vi_hint:"MP4, MOV, MKV, WebM or M4V, up to 16 GB. Keep this page open during the upload: it resumes on its own after a network drop.",
+      vi_extra:"Bonus video",vi_extra_d:"A video on top of the concert (Q&A, behind the scenes…). The concert and MP3s stay as they are.",vi_extra_name:"Video name",vi_extra_add:"Add a bonus video",vi_extras:"Bonus videos",vi_extra_del:"Delete this bonus video?",
       vi_cancel:"Cancel",vi_close:"Close",vi_pick:"Choose the video",vi_pick_recut:"Choose the video and re-cut",
       vi_sending:"Uploading…",vi_stop:"Stop the upload",vi_saving:"Saving the video…",
       vi_done_keep:"Video added. Encoding of the full concert has started in the render queue (a few minutes to over an hour depending on length).",
@@ -1087,11 +1114,12 @@ function videoSectionHtml(d){
   const can=ME.is_gestionnaire&&d.video_can_import;
   const busy=ME.is_gestionnaire&&d.video_job;
   if(d.has_video_full){
-    return `<div class="sec sec-video">${head}
+    // Action dans l'en-tête, alignée sur le bord droit de la vidéo.
+    const act=busy?`<p class="vid-busy"><span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span><span data-vt="vi_busy">${VT('vi_busy')}</span></p>`
+      :can?`<button class="icon-btn" id="vi-open" data-replace="1" title="${VT('vi_replace')}" aria-label="${VT('vi_replace')}"><span class="material-symbols-outlined" aria-hidden="true">video_file</span><span data-vt="vi_replace">${VT('vi_replace')}</span></button>`:'';
+    return `<div class="sec sec-video"><div class="vid-head">${head}${act}</div>
       <div class="vid-thumb" id="vid-thumb" title="${VT('video_open')}"><span class="vid-play"><span class="material-symbols-outlined">play_circle</span></span></div>
-      <p class="vid-sub" data-vt="video_sub">${VT('video_sub')}</p>
-      ${busy?`<p class="vid-busy"><span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span><span data-vt="vi_busy">${VT('vi_busy')}</span></p>`
-        :can?`<div class="vid-actions"><button class="icon-btn" id="vi-open" data-replace="1"><span class="material-symbols-outlined" aria-hidden="true">video_file</span><span data-vt="vi_replace">${VT('vi_replace')}</span></button></div>`:''}
+      ${vidExtrasHtml(d,can&&!busy)}
     </div>`;
   }
   if(!ME.is_gestionnaire)return '';
@@ -1112,11 +1140,40 @@ function videoSectionHtml(d){
   return `<div class="sec sec-video sec-video-empty${busy?' is-busy':''}">${srHead}<span class="material-symbols-outlined" aria-hidden="true">${icon}</span>${msg}${act}</div>`;
 }
 
+// Vidéos bonus (Q&A, coulisses…) : lecture/téléchargement pour les membres,
+// ajout et suppression pour les gestionnaires de l'environnement propriétaire.
+function vidExtrasHtml(d,can){
+  const ex=d.video_extras||[];
+  const dl=ME.authenticated;
+  const rows=ex.map((label,i)=>`<li class="vid-extra">
+      <button class="vid-extra-name" data-extra-play="${i}" ${dl?'':'disabled'}><span class="material-symbols-outlined" aria-hidden="true">${dl?'play_circle':'lock'}</span><span>${L2M.esc(label)}</span></button>
+      ${dl?`<a class="icon-btn" href="/download/${encodeURIComponent(slug)}/extra/${i}" title="${VT('dl')}" aria-label="${VT('dl')} — ${L2M.esc(label)}"><span class="material-symbols-outlined" aria-hidden="true">download</span></a>`:''}
+      ${can?`<button class="icon-btn danger" data-extra-del="${i}" title="${VT('del')}" aria-label="${VT('del')} — ${L2M.esc(label)}"><span class="material-symbols-outlined" aria-hidden="true">delete</span></button>`:''}
+    </li>`).join('');
+  const add=can?`<button class="icon-btn vid-extra-add" id="vi-extra"><span class="material-symbols-outlined" aria-hidden="true">add</span><span>${VT('vi_extra_add')}</span></button>`:'';
+  return (rows?`<h4 class="vid-h-sr">${VT('vi_extras')}</h4><ul class="vid-extras">${rows}</ul>`:'')+add;
+}
+function bindVidExtras(){
+  document.querySelectorAll('[data-extra-play]').forEach(b=>b.onclick=()=>{
+    const inner=document.getElementById('lbx-inner');
+    inner.innerHTML=`<video controls autoplay playsinline src="/download/${encodeURIComponent(slug)}/extra/${b.dataset.extraPlay}?inline=1"></video>`;
+    document.getElementById('lbx-overlay').classList.add('open');
+  });
+  document.querySelectorAll('[data-extra-del]').forEach(b=>b.onclick=async()=>{
+    if(!confirm(VT('vi_extra_del')))return;
+    const r=await fetch(`/api/albums/${encodeURIComponent(slug)}/extras/${b.dataset.extraDel}`,{method:'DELETE'});
+    if(r.ok)location.reload();else alert('Erreur ('+r.status+')');
+  });
+  const a=document.getElementById('vi-extra');
+  if(a)a.onclick=()=>openVideoImport(true,'extra');
+}
+
 const VI={d:null,mode:'keep',replace:false,abort:false,busy:false,job:null};
 function initVideoImport(d){
   VI.d=d;
   const b=document.getElementById('vi-open');
   if(b)b.onclick=()=>openVideoImport(!!b.dataset.replace);
+  bindVidExtras();
   // Arrivée depuis « Importer → Vidéo → Album existant » : fenêtre ouverte d'office.
   const q=new URLSearchParams(location.search);
   if(q.get('video')==='import'&&b){
@@ -1129,8 +1186,8 @@ function viShow(on){
   if(on){el.classList.remove('hidden');requestAnimationFrame(()=>el.classList.add('show'));}
   else{el.classList.remove('show');setTimeout(()=>el.classList.add('hidden'),180);}
 }
-function openVideoImport(replace){
-  VI.replace=replace;VI.mode='keep';VI.abort=false;
+function openVideoImport(replace,mode){
+  VI.replace=replace;VI.mode=mode||'keep';VI.label='';VI.abort=false;
   // Un envoi de cet album tourne déjà (lancé depuis une autre page) : on le montre.
   const cur=L2M.bgUpload.jobs().find(j=>j.job.slug===slug);
   VI.job=cur?cur.job.id:null;
@@ -1154,7 +1211,7 @@ function paintVideoImport(state){
   const albumLine=[a.artist,a.title].filter(Boolean).join(' — ');
   const body=document.getElementById('vi-body');
   document.getElementById('vi-close').setAttribute('aria-label',VT('vi_close'));
-  const head=`<h2 id="vi-title"><span class="material-symbols-outlined" aria-hidden="true">video_call</span>${VT(VI.replace?'vi_title_repl':'vi_title')}</h2>
+  const head=`<h2 id="vi-title"><span class="material-symbols-outlined" aria-hidden="true">video_call</span>${VT(VI.mode==='extra'?'vi_extra_add':VI.replace?'vi_title_repl':'vi_title')}</h2>
     <p class="vi-album">${L2M.esc(albumLine)}</p>`;
   if(state&&state.phase){
     const pct=Math.round((state.frac||0)*100);
@@ -1167,14 +1224,17 @@ function paintVideoImport(state){
       <div class="vi-actions">${state.actions||''}</div>`;
     return;
   }
-  const recut=VI.mode==='recut';
+  const recut=VI.mode==='recut',extra=VI.mode==='extra';
   body.innerHTML=head+`
     <div class="vi-modes" role="radiogroup">
       <label class="vi-mode"><input type="radio" name="vi-mode" value="keep"${recut?'':' checked'}>
         <span class="material-symbols-outlined" aria-hidden="true">library_music</span><b>${VT('vi_keep')}</b><small>${VT('vi_keep_d')}</small></label>
       <label class="vi-mode"><input type="radio" name="vi-mode" value="recut"${recut?' checked':''}>
         <span class="material-symbols-outlined" aria-hidden="true">content_cut</span><b>${VT('vi_recut')}</b><small>${VT('vi_recut_d')}</small></label>
+      ${VI.d.has_video_full?`<label class="vi-mode"><input type="radio" name="vi-mode" value="extra"${extra?' checked':''}>
+        <span class="material-symbols-outlined" aria-hidden="true">video_library</span><b>${VT('vi_extra')}</b><small>${VT('vi_extra_d')}</small></label>`:''}
     </div>
+    ${extra?`<label class="vi-label">${VT('vi_extra_name')}<input id="vi-label" maxlength="60" value="${L2M.esc(VI.label||'')}" placeholder="Q&amp;A"></label>`:''}
     ${recut?`<div class="vi-warn" role="alert"><span class="material-symbols-outlined" aria-hidden="true">warning</span><span>${VT('vi_warn')}</span></div>`:''}
     <p class="vi-hint">${VT(L2M.bgUpload.supported?'vi_hint_bg':'vi_hint')}</p>
     <div class="vi-actions">
@@ -1185,8 +1245,11 @@ function paintVideoImport(state){
     VI.mode=r.value;paintVideoImport();
     body.querySelector(`input[value=${VI.mode}]`)?.focus();
   });
+  const lab=document.getElementById('vi-label');
+  const pick=document.getElementById('vi-pick');
+  if(lab){const sync=()=>{VI.label=lab.value.trim();pick.disabled=!VI.label;};lab.oninput=sync;sync();}
   document.getElementById('vi-cancel').onclick=closeVideoImport;
-  document.getElementById('vi-pick').onclick=()=>L2M.bgUpload.supported?viPickBg():document.getElementById('vi-file').click();
+  pick.onclick=()=>L2M.bgUpload.supported?viPickBg():document.getElementById('vi-file').click();
 }
 
 // Envoi en arrière-plan (Chrome/Edge) : la fenêtre peut se fermer et l'on peut
@@ -1199,7 +1262,7 @@ async function viPickBg(){
   const a=VI.d.album||{};
   paintVideoImport({phase:'send',name:h.name,frac:0,msg:VT('vi_sending')});
   try{
-    VI.job=await L2M.bgUpload.start(h,{slug,title:a.title||slug,subtitle:a.artist||'',mode:VI.mode});
+    VI.job=await L2M.bgUpload.start(h,{slug,title:a.title||slug,subtitle:a.artist||'',mode:VI.mode,label:VI.label});
   }catch(err){
     const msg=err.status===401||err.status===403?VT('vi_err_auth'):VT('vi_err')+err.message;
     paintVideoImport({phase:'error',name:h.name,frac:0,err:true,msg,
@@ -1230,6 +1293,7 @@ L2M.bgUpload.onDone=job=>{
   if(job.id!==VI.job||document.getElementById('vi').classList.contains('hidden'))return false;
   VI.job=null;
   if(job.mode==='recut'){location.href=`/app#${encodeURIComponent(slug)}`;return true;}
+  if(job.mode==='extra'){location.reload();return true;}
   paintVideoImport({phase:'done',name:job.name,msg:VT('vi_done_keep'),
     actions:`<button class="icon-btn" id="vi-done-close">${VT('vi_close')}</button>
              <a class="primary" href="/app/drafts"><span class="material-symbols-outlined" aria-hidden="true">queue_play_next</span>${VT('vi_queue')}</a>`});
@@ -1254,12 +1318,13 @@ async function viSend(f){
     paintVideoImport({phase:'save',name:f.name,msg:VT('vi_saving')});
     const r=await fetch(`/api/albums/${encodeURIComponent(slug)}/video`,{method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({token:up.token,file:up.file,mode:VI.mode})});
+      body:JSON.stringify({token:up.token,file:up.file,mode:VI.mode,label:VI.label||''})});
     if(!r.ok){
       const detail=(await r.json().catch(()=>({}))).detail||('HTTP '+r.status);
       throw Object.assign(new Error(VT('vi_err')+detail),{status:r.status,server:true});
     }
     VI.busy=false;
+    if(VI.mode==='extra'){location.reload();return;}
     if(VI.mode==='recut'){
       paintVideoImport({phase:'save',name:f.name,msg:VT('vi_to_editor')});
       location.href=`/app#${encodeURIComponent(slug)}`;
@@ -1420,19 +1485,20 @@ function vmBindSlots(){
 }
 // ── Fiche d'un visuel (par-dessus la fenêtre vidéo) ───────────────────────
 const vs=document.getElementById('vs');
-let VS_KIND=null;
+let VS_KIND=null,VS_IDX=0;
 document.getElementById('vs-close').onclick=()=>closeVs();
 vs.onclick=e=>{if(e.target===vs)closeVs();};
 function closeVs(){VS_KIND=null;vs.classList.remove('show');setTimeout(()=>vs.classList.add('hidden'),180);}
 function openVsSheet(kind){
-  VS_KIND=kind;paintVs();
+  VS_KIND=kind;VS_IDX=0;paintVs();
   vs.classList.remove('hidden');requestAnimationFrame(()=>vs.classList.add('show'));
 }
 function paintVs(){
   const kind=VS_KIND;if(!kind)return;
   const ro=(kind==='cover');
   const list=ro?[]:(VM_DATA[kind]||[]);
-  const win=ro?vmCoverWinner():(list[0]||null);
+  VS_IDX=Math.min(VS_IDX,Math.max(0,list.length-1));
+  const win=ro?vmCoverWinner():(list[VS_IDX]||null);
   const g=ME.is_gestionnaire&&!ro;
   const ar=VM_AR[kind];
   // Cadre au ratio du visuel, borné pour ne pas sortir de la fiche.
@@ -1442,32 +1508,46 @@ function paintVs(){
     :`<span class="vm-slot-ph" style="position:absolute;inset:0">
         <span class="material-symbols-outlined" aria-hidden="true">image</span>
         <span>${(!ro&&ME.authenticated)?VT('empty'):VT('empty_ro')}</span></span>`;
+  // Plusieurs propositions par visuel, comme les pochettes : la 1re est la gagnante (épinglée, puis likes).
+  const nav=list.length>1
+    ?`<button class="vs-nav prev" id="vs-prev" aria-label="${VT('prev')}"><span class="material-symbols-outlined">chevron_left</span></button>
+      <button class="vs-nav next" id="vs-next" aria-label="${VT('next')}"><span class="material-symbols-outlined">chevron_right</span></button>
+      <span class="vs-count">${VS_IDX+1} / ${list.length}</span>`:'';
+  const like=(win&&!ro&&win.id)?`<button class="vm-act${win.liked?' liked':''}" id="vs-like"
+        title="${ME.authenticated?VT('like'):VT('login_to_like')}">
+        <span class="material-symbols-outlined" aria-hidden="true">favorite</span>${win.likes||0}</button>`:'';
 
   const dl=(win&&ME.authenticated)
-    ?`<a class="vm-act" href="${ro?win.dl:`/download/cover/${win.id}`}">
+    ?`<a class="vm-act" href="${ro?win.dl:win.id?`/download/cover/${win.id}`:win.cover_url}" ${win.id?'':'download'}>
         <span class="material-symbols-outlined" aria-hidden="true">download</span>${VT('dl')}</a>`:'';
   const imp=(!ro&&ME.authenticated)
     ?`<button class="vm-act" id="vs-imp">
-        <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>${win?VT('repl'):VT('impn')}</button>`:'';
-  const pin=(win&&g)?`<button class="vm-act${win.pinned?' on':''}" id="vs-pin">
+        <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>${win?VT('prop'):VT('impn')}</button>`:'';
+  const pin=(win&&g&&win.id)?`<button class="vm-act${win.pinned?' on':''}" id="vs-pin">
         <span class="material-symbols-outlined" aria-hidden="true">push_pin</span>${win.pinned?VT('unpin'):VT('pin')}</button>`:'';
-  const del=(win&&g)?`<button class="vm-act danger" id="vs-del">
+  const del=(win&&!ro&&win.id&&ME.authenticated&&(ME.is_gestionnaire||win.username===ME.username))?`<button class="vm-act danger" id="vs-del">
         <span class="material-symbols-outlined" aria-hidden="true">delete</span>${VT('del')}</button>`:'';
   const badge=(win&&win.auto)?`<span class="vm-auto"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>${VT('auto')}</span>`:'';
 
   document.getElementById('vs-body').innerHTML=`
     <h3 class="vm-title"><span class="material-symbols-outlined" aria-hidden="true">image</span>
       ${VT('k_'+kind)}<span class="vm-ratio">${VM_RATIO[kind]}</span>${badge}</h3>
-    <div class="vs-frame${win?'':' empty'}" style="${frame}">${inner}</div>
-    <div class="vs-actions">${dl}${imp}<span class="vs-right">${pin}${del}</span></div>
+    <div class="vs-frame${win?'':' empty'}" style="${frame}">${inner}${nav}</div>
+    <div class="vs-actions">${like}${dl}${imp}<span class="vs-right">${pin}${del}</span></div>
     ${ro?`<p class="vs-note">${VT('cover_note')}</p>`:''}`;
 
   const img=document.getElementById('vs-img');
   if(img)img.onclick=()=>openLbx('image',win.cover_url||win.cover_medium);
   const bi=document.getElementById('vs-imp');
-  if(bi)bi.onclick=()=>{VM_UP_KIND=kind;document.getElementById('vm-file').click();};
+  if(bi)bi.onclick=()=>{VM_UP_KIND=kind;
+    document.getElementById('vm-file').click();};
   const bp=document.getElementById('vs-pin');
   if(bp)bp.onclick=()=>vmPin(win.id);
+  const step=d=>{VS_IDX=(VS_IDX+d+list.length)%list.length;paintVs();};
+  const pv=document.getElementById('vs-prev');if(pv)pv.onclick=()=>step(-1);
+  const nx=document.getElementById('vs-next');if(nx)nx.onclick=()=>step(1);
+  const bl=document.getElementById('vs-like');
+  if(bl&&ME.authenticated)bl.onclick=()=>vmLike(win.id);
   const bd=document.getElementById('vs-del');
   if(bd)bd.onclick=()=>vmDel(win.id);
 }
@@ -1476,10 +1556,13 @@ document.getElementById('vm-file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f||!VM_UP_KIND)return;
   const fd=new FormData();fd.append('cover',f);
   try{const r=await fetch(`/api/social/albums/${slug}/images/${VM_UP_KIND}`,{method:'POST',body:fd});
-    if(r.ok){VM_DATA[VM_UP_KIND]=(await r.json()).covers||[];vmRepaintKeepPlayback();vmSyncThumb();}
+    if(r.ok){const d=await r.json();VM_DATA[VM_UP_KIND]=d.covers||[];VS_IDX=Math.max(0,VM_DATA[VM_UP_KIND].findIndex(c=>c.id===d.cover_id));
+      vmRepaintKeepPlayback();vmSyncThumb();}
     else alert('Erreur ('+r.status+')');}catch(e){alert('Erreur réseau');}
 };
-async function vmPin(id){try{await fetch(`/api/social/covers/${id}/pin`,{method:'POST'});await loadVmImages();vmRepaintKeepPlayback();vmSyncThumb();}catch(e){}}
+async function vmLike(id){try{const d=await fetch(`/api/social/covers/${id}/like`,{method:'POST'}).then(r=>r.json());
+  VM_DATA[VS_KIND]=d.covers||[];VS_IDX=Math.max(0,VM_DATA[VS_KIND].findIndex(c=>c.id===id));vmRepaintKeepPlayback();vmSyncThumb();}catch(e){}}
+async function vmPin(id){try{await fetch(`/api/social/covers/${id}/pin`,{method:'POST'});await loadVmImages();VS_IDX=Math.max(0,(VM_DATA[VS_KIND]||[]).findIndex(c=>c.id===id));vmRepaintKeepPlayback();vmSyncThumb();}catch(e){}}
 async function vmDel(id){if(!confirm(VT('confirm_del')))return;try{await fetch(`/api/social/covers/${id}`,{method:'DELETE'});await loadVmImages();vmRepaintKeepPlayback();vmSyncThumb();}catch(e){}}
 // Gérer un visuel ne doit pas interrompre la lecture : on ne redessine que la
 // grille de visuels, jamais le <video> (le recréer relancerait le buffering).

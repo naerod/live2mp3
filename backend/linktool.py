@@ -427,15 +427,31 @@ def make_preview(project_dir: Path, manifest: Manifest) -> Path:
     """MP3 léger servi à l'éditeur de coupes (le WAV master est trop lourd)."""
     wav = project_dir / manifest.data["source"]["master_wav"]
     out = project_dir / "source" / "preview.mp3"
-    if out.exists():
+    if out.exists() and not _preview_truncated(out, manifest):
         return out
     out.parent.mkdir(parents=True, exist_ok=True)
+    # Écriture atomique : un encodage interrompu ne laisse pas de preview tronquée.
+    tmp = out.with_suffix(".tmp.mp3")
     subprocess.run([
         "ffmpeg", "-y", "-i", str(wav),
         "-c:a", "libmp3lame", "-b:a", "64k", "-ac", "1",
-        str(out),
+        str(tmp),
     ], check=True, capture_output=True)
+    tmp.replace(out)
     return out
+
+
+def _preview_truncated(out: Path, manifest: Manifest) -> bool:
+    """Preview plus courte que la source (encodage coupé, cas twenty-one-pilots-2015-10-18)."""
+    want = float(manifest.data["source"].get("duration") or 0)
+    if not want:
+        return False
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                        "-of", "csv=p=0", str(out)], capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip()) < want - 2
+    except ValueError:
+        return True
 
 
 def register_thumbnail_cover(slug: str, thumb_url: str, username: str) -> int | None:

@@ -355,3 +355,22 @@ def test_video_done_notification_is_a_distinct_type(api):
     types = [i["type"] for i in items]
     assert "render_done" in types
     assert "video_done" in types
+
+
+def test_publish_during_video_render_is_kept(synth_project, monkeypatch):
+    """Publier pendant le rendu vidéo : la fin du rendu ne doit pas dépublier."""
+    from backend.manifest import Manifest
+    from backend.pipeline import render as R
+    real = R.render_video
+
+    def _publish_mid_render(*a, **k):
+        m = Manifest.load(synth_project / "manifest.yaml")
+        m.data["published"] = True
+        m.save()
+        return real(*a, **k)
+
+    monkeypatch.setattr(R, "render_video", _publish_mid_render)
+    render.run(synth_project, video=True, audio=False, force=True)
+    m = Manifest.load(synth_project / "manifest.yaml")
+    assert m.data["published"] is True
+    assert m.state("video") == "done"

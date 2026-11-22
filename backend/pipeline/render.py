@@ -427,6 +427,10 @@ def run(project_dir: str | Path, force: bool = False, video: bool = True,
     elif video:
         _purge_orphans(video_full_dir, set(), only_media=True)
 
+    # Relecture : un rendu dure des minutes, et `m` date de son début. Le
+    # sauvegarder tel quel écrasait ce qui a changé entre-temps (publication
+    # pendant le rendu vidéo → album repassé « non publié »).
+    m = Manifest.load(project_dir / "manifest.yaml")
     if audio:
         m.set_state("render", "done")
     else:
