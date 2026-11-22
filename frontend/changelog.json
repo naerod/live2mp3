@@ -2,9 +2,26 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.31.1",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Sens du zoom inversé",
+        "en": "Zoom direction reversed"
+      },
+      "fr": [
+        "Zoom : bouton + à gauche, − à droite ; faire glisser le curseur vers la droite zoome, vers la gauche dézoome."
+      ],
+      "en": [
+        "Zoom: + button on the left, − on the right; sliding right zooms in, sliding left zooms out."
+      ]
+    },
+    {
       "v": "1.31.0",
       "date": "2026-11-22",
-      "title": {"fr": "Import de vidéos en arrière-plan et suivi de la préparation", "en": "Background video import and preparation tracking"},
+      "title": {
+        "fr": "Import de vidéos en arrière-plan et suivi de la préparation",
+        "en": "Background video import and preparation tracking"
+      },
       "fr": [
         "Import de vidéos et de gros fichiers (plusieurs Go) : envoi en morceaux avec barre de progression, fenêtre refermable, suivi dans la cloche.",
         "Une vidéo de concert seule part directement vers la découpe par l'IA.",
@@ -25,65 +42,138 @@
     {
       "v": "1.30.10",
       "date": "2026-11-22",
-      "title": {"fr": "Filtre vidéo", "en": "Video filter"},
-      "fr": ["Nouveau filtre « Avec MP4 uniquement » : n'affiche que les albums qui ont leur vidéo."],
-      "en": ["New “With MP4 only” filter: shows only albums that have their video."]
+      "title": {
+        "fr": "Filtre vidéo",
+        "en": "Video filter"
+      },
+      "fr": [
+        "Nouveau filtre « Avec MP4 uniquement » : n'affiche que les albums qui ont leur vidéo."
+      ],
+      "en": [
+        "New “With MP4 only” filter: shows only albums that have their video."
+      ]
     },
     {
       "v": "1.30.9",
       "date": "2026-11-22",
-      "title": {"fr": "Préparation : détection fiable des arrêts", "en": "Preparation: reliable stop detection"},
-      "fr": ["Une préparation arrêtée par un redémarrage du serveur est reconnue en une minute et peut être relancée aussitôt."],
-      "en": ["A preparation stopped by a server restart is detected within a minute and can be restarted right away."]
+      "title": {
+        "fr": "Préparation : détection fiable des arrêts",
+        "en": "Preparation: reliable stop detection"
+      },
+      "fr": [
+        "Une préparation arrêtée par un redémarrage du serveur est reconnue en une minute et peut être relancée aussitôt."
+      ],
+      "en": [
+        "A preparation stopped by a server restart is detected within a minute and can be restarted right away."
+      ]
     },
     {
       "v": "1.30.8",
       "date": "2026-11-22",
-      "title": {"fr": "Avancement de la préparation", "en": "Preparation progress"},
-      "fr": ["Les brouillons et la cloche affichent l'étape de préparation en cours (téléchargement, transcription IA, découpage) et son pourcentage, mis à jour en direct.", "Une préparation interrompue est signalée : un clic la relance.", "Rouvrir un brouillon en préparation ne lance plus une seconde préparation en parallèle."],
-      "en": ["Drafts and the bell show the current preparation step (download, AI transcription, splitting) and its percentage, updated live.", "A stopped preparation is flagged: one click restarts it.", "Reopening a draft being prepared no longer starts a second preparation in parallel."]
+      "title": {
+        "fr": "Avancement de la préparation",
+        "en": "Preparation progress"
+      },
+      "fr": [
+        "Les brouillons et la cloche affichent l'étape de préparation en cours (téléchargement, transcription IA, découpage) et son pourcentage, mis à jour en direct.",
+        "Une préparation interrompue est signalée : un clic la relance.",
+        "Rouvrir un brouillon en préparation ne lance plus une seconde préparation en parallèle."
+      ],
+      "en": [
+        "Drafts and the bell show the current preparation step (download, AI transcription, splitting) and its percentage, updated live.",
+        "A stopped preparation is flagged: one click restarts it.",
+        "Reopening a draft being prepared no longer starts a second preparation in parallel."
+      ]
     },
     {
       "v": "1.30.7",
       "date": "2026-11-22",
-      "title": {"fr": "Imports reçus dans les brouillons", "en": "Received imports in drafts"},
-      "fr": ["Dès qu'un envoi est terminé, il apparaît dans les brouillons : un clic reprend là où il en était, la corbeille le supprime.", "Fermer le formulaire d'un import reçu ne le supprime plus.", "Le lien setlist.fm a la même hauteur que son bouton et les flèches des listes déroulantes ne collent plus au bord."],
-      "en": ["As soon as an upload finishes, it appears in drafts: one click picks it up where it was, the bin deletes it.", "Closing the form of a received import no longer deletes it.", "The setlist.fm field matches its button and dropdown arrows no longer hug the edge."]
+      "title": {
+        "fr": "Imports reçus dans les brouillons",
+        "en": "Received imports in drafts"
+      },
+      "fr": [
+        "Dès qu'un envoi est terminé, il apparaît dans les brouillons : un clic reprend là où il en était, la corbeille le supprime.",
+        "Fermer le formulaire d'un import reçu ne le supprime plus.",
+        "Le lien setlist.fm a la même hauteur que son bouton et les flèches des listes déroulantes ne collent plus au bord."
+      ],
+      "en": [
+        "As soon as an upload finishes, it appears in drafts: one click picks it up where it was, the bin deletes it.",
+        "Closing the form of a received import no longer deletes it.",
+        "The setlist.fm field matches its button and dropdown arrows no longer hug the edge."
+      ]
     },
     {
       "v": "1.30.6",
       "date": "2026-11-22",
-      "title": {"fr": "Formulaires : finitions", "en": "Forms: polish"},
-      "fr": ["Le champ du lien setlist.fm a la même hauteur que son bouton.", "Les flèches des listes déroulantes ne collent plus au bord."],
-      "en": ["The setlist.fm link field matches its button height.", "Dropdown arrows no longer hug the edge."]
+      "title": {
+        "fr": "Formulaires : finitions",
+        "en": "Forms: polish"
+      },
+      "fr": [
+        "Le champ du lien setlist.fm a la même hauteur que son bouton.",
+        "Les flèches des listes déroulantes ne collent plus au bord."
+      ],
+      "en": [
+        "The setlist.fm link field matches its button height.",
+        "Dropdown arrows no longer hug the edge."
+      ]
     },
     {
       "v": "1.30.5",
       "date": "2026-11-22",
-      "title": {"fr": "Notifications : icônes centrées", "en": "Notifications: centred icons"},
-      "fr": ["Les icônes des notifications sont de nouveau centrées dans leur pastille."],
-      "en": ["Notification icons are centred in their badge again."]
+      "title": {
+        "fr": "Notifications : icônes centrées",
+        "en": "Notifications: centred icons"
+      },
+      "fr": [
+        "Les icônes des notifications sont de nouveau centrées dans leur pastille."
+      ],
+      "en": [
+        "Notification icons are centred in their badge again."
+      ]
     },
     {
       "v": "1.30.4",
       "date": "2026-11-22",
-      "title": {"fr": "Import : boutons alignés sur mobile", "en": "Import: aligned buttons on mobile"},
-      "fr": ["Sur mobile, les boutons en bas de la fenêtre d'import sont alignés."],
-      "en": ["On mobile, the buttons at the bottom of the import window are aligned."]
+      "title": {
+        "fr": "Import : boutons alignés sur mobile",
+        "en": "Import: aligned buttons on mobile"
+      },
+      "fr": [
+        "Sur mobile, les boutons en bas de la fenêtre d'import sont alignés."
+      ],
+      "en": [
+        "On mobile, the buttons at the bottom of the import window are aligned."
+      ]
     },
     {
       "v": "1.30.3",
       "date": "2026-11-22",
-      "title": {"fr": "Import : boutons alignés", "en": "Import: aligned buttons"},
-      "fr": ["Les boutons en bas de la fenêtre d'import sont alignés."],
-      "en": ["The buttons at the bottom of the import window are aligned."]
+      "title": {
+        "fr": "Import : boutons alignés",
+        "en": "Import: aligned buttons"
+      },
+      "fr": [
+        "Les boutons en bas de la fenêtre d'import sont alignés."
+      ],
+      "en": [
+        "The buttons at the bottom of the import window are aligned."
+      ]
     },
     {
       "v": "1.30.2",
       "date": "2026-11-22",
-      "title": {"fr": "Import : boutons stables pendant l'envoi", "en": "Import: stable buttons during upload"},
-      "fr": ["Les boutons de la fenêtre d'import et de la cloche restent cliquables pendant que la barre de progression avance."],
-      "en": ["The import window and bell buttons stay clickable while the progress bar moves."]
+      "title": {
+        "fr": "Import : boutons stables pendant l'envoi",
+        "en": "Import: stable buttons during upload"
+      },
+      "fr": [
+        "Les boutons de la fenêtre d'import et de la cloche restent cliquables pendant que la barre de progression avance."
+      ],
+      "en": [
+        "The import window and bell buttons stay clickable while the progress bar moves."
+      ]
     },
     {
       "v": "1.30.1",
