@@ -168,6 +168,7 @@
   .sec-video .vid-head button{flex:none;margin:0;height:34px;padding:0 12px;border-radius:10px;font-size:13px;line-height:1}
   .sec-video .vid-head button .material-symbols-outlined{font-size:18px}
   .sec-video .vid-head .vid-busy{font-size:13px}
+  @media(max-width:480px){.sec-video .vid-head button [data-vt]{display:none}.sec-video .vid-head button{width:44px;height:44px;padding:0}}
   .vid-thumb{aspect-ratio:16/9;border-radius:12px;background:#000 center/cover no-repeat;
     position:relative;cursor:pointer;overflow:hidden;border:1px solid var(--border);width:100%}
   .vid-thumb .vid-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -1100,7 +1101,7 @@ function videoSectionHtml(d){
   if(d.has_video_full){
     // Action dans l'en-tête, alignée sur le bord droit de la vidéo.
     const act=busy?`<p class="vid-busy"><span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span><span data-vt="vi_busy">${VT('vi_busy')}</span></p>`
-      :can?`<button class="icon-btn" id="vi-open" data-replace="1"><span class="material-symbols-outlined" aria-hidden="true">video_file</span><span data-vt="vi_replace">${VT('vi_replace')}</span></button>`:'';
+      :can?`<button class="icon-btn" id="vi-open" data-replace="1" title="${VT('vi_replace')}" aria-label="${VT('vi_replace')}"><span class="material-symbols-outlined" aria-hidden="true">video_file</span><span data-vt="vi_replace">${VT('vi_replace')}</span></button>`:'';
     return `<div class="sec sec-video"><div class="vid-head">${head}${act}</div>
       <div class="vid-thumb" id="vid-thumb" title="${VT('video_open')}"><span class="vid-play"><span class="material-symbols-outlined">play_circle</span></span></div>
     </div>`;
