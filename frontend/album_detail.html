@@ -291,6 +291,15 @@
     display:flex;align-items:center;justify-content:center}
   .vs-frame.empty{border-style:dashed}
   .vs-frame img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+  .vs-nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;margin:0;padding:0;
+    border-radius:50%;border:1px solid var(--border);background:color-mix(in srgb,var(--card) 85%,transparent);
+    color:var(--fg);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .vs-nav:hover{border-color:var(--accent);color:var(--accent)}
+  .vs-nav.prev{left:8px}.vs-nav.next{right:8px}
+  .vs-count{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:10px;
+    background:color-mix(in srgb,var(--card) 85%,transparent);font-size:11px;font-variant-numeric:tabular-nums}
+  .vm-act.liked{color:var(--like);border-color:var(--like)}
+  .vm-act.liked .material-symbols-outlined{font-variation-settings:'FILL' 1}
   .vs-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:18px}
   /* L'action destructive n'est jamais collée à l'action principale (règle DA). */
   .vs-right{margin-left:auto;display:flex;align-items:center;gap:8px}
@@ -1010,7 +1019,7 @@ const VLANG={
       art_h:"Visuels Jellyfin",dl_all:"Tout télécharger",
       dl_all_t:"Télécharger les visuels en ZIP (pochette, miniature, bannière, poster)",
       art_sub:"Images utilisées par Jellyfin pour ce concert. Cliquez un visuel pour l'agrandir et le gérer.",
-      imp:"Importer",impn:"Importer une image",repl:"Remplacer l'image",
+      imp:"Importer",impn:"Importer une image",repl:"Remplacer l'image",prop:"Proposer une image",prev:"Précédente",next:"Suivante",like:"J'aime",login_to_like:"Connectez-vous pour aimer",
       open_slot:n=>`Ouvrir ${n.toLowerCase()}`,dl:"Télécharger",pin:"Épingler",unpin:"Désépingler",
       del:"Supprimer",zoom:"Agrandir",
       empty:"Aucune image — importez-en une",empty_ro:"Aucune image",
@@ -1042,7 +1051,7 @@ const VLANG={
       art_h:"Jellyfin artwork",dl_all:"Download all",
       dl_all_t:"Download the artwork as a ZIP (cover, thumbnail, banner, poster)",
       art_sub:"Images Jellyfin uses for this concert. Click one to enlarge and manage it.",
-      imp:"Import",impn:"Import an image",repl:"Replace image",
+      imp:"Import",impn:"Import an image",repl:"Replace image",prop:"Suggest an image",prev:"Previous",next:"Next",like:"Like",login_to_like:"Log in to like",
       open_slot:n=>`Open ${n.toLowerCase()}`,dl:"Download",pin:"Pin",unpin:"Unpin",
       del:"Delete",zoom:"Enlarge",
       empty:"No image — import one",empty_ro:"No image",
@@ -1420,19 +1429,20 @@ function vmBindSlots(){
 }
 // ── Fiche d'un visuel (par-dessus la fenêtre vidéo) ───────────────────────
 const vs=document.getElementById('vs');
-let VS_KIND=null;
+let VS_KIND=null,VS_IDX=0;
 document.getElementById('vs-close').onclick=()=>closeVs();
 vs.onclick=e=>{if(e.target===vs)closeVs();};
 function closeVs(){VS_KIND=null;vs.classList.remove('show');setTimeout(()=>vs.classList.add('hidden'),180);}
 function openVsSheet(kind){
-  VS_KIND=kind;paintVs();
+  VS_KIND=kind;VS_IDX=0;paintVs();
   vs.classList.remove('hidden');requestAnimationFrame(()=>vs.classList.add('show'));
 }
 function paintVs(){
   const kind=VS_KIND;if(!kind)return;
   const ro=(kind==='cover');
   const list=ro?[]:(VM_DATA[kind]||[]);
-  const win=ro?vmCoverWinner():(list[0]||null);
+  VS_IDX=Math.min(VS_IDX,Math.max(0,list.length-1));
+  const win=ro?vmCoverWinner():(list[VS_IDX]||null);
   const g=ME.is_gestionnaire&&!ro;
   const ar=VM_AR[kind];
   // Cadre au ratio du visuel, borné pour ne pas sortir de la fiche.
@@ -1442,50 +1452,61 @@ function paintVs(){
     :`<span class="vm-slot-ph" style="position:absolute;inset:0">
         <span class="material-symbols-outlined" aria-hidden="true">image</span>
         <span>${(!ro&&ME.authenticated)?VT('empty'):VT('empty_ro')}</span></span>`;
+  // Plusieurs propositions par visuel, comme les pochettes : la 1re est la gagnante (épinglée, puis likes).
+  const nav=list.length>1
+    ?`<button class="vs-nav prev" id="vs-prev" aria-label="${VT('prev')}"><span class="material-symbols-outlined">chevron_left</span></button>
+      <button class="vs-nav next" id="vs-next" aria-label="${VT('next')}"><span class="material-symbols-outlined">chevron_right</span></button>
+      <span class="vs-count">${VS_IDX+1} / ${list.length}</span>`:'';
+  const like=(win&&!ro)?`<button class="vm-act${win.liked?' liked':''}" id="vs-like"
+        title="${ME.authenticated?VT('like'):VT('login_to_like')}">
+        <span class="material-symbols-outlined" aria-hidden="true">favorite</span>${win.likes||0}</button>`:'';
 
   const dl=(win&&ME.authenticated)
     ?`<a class="vm-act" href="${ro?win.dl:`/download/cover/${win.id}`}">
         <span class="material-symbols-outlined" aria-hidden="true">download</span>${VT('dl')}</a>`:'';
   const imp=(!ro&&ME.authenticated)
     ?`<button class="vm-act" id="vs-imp">
-        <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>${win?VT('repl'):VT('impn')}</button>`:'';
+        <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>${win?VT('prop'):VT('impn')}</button>`:'';
   const pin=(win&&g)?`<button class="vm-act${win.pinned?' on':''}" id="vs-pin">
         <span class="material-symbols-outlined" aria-hidden="true">push_pin</span>${win.pinned?VT('unpin'):VT('pin')}</button>`:'';
-  const del=(win&&g)?`<button class="vm-act danger" id="vs-del">
+  const del=(win&&!ro&&ME.authenticated&&(ME.is_gestionnaire||win.username===ME.username))?`<button class="vm-act danger" id="vs-del">
         <span class="material-symbols-outlined" aria-hidden="true">delete</span>${VT('del')}</button>`:'';
   const badge=(win&&win.auto)?`<span class="vm-auto"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>${VT('auto')}</span>`:'';
 
   document.getElementById('vs-body').innerHTML=`
     <h3 class="vm-title"><span class="material-symbols-outlined" aria-hidden="true">image</span>
       ${VT('k_'+kind)}<span class="vm-ratio">${VM_RATIO[kind]}</span>${badge}</h3>
-    <div class="vs-frame${win?'':' empty'}" style="${frame}">${inner}</div>
-    <div class="vs-actions">${dl}${imp}<span class="vs-right">${pin}${del}</span></div>
+    <div class="vs-frame${win?'':' empty'}" style="${frame}">${inner}${nav}</div>
+    <div class="vs-actions">${like}${dl}${imp}<span class="vs-right">${pin}${del}</span></div>
     ${ro?`<p class="vs-note">${VT('cover_note')}</p>`:''}`;
 
   const img=document.getElementById('vs-img');
   if(img)img.onclick=()=>openLbx('image',win.cover_url||win.cover_medium);
   const bi=document.getElementById('vs-imp');
   if(bi)bi.onclick=()=>{VM_UP_KIND=kind;
-    // « Remplacer » = l'ancienne part si on a le droit (sinon la nouvelle est juste proposée en plus).
-    VM_REPL_ID=(win&&(ME.is_gestionnaire||win.username===ME.username))?win.id:null;
     document.getElementById('vm-file').click();};
   const bp=document.getElementById('vs-pin');
   if(bp)bp.onclick=()=>vmPin(win.id);
+  const step=d=>{VS_IDX=(VS_IDX+d+list.length)%list.length;paintVs();};
+  const pv=document.getElementById('vs-prev');if(pv)pv.onclick=()=>step(-1);
+  const nx=document.getElementById('vs-next');if(nx)nx.onclick=()=>step(1);
+  const bl=document.getElementById('vs-like');
+  if(bl&&ME.authenticated)bl.onclick=()=>vmLike(win.id);
   const bd=document.getElementById('vs-del');
   if(bd)bd.onclick=()=>vmDel(win.id);
 }
 
-let VM_REPL_ID=null;
 document.getElementById('vm-file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f||!VM_UP_KIND)return;
   const fd=new FormData();fd.append('cover',f);
   try{const r=await fetch(`/api/social/albums/${slug}/images/${VM_UP_KIND}`,{method:'POST',body:fd});
-    if(r.ok){VM_DATA[VM_UP_KIND]=(await r.json()).covers||[];
-      if(VM_REPL_ID){await fetch(`/api/social/covers/${VM_REPL_ID}`,{method:'DELETE'});VM_REPL_ID=null;await loadVmImages();}
+    if(r.ok){const d=await r.json();VM_DATA[VM_UP_KIND]=d.covers||[];VS_IDX=Math.max(0,VM_DATA[VM_UP_KIND].findIndex(c=>c.id===d.cover_id));
       vmRepaintKeepPlayback();vmSyncThumb();}
     else alert('Erreur ('+r.status+')');}catch(e){alert('Erreur réseau');}
 };
-async function vmPin(id){try{await fetch(`/api/social/covers/${id}/pin`,{method:'POST'});await loadVmImages();vmRepaintKeepPlayback();vmSyncThumb();}catch(e){}}
+async function vmLike(id){try{const d=await fetch(`/api/social/covers/${id}/like`,{method:'POST'}).then(r=>r.json());
+  VM_DATA[VS_KIND]=d.covers||[];VS_IDX=Math.max(0,VM_DATA[VS_KIND].findIndex(c=>c.id===id));vmRepaintKeepPlayback();vmSyncThumb();}catch(e){}}
+async function vmPin(id){try{await fetch(`/api/social/covers/${id}/pin`,{method:'POST'});await loadVmImages();VS_IDX=Math.max(0,(VM_DATA[VS_KIND]||[]).findIndex(c=>c.id===id));vmRepaintKeepPlayback();vmSyncThumb();}catch(e){}}
 async function vmDel(id){if(!confirm(VT('confirm_del')))return;try{await fetch(`/api/social/covers/${id}`,{method:'DELETE'});await loadVmImages();vmRepaintKeepPlayback();vmSyncThumb();}catch(e){}}
 // Gérer un visuel ne doit pas interrompre la lecture : on ne redessine que la
 // grille de visuels, jamais le <video> (le recréer relancerait le buffering).
