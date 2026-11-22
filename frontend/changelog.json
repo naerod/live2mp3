@@ -2,6 +2,27 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.32.0",
+      "date": "2026-11-22",
+      "title": {"fr": "Vidéos bonus, visuels en propositions et années dans Jellyfin", "en": "Bonus videos, artwork suggestions and years in Jellyfin"},
+      "fr": [
+        "Vidéos bonus (Q&A, coulisses…) à côté du concert : lecture, téléchargement, et visibles dans Jellyfin.",
+        "Miniature, bannière, poster : plusieurs propositions par visuel, avec likes, épinglage et suppression, comme les pochettes.",
+        "Jellyfin : chaque concert vidéo affiche son année et sa date.",
+        "Section vidéo de la fiche redessinée (pleine largeur, action alignée).",
+        "Éditeur de coupes : zoom + à gauche, − à droite ; l'écoute ne s'arrête plus en plein concert.",
+        "Correction : publier un album pendant le rendu vidéo n'est plus annulé à la fin du rendu."
+      ],
+      "en": [
+        "Bonus videos (Q&A, behind the scenes…) next to the concert: play, download, and visible in Jellyfin.",
+        "Thumbnail, banner, poster: several suggestions per artwork, with likes, pinning and deletion, just like covers.",
+        "Jellyfin: every video concert shows its year and date.",
+        "Redesigned video section on the album page (full width, aligned action).",
+        "Cut editor: zoom + on the left, − on the right; playback no longer stops mid-concert.",
+        "Fix: publishing an album during the video render is no longer undone when it finishes."
+      ]
+    },
+    {
       "v": "1.31.10",
       "date": "2026-11-22",
       "title": {"fr": "Visuels Jellyfin visibles d'un environnement à l'autre", "en": "Jellyfin artwork visible across environments"},
