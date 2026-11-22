@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.31.8",
+      "date": "2026-11-22",
+      "title": {"fr": "Le rendu vidéo ne dépublie plus l'album", "en": "Video render no longer unpublishes the album"},
+      "fr": ["Correction : publier un album (ou changer sa pochette) pendant le rendu de la vidéo était annulé à la fin du rendu."],
+      "en": ["Fix: publishing an album (or changing its cover) during the video render was undone when the render finished."]
+    },
+    {
       "v": "1.31.7",
       "date": "2026-11-22",
       "title": {"fr": "Section vidéo redessinée", "en": "Redesigned video section"},
