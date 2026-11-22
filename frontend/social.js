@@ -1454,7 +1454,8 @@ const L2M = (function () {
       const file = handle ? await handle.getFile() : src;
       const r = await fetch("/api/import/upload/init", { method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: file.name, size: file.size, token: tok || null }) });
+        body: JSON.stringify({ filename: file.name, size: file.size, token: tok || null,
+                               title: kind === "import" ? title : "", dest: dest || "" }) });
       if (!r.ok) throw fail((await r.json().catch(() => ({}))).detail || "HTTP " + r.status, { status: r.status });
       const { token, file_id } = await r.json();
       const job = { id: token + "/" + file_id, handle, file: handle ? null : file,

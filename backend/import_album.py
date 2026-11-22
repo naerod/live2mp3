@@ -22,6 +22,7 @@ import subprocess
 import time
 import uuid
 import zipfile
+from urllib.parse import quote
 from uuid import uuid4
 from datetime import datetime, timezone
 from pathlib import Path
@@ -59,6 +60,8 @@ from .social import _ensure_profile
 router = APIRouter(prefix="/api/import", tags=["import"])
 
 STAGING_TTL_S = 6 * 3600  # un staging abandonné est purgé au bout de 6 h
+# Un dépôt entièrement reçu figure dans les brouillons : il reste plus longtemps.
+RECEIVED_TTL_S = 14 * 24 * 3600
 
 
 def _staging_root() -> Path:
@@ -118,6 +121,10 @@ class UploadInitIn(BaseModel):
     filename: str
     size: int
     token: str | None = None   # pour ajouter un fichier à un staging existant
+    # Dépôt suivi en brouillon (import en arrière-plan) : libellé et
+    # destination (« cut » = découpe IA sur /app, « album » = formulaire d'import).
+    title: str = ""
+    dest: str = ""
 
 
 class UploadFinishIn(BaseModel):
@@ -147,10 +154,53 @@ def _purge_stale_stagings() -> None:
     now = time.time()
     for d in root.iterdir():
         try:
-            if d.is_dir() and now - d.stat().st_mtime > STAGING_TTL_S:
+            ttl = RECEIVED_TTL_S if _received(d) else STAGING_TTL_S
+            if d.is_dir() and now - d.stat().st_mtime > ttl:
                 shutil.rmtree(d, ignore_errors=True)
         except OSError:
             pass
+
+
+def _received(staging: Path) -> bool:
+    """Dépôt suivi en brouillon dont tous les fichiers sont arrivés."""
+    inc = staging / "incoming"
+    return (staging / "draft.json").is_file() \
+        and not (inc.is_dir() and any(inc.glob("*.part"))) \
+        and any((staging / "files").glob("*"))
+
+
+def list_received() -> list[dict]:
+    """Dépôts reçus mais pas encore transformés en album : lignes de brouillon.
+
+    Le commit (ou la découpe IA) supprime le staging : la ligne disparaît
+    d'elle-même une fois l'album créé."""
+    root = _staging_root()
+    out: list[dict] = []
+    if not root.exists():
+        return out
+    for d in root.iterdir():
+        try:
+            if not d.is_dir() or not _received(d):
+                continue
+            meta = json.loads((d / "draft.json").read_text())
+            files = sorted(p.name for p in (d / "files").iterdir())
+            media = [f for f in files if Path(f).suffix.lower() in MEDIA_EXT]
+            if meta.get("dest") == "cut" and media:
+                href = f"/app?local={d.name}&file={quote(media[0])}"
+            else:
+                href = f"/?import={d.name}"
+            out.append({
+                "slug": "import:" + d.name, "token": d.name, "href": href,
+                "artist": "", "title": meta.get("title") or (media or files)[0],
+                "date": "", "venue": "", "tracks": len(media),
+                "imported_by": meta.get("username", ""), "imported_at": meta.get("created_at", ""),
+                "updated_at": datetime.fromtimestamp(d.stat().st_mtime, tz=timezone.utc)
+                                      .isoformat(timespec="seconds"),
+                "stage": "received", "status": "received",
+            })
+        except (OSError, ValueError):
+            continue
+    return out
 
 
 def _safe_member_name(name: str) -> str | None:
@@ -334,6 +384,11 @@ def upload_init(payload: UploadInitIn,
         token = uuid.uuid4().hex
         staging = _staging_root() / token
         (staging / "files").mkdir(parents=True, exist_ok=True)
+        if payload.dest in ("cut", "album"):
+            (staging / "draft.json").write_text(json.dumps({
+                "username": identity.get("username") or "", "dest": payload.dest,
+                "title": (payload.title or "")[:200],
+                "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}))
     inc = staging / "incoming"
     inc.mkdir(parents=True, exist_ok=True)
     file_id = uuid.uuid4().hex

@@ -518,3 +518,23 @@ def test_chunked_upload_keeps_staging_fresh(client):
     c.put(f"/api/import/upload/{init['token']}/{init['file_id']}",
           headers={**GEST, "X-Chunk-Offset": "0"}, content=b"X" * 5)
     assert staging.stat().st_mtime > 1e9
+
+
+def test_received_upload_listed_in_drafts_until_commit(client, tmp_path):
+    """Dépôt envoyé en arrière-plan : brouillon dès réception, retiré à l'annulation."""
+    c, projects = client
+    data = b"V" * 300
+    init = c.post("/api/import/upload/init", headers=GEST,
+                  json={"filename": "Concert.mp4", "size": len(data),
+                        "title": "Concert.mp4", "dest": "cut"}).json()
+    tok, fid = init["token"], init["file_id"]
+    c.put(f"/api/import/upload/{tok}/{fid}", headers={**GEST, "X-Chunk-Offset": "0"}, content=data[:100])
+    # Envoi incomplet : pas encore un brouillon.
+    assert not [d for d in c.get("/api/drafts", headers=GEST).json()["drafts"] if d.get("token") == tok]
+    c.put(f"/api/import/upload/{tok}/{fid}", headers={**GEST, "X-Chunk-Offset": "100"}, content=data[100:])
+    c.post(f"/api/import/upload/{tok}/{fid}/finish", headers=GEST, json={"size": len(data)})
+    rows = [d for d in c.get("/api/drafts", headers=GEST).json()["drafts"] if d.get("token") == tok]
+    assert len(rows) == 1 and rows[0]["href"] == f"/app?local={tok}&file=Concert.mp4"
+    assert rows[0]["status"] == "received"
+    c.post("/api/import/cancel", headers=GEST, json={"token": tok})
+    assert not [d for d in c.get("/api/drafts", headers=GEST).json()["drafts"] if d.get("token") == tok]

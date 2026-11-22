@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.30.7",
+      "date": "2026-11-22",
+      "title": {"fr": "Imports reçus dans les brouillons", "en": "Received imports in drafts"},
+      "fr": ["Dès qu'un envoi est terminé, il apparaît dans les brouillons : un clic reprend là où il en était, la corbeille le supprime.", "Fermer le formulaire d'un import reçu ne le supprime plus.", "Le lien setlist.fm a la même hauteur que son bouton et les flèches des listes déroulantes ne collent plus au bord."],
+      "en": ["As soon as an upload finishes, it appears in drafts: one click picks it up where it was, the bin deletes it.", "Closing the form of a received import no longer deletes it.", "The setlist.fm field matches its button and dropdown arrows no longer hug the edge."]
+    },
+    {
       "v": "1.30.6",
       "date": "2026-11-22",
       "title": {"fr": "Formulaires : finitions", "en": "Forms: polish"},

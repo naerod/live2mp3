@@ -20,7 +20,7 @@
       stage_download: "Téléchargé", stage_waveform: "Forme d'onde",
       stage_ai_markers: "Coupes détectées", stage_render: "Rendu",
       stage_tags: "Tags", stage_artwork: "Pochette", stage_disc: "Disque",
-      stage_none: "À peine commencé",
+      stage_none: "À peine commencé", stage_received: "Fichiers reçus, à compléter",
       q_title: "Rendus en cours", q_sub: "Albums en cours de création ou d'encodage vidéo. Glissez une ligne pour changer l'ordre.",
       q_running: "En cours", q_paused: "En pause", q_queued: "En attente",
       q_pause: "Mettre en pause", q_resume: "Reprendre", q_cancel: "Arrêter ce rendu",
@@ -50,7 +50,7 @@
       stage_download: "Downloaded", stage_waveform: "Waveform",
       stage_ai_markers: "Cuts detected", stage_render: "Rendered",
       stage_tags: "Tags", stage_artwork: "Cover", stage_disc: "Disc",
-      stage_none: "Barely started",
+      stage_none: "Barely started", stage_received: "Files received, to complete",
       // La rubrique file d'attente n'avait jamais été traduite : un
       // gestionnaire en anglais y lisait les clés brutes (« q_title »).
       q_title: "Renders in progress", q_sub: "Albums being created or video-encoded. Drag a row to reorder.",
@@ -99,7 +99,7 @@
     bits.push(`<span class="dr-meta-i"><span class="material-symbols-outlined">event</span>${esc(d.date || t("no_date"))}</span>`);
     if (d.tracks) bits.push(`<span class="dr-meta-i"><span class="material-symbols-outlined">queue_music</span>${d.tracks} ${esc(t("tracks"))}</span>`);
     bits.push(`<span class="dr-meta-i"><span class="material-symbols-outlined">timeline</span>${esc(stage)}</span>`);
-    const href = `/app#${encodeURIComponent(d.slug)}`;
+    const href = d.href || `/app#${encodeURIComponent(d.slug)}`;
     return `<div class="dr-row" data-slug="${esc(d.slug)}" role="button" tabindex="0">
       <a class="dr-open" href="${href}" tabindex="-1" aria-hidden="true"></a>
       <span class="dr-main">
@@ -302,7 +302,7 @@
     const byId = Object.fromEntries(list.map(d => [d.slug, d]));
     document.querySelectorAll(".dr-row").forEach(row => {
       const slug = row.dataset.slug;
-      const open = () => { location.href = `/app#${encodeURIComponent(slug)}`; };
+      const open = () => { location.href = byId[slug].href || `/app#${encodeURIComponent(slug)}`; };
       // L'ancre .dr-open couvre la ligne : clic gauche, molette et Ctrl+clic
       // passent par le navigateur. Le handler ne sert plus qu'au clavier.
       row.addEventListener("click", e => { if (!e.target.closest("a,button")) open(); });
@@ -320,7 +320,11 @@
         if (!confirm(T[LANG()].confirm(d.title || slug))) return;
         btn.disabled = true;
         try {
-          const r = await fetch(`/api/jobs/${encodeURIComponent(slug)}`, { method: "DELETE" });
+          // Dépôt reçu (pas encore d'album) : on purge le staging.
+          const r = d.token
+            ? await fetch("/api/import/cancel", { method: "POST",
+                headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: d.token }) })
+            : await fetch(`/api/jobs/${encodeURIComponent(slug)}`, { method: "DELETE" });
           if (!r.ok) throw new Error(r.status);
           load();
         } catch (err) { btn.disabled = false; alert(t("del_err")); }

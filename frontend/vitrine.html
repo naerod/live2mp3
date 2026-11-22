@@ -873,7 +873,7 @@ load();
 // le catalogue : fermer la fenêtre purge le staging.
 const IMP={step:null,data:null,err:"",cover:""};
 
-function openImport(){IMP.step="drop";IMP.data=null;IMP.err="";IMP.cover="";
+function openImport(){IMP.step="drop";IMP.data=null;IMP.staged=false;IMP.err="";IMP.cover="";
   const o=document.getElementById("import-overlay");
   o.classList.remove("hidden");requestAnimationFrame(()=>o.classList.add("show"));
   renderImport();}
@@ -881,7 +881,8 @@ function openImport(){IMP.step="drop";IMP.data=null;IMP.err="";IMP.cover="";
 function closeImport(force){
   if(IMP.step==="busy"&&!force)return;      // ne pas couper un import en cours
   // Pendant un envoi en arrière-plan, fermer ne coupe rien : la cloche suit l'envoi.
-  if(IMP.data&&IMP.data.token&&IMP.step!=="done"){
+  // Un dépôt reçu en arrière-plan reste dans les brouillons : fermer ne le purge pas.
+  if(IMP.data&&IMP.data.token&&IMP.step!=="done"&&!IMP.staged){
     L2M.bgUpload.clearReady(IMP.data.token);
     // Abandon : le staging serveur est purgé sans attendre la réponse.
     fetch("/api/import/cancel",{method:"POST",headers:{"Content-Type":"application/json"},
@@ -1025,12 +1026,12 @@ function renderImport(){
 }
 
 function backToDrop(){
-  if(IMP.data&&IMP.data.token){
+  if(IMP.data&&IMP.data.token&&!IMP.staged){
     L2M.bgUpload.clearReady(IMP.data.token);
     fetch("/api/import/cancel",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({token:IMP.data.token})}).catch(()=>{});
   }
-  IMP.data=null;IMP.err="";IMP.cover="";IMP.step="drop";renderImport();
+  IMP.data=null;IMP.staged=false;IMP.err="";IMP.cover="";IMP.step="drop";renderImport();
 }
 
 // Au-delà de ~90 Mo (limite Cloudflare : 100 Mo par requête) ou dès qu'il y a
@@ -1111,7 +1112,7 @@ async function loadStaged(tok){
     const j=await r.json().catch(()=>({}));
     if(!r.ok){if(r.status===404||r.status===400)L2M.bgUpload.clearReady(tok);
       throw new Error(j.detail||`HTTP ${r.status}`);}
-    IMP.data=j;IMP.cover=j.cover||"";IMP.step="form";
+    IMP.data=j;IMP.staged=true;IMP.cover=j.cover||"";IMP.step="form";
   }catch(e){IMP.err=e.message;IMP.step="drop";}
   renderImport();
 }
