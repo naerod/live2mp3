@@ -2,6 +2,28 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.29.0",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Envoi de vidéo en arrière-plan",
+        "en": "Background video upload"
+      },
+      "fr": [
+        "Pendant l'envoi d'une vidéo, vous pouvez fermer la fenêtre et naviguer : l'envoi continue et se suit dans les notifications (Chrome et Edge).",
+        "Bouton « Réessayer » en cas d'erreur d'envoi ; les envois rapides ne sont plus interrompus.",
+        "Notifications de fin de rendu mises en forme, empilées, et plus rejouées à chaque chargement de page.",
+        "Les gestionnaires peuvent supprimer la pochette automatique.",
+        "Bouton « Télécharger la pochette » : la flèche est alignée sur le bouton."
+      ],
+      "en": [
+        "While a video uploads, you can close the window and browse: the upload continues and shows in the notifications (Chrome and Edge).",
+        "“Retry” button on upload errors; fast uploads are no longer interrupted.",
+        "Render-complete notifications are styled, stacked, and no longer replayed on every page load.",
+        "Managers can delete the automatic cover.",
+        "“Download cover” button: the arrow is aligned with the button."
+      ]
+    },
+    {
       "v": "1.28.12",
       "date": "2026-11-22",
       "title": {
