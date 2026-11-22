@@ -5,8 +5,8 @@
       "v": "1.30.3",
       "date": "2026-11-22",
       "title": {"fr": "Import : boutons alignés", "en": "Import: aligned buttons"},
-      "fr": ["Les boutons en bas de la fenêtre d'import sont alignés."],
-      "en": ["The buttons at the bottom of the import window are aligned."]
+      "fr": ["Les boutons en bas de la fenêtre d'import sont alignés, y compris sur mobile."],
+      "en": ["The buttons at the bottom of the import window are aligned, on mobile too."]
     },
     {
       "v": "1.30.2",
