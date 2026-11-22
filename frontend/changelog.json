@@ -2,6 +2,20 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.28.10",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Bouton de téléchargement aligné",
+        "en": "Aligned download button"
+      },
+      "fr": [
+        "La flèche des boutons « Télécharger la pochette » et « Télécharger la tray card » a la même hauteur que le bouton, sur ordinateur comme sur mobile."
+      ],
+      "en": [
+        "The arrow of the “Download cover” and “Download tray card” buttons now matches the button height, on desktop and mobile."
+      ]
+    },
+    {
       "v": "1.28.9",
       "date": "2026-11-22",
       "title": {
