@@ -15,6 +15,7 @@ et rien ne transite par /tmp du conteneur.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -322,8 +323,8 @@ def upload_init(payload: UploadInitIn,
     """Ouvre (ou rejoint) un staging et réserve un fichier à téléverser en chunks."""
     _purge_stale_stagings()
     ext = Path(payload.filename or "").suffix.lower()
-    if ext not in MEDIA_EXT:
-        raise HTTPException(400, "format non accepté (audio ou vidéo attendu)")
+    if ext not in MEDIA_EXT | IMAGE_EXT:
+        raise HTTPException(400, "format non accepté (audio, vidéo ou image attendu)")
     if payload.size <= 0 or payload.size > MAX_VIDEO_BYTES:
         raise HTTPException(413, "fichier trop volumineux (max 16 Go)")
     if payload.token:
@@ -382,6 +383,9 @@ async def upload_chunk(token: str, file_id: str, request: Request,
             if cur + written > meta["size"]:
                 raise HTTPException(413, "dépasse la taille annoncée")
             fh.write(chunk)
+    # La purge se fie au mtime du staging : un envoi de plusieurs heures ne
+    # crée aucune entrée dedans, il serait purgé en cours de route.
+    os.utime(staging)
     return {"received": part.stat().st_size}
 
 

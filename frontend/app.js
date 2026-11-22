@@ -239,7 +239,41 @@ async function uploadLocalFile(file){
   return {token, file:(await r.json()).file};
 }
 
-$("btn-file").onclick=()=>$("l-file").click();
+// Fichier choisi via showOpenFilePicker (Chrome/Edge) : l'envoi part en
+// arrière-plan (L2M.bgUpload), survit à un changement de page et se suit dans
+// la cloche ; à la fin, le formulaire s'ouvre ici ou via la notification.
+let bgTok="";
+function enterLocalFromUpload(token,file){
+  const ext=(file.split(".").pop()||"").toLowerCase();
+  localMedia=VIDEO_EXTS.includes(ext)?"video":"audio";
+  localToken=token;localFile=file;localMode=true;
+  $("l-file-progress").classList.add("hidden");
+  L2M.bgUpload.clearReady(token);
+  enterLocalForm(file);
+}
+L2M.bgUpload.subscribe(()=>{
+  const j=bgTok&&L2M.bgUpload.jobs().find(x=>x.job.token===bgTok);
+  if(j)showFileProgress(j.frac,j.job.name);
+});
+L2M.bgUpload.onImportReady=r=>{
+  if(r.token!==bgTok||r.dest!=="cut")return false;
+  bgTok="";enterLocalFromUpload(r.token,r.file);return true;
+};
+$("btn-file").onclick=async()=>{
+  if(!L2M.bgUpload.supported)return $("l-file").click();
+  let h;
+  try{[h]=await showOpenFilePicker({types:[{description:"Audio / video",
+    accept:{"audio/mpeg":[".mp3"],"video/*":[".mp4",".mkv",".webm",".mov",".m4v"]}}]});}
+  catch(e){return;}  // sélection annulée
+  try{
+    const f=await h.getFile();
+    showFileProgress(0,f.name);
+    bgTok=(await L2M.bgUpload.start(h,{kind:"import",dest:"cut",title:f.name})).split("/")[0];
+  }catch(err){
+    alert(T("err_upload")+" "+(err.message||""));
+    $("l-file-progress").classList.add("hidden");
+  }
+};
 $("l-file").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";
   if(!f)return;
@@ -1549,3 +1583,12 @@ $("btn-again").onclick=()=>{
     else await startPrepare();
   }catch(e){/* pas de reprise possible : rester sur l'étape lien */}
 })();
+
+// --- Retour depuis la cloche : import envoyé, prêt pour la découpe IA ---
+{
+  const q=new URLSearchParams(location.search);
+  if(/^[0-9a-f]{32}$/.test(q.get("local")||"")&&q.get("file")){
+    history.replaceState(null,"",location.pathname+location.hash);
+    enterLocalFromUpload(q.get("local"),q.get("file"));
+  }
+}
