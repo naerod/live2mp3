@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.32.1",
+      "date": "2026-11-23",
+      "title": {"fr": "Années des concerts dans Jellyfin (correctif)", "en": "Concert years in Jellyfin (fix)"},
+      "fr": ["Jellyfin : l'année et la date de chaque concert vidéo sont désormais réellement appliquées."],
+      "en": ["Jellyfin: each video concert's year and date are now actually applied."]
+    },
+    {
       "v": "1.32.0",
       "date": "2026-11-22",
       "title": {"fr": "Vidéos bonus, visuels en propositions et années dans Jellyfin", "en": "Bonus videos, artwork suggestions and years in Jellyfin"},
