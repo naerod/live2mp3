@@ -7,7 +7,7 @@
 .sort-label{color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap;
   display:flex;flex-direction:row;align-items:center;gap:4px}
 .sort-label .material-symbols-outlined{font-size:16px}
-.sort-select{height:38px;padding:0 12px;font-size:14px;cursor:pointer;border-radius:8px;min-width:160px}
+.sort-select{height:38px;padding:0 40px 0 12px;font-size:14px;cursor:pointer;border-radius:8px;min-width:160px}
 @media(max-width:700px){
   .sort-label{font-size:13px}
   .sort-select{flex:1;height:44px;font-size:15px;min-width:0}

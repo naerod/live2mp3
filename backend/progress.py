@@ -77,6 +77,60 @@ def history(slug: str) -> list[dict]:
         return []
 
 
+# Étapes de la préparation (téléchargement → repérage IA), cf. main._run_prepare_bg.
+PREP_STAGES = ("download", "preview", "waveform", "ai_markers")
+# Signal de vie : renouvelé par la préparation tant que son thread tourne. Il
+# expire seul si le thread meurt (redémarrage du conteneur API, déploiement).
+PREP_ALIVE_TTL = 60
+
+
+def _alive_key(slug: str) -> str:
+    return f"l2m:prepalive:{slug}"
+
+
+def prep_heartbeat(slug: str, stop) -> None:
+    """Boucle à lancer dans un thread : signale la préparation vivante jusqu'à `stop`."""
+    while not stop.is_set():
+        try:
+            client().set(_alive_key(slug), "1", ex=PREP_ALIVE_TTL)
+        except redis.RedisError:
+            pass
+        stop.wait(PREP_ALIVE_TTL / 3)
+    try:
+        client().delete(_alive_key(slug))
+    except redis.RedisError:
+        pass
+
+
+def prep_alive(slug: str) -> bool:
+    try:
+        return bool(client().exists(_alive_key(slug)))
+    except redis.RedisError:
+        return False
+
+
+def prep_state(slug: str) -> dict | None:
+    """Où en est la préparation d'un brouillon : étape, phase, pour-cent.
+
+    `None` si aucune préparation n'est en cours ou si elle est terminée."""
+    try:
+        raw = client().lindex(_log_key(slug), -1)
+    except redis.RedisError:
+        return None
+    if not raw:
+        return None
+    ev = json.loads(raw)
+    stage, info = ev.get("stage"), ev.get("info") or {}
+    if stage == "error":
+        return {"state": "error", "message": info.get("message", "")}
+    if stage not in PREP_STAGES:
+        return None
+    if stage == "ai_markers" and ev.get("status") == "done":
+        return None
+    return {"state": "running" if prep_alive(slug) else "stalled", "stage": stage,
+            "phase": info.get("phase", ""), "pct": info.get("pct")}
+
+
 def reset(slug: str) -> None:
     try:
         client().delete(_log_key(slug))

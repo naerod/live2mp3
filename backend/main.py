@@ -1563,6 +1563,8 @@ def _run_prepare_bg(slug: str, username: str) -> None:
     """Téléchargement -> preview -> waveform -> pochette -> marqueurs IA."""
     project_dir = PROJECTS_DIR / slug
     cb = _make_cb(slug)
+    stop = threading.Event()
+    threading.Thread(target=progress.prep_heartbeat, args=(slug, stop), daemon=True).start()
     try:
         m = Manifest.load(project_dir / "manifest.yaml")
         src = m.data.get("source", {})
@@ -1673,6 +1675,8 @@ def _run_prepare_bg(slug: str, username: str) -> None:
     except Exception as e:  # pragma: no cover
         _publish(slug, {"stage": "error", "status": "error",
                         "info": {"message": str(e)}, "ts": time.time()})
+    finally:
+        stop.set()
 
 
 def _wav_duration(wav: Path) -> float:
@@ -1690,6 +1694,10 @@ def start_prepare(slug: str,
     project_dir = PROJECTS_DIR / slug
     if not (project_dir / "manifest.yaml").exists():
         raise HTTPException(404, "projet introuvable")
+    # Déjà en cours (brouillon rouvert depuis la liste ou la cloche) : ne pas
+    # lancer un second thread sur le même projet, le front suit le journal.
+    if progress.prep_alive(slug):
+        return {"ok": True, "slug": slug, "already_running": True}
     progress.reset(slug)
     _skip_detection.discard(slug)   # repart d'un état propre
     threading.Thread(target=_run_prepare_bg,
@@ -1984,7 +1992,10 @@ def list_drafts(identity: dict = Depends(require_gestionnaire)) -> dict:
     dupliquer la règle de droits (bouton corbeille grisé si faux) — la
     vérification faisant autorité reste celle de `DELETE /api/jobs/{slug}`.
     """
-    drafts = catalogue.list_drafts()
+    from . import import_album as imp
+    # Dépôts reçus en arrière-plan, pas encore transformés en album.
+    drafts = imp.list_received() + catalogue.list_drafts()
+    drafts.sort(key=lambda d: d.get("updated_at", ""), reverse=True)
     owners = {d["imported_by"] for d in drafts if d["imported_by"]}
     profiles: dict[str, dict] = {}
     if owners:

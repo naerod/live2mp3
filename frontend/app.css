@@ -65,6 +65,12 @@ input,select,textarea{background:var(--bg);color:var(--fg);
   border:1px solid var(--border);border-radius:10px;padding:10px;
   font-family:inherit;font-size:14px}
 textarea{resize:vertical}
+/* Flèche dessinée : la native de Chrome colle au bord et ignore le padding. */
+select{appearance:none;-webkit-appearance:none;padding-right:40px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24'%3E%3Cpath fill='%238b909a' d='M12 15.4 6 9.4 7.4 8l4.6 4.6L16.6 8 18 9.4z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center}
+/* Bouton accolé au champ setlist.fm : même hauteur que lui. */
+#btn-fetch-setlist{margin:0;padding-block:0}
 button,.primary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;
   font-family:inherit;font-size:14px;border-radius:10px;padding:11px 16px;
   border:1px solid var(--border);background:var(--card);color:var(--fg);

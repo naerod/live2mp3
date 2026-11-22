@@ -180,7 +180,9 @@ a.soc-avatar:hover, a.soc-user:hover, .soc-avlink:hover { opacity: .85; }
 }
 .notif-item:hover { background: var(--nrd-bg); text-decoration: none; }
 .notif-item.unread { background: color-mix(in srgb, var(--nrd-accent) 8%, transparent); }
-.notif-ic {
+/* Deux classes : la feuille Material Symbols, chargée après celle-ci, impose
+   sinon inline-block + 24 px à .material-symbols-outlined et décentre l'icône. */
+.notif-item .notif-ic {
   font-size: 20px; color: var(--nrd-accent); flex-shrink: 0; margin-top: 1px;
   width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
   border-radius: 50%; background: color-mix(in srgb, var(--nrd-accent) 12%, var(--nrd-card));

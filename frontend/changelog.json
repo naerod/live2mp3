@@ -2,6 +2,108 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.31.0",
+      "date": "2026-11-22",
+      "title": {"fr": "Import de vidéos en arrière-plan et suivi de la préparation", "en": "Background video import and preparation tracking"},
+      "fr": [
+        "Import de vidéos et de gros fichiers (plusieurs Go) : envoi en morceaux avec barre de progression, fenêtre refermable, suivi dans la cloche.",
+        "Une vidéo de concert seule part directement vers la découpe par l'IA.",
+        "Les fichiers reçus apparaissent dans les brouillons, puis l'avancement de la préparation (étape et pourcentage) s'affiche dans les brouillons et la cloche.",
+        "Une préparation interrompue est signalée et se relance d'un clic.",
+        "Nouveau filtre « Avec MP4 uniquement » sur la vitrine.",
+        "Finitions : icônes de notification centrées, listes déroulantes et champ setlist.fm alignés."
+      ],
+      "en": [
+        "Video and large file import (several GB): chunked upload with progress bar, closable window, tracking in the bell.",
+        "A single concert video goes straight to AI splitting.",
+        "Received files appear in drafts, then preparation progress (step and percentage) shows in drafts and the bell.",
+        "A stopped preparation is flagged and restarts with one click.",
+        "New “With MP4 only” filter on the catalogue.",
+        "Polish: centred notification icons, aligned dropdowns and setlist.fm field."
+      ]
+    },
+    {
+      "v": "1.30.10",
+      "date": "2026-11-22",
+      "title": {"fr": "Filtre vidéo", "en": "Video filter"},
+      "fr": ["Nouveau filtre « Avec MP4 uniquement » : n'affiche que les albums qui ont leur vidéo."],
+      "en": ["New “With MP4 only” filter: shows only albums that have their video."]
+    },
+    {
+      "v": "1.30.9",
+      "date": "2026-11-22",
+      "title": {"fr": "Préparation : détection fiable des arrêts", "en": "Preparation: reliable stop detection"},
+      "fr": ["Une préparation arrêtée par un redémarrage du serveur est reconnue en une minute et peut être relancée aussitôt."],
+      "en": ["A preparation stopped by a server restart is detected within a minute and can be restarted right away."]
+    },
+    {
+      "v": "1.30.8",
+      "date": "2026-11-22",
+      "title": {"fr": "Avancement de la préparation", "en": "Preparation progress"},
+      "fr": ["Les brouillons et la cloche affichent l'étape de préparation en cours (téléchargement, transcription IA, découpage) et son pourcentage, mis à jour en direct.", "Une préparation interrompue est signalée : un clic la relance.", "Rouvrir un brouillon en préparation ne lance plus une seconde préparation en parallèle."],
+      "en": ["Drafts and the bell show the current preparation step (download, AI transcription, splitting) and its percentage, updated live.", "A stopped preparation is flagged: one click restarts it.", "Reopening a draft being prepared no longer starts a second preparation in parallel."]
+    },
+    {
+      "v": "1.30.7",
+      "date": "2026-11-22",
+      "title": {"fr": "Imports reçus dans les brouillons", "en": "Received imports in drafts"},
+      "fr": ["Dès qu'un envoi est terminé, il apparaît dans les brouillons : un clic reprend là où il en était, la corbeille le supprime.", "Fermer le formulaire d'un import reçu ne le supprime plus.", "Le lien setlist.fm a la même hauteur que son bouton et les flèches des listes déroulantes ne collent plus au bord."],
+      "en": ["As soon as an upload finishes, it appears in drafts: one click picks it up where it was, the bin deletes it.", "Closing the form of a received import no longer deletes it.", "The setlist.fm field matches its button and dropdown arrows no longer hug the edge."]
+    },
+    {
+      "v": "1.30.6",
+      "date": "2026-11-22",
+      "title": {"fr": "Formulaires : finitions", "en": "Forms: polish"},
+      "fr": ["Le champ du lien setlist.fm a la même hauteur que son bouton.", "Les flèches des listes déroulantes ne collent plus au bord."],
+      "en": ["The setlist.fm link field matches its button height.", "Dropdown arrows no longer hug the edge."]
+    },
+    {
+      "v": "1.30.5",
+      "date": "2026-11-22",
+      "title": {"fr": "Notifications : icônes centrées", "en": "Notifications: centred icons"},
+      "fr": ["Les icônes des notifications sont de nouveau centrées dans leur pastille."],
+      "en": ["Notification icons are centred in their badge again."]
+    },
+    {
+      "v": "1.30.4",
+      "date": "2026-11-22",
+      "title": {"fr": "Import : boutons alignés sur mobile", "en": "Import: aligned buttons on mobile"},
+      "fr": ["Sur mobile, les boutons en bas de la fenêtre d'import sont alignés."],
+      "en": ["On mobile, the buttons at the bottom of the import window are aligned."]
+    },
+    {
+      "v": "1.30.3",
+      "date": "2026-11-22",
+      "title": {"fr": "Import : boutons alignés", "en": "Import: aligned buttons"},
+      "fr": ["Les boutons en bas de la fenêtre d'import sont alignés."],
+      "en": ["The buttons at the bottom of the import window are aligned."]
+    },
+    {
+      "v": "1.30.2",
+      "date": "2026-11-22",
+      "title": {"fr": "Import : boutons stables pendant l'envoi", "en": "Import: stable buttons during upload"},
+      "fr": ["Les boutons de la fenêtre d'import et de la cloche restent cliquables pendant que la barre de progression avance."],
+      "en": ["The import window and bell buttons stay clickable while the progress bar moves."]
+    },
+    {
+      "v": "1.30.1",
+      "date": "2026-11-22",
+      "title": {
+        "fr": "Import de vidéos en arrière-plan",
+        "en": "Background video import"
+      },
+      "fr": [
+        "La fenêtre d'import accepte les vidéos de concert et les gros fichiers : envoi en morceaux avec barre de progression.",
+        "Vous pouvez fermer la fenêtre et continuer à naviguer : l'envoi se suit dans les notifications, qui préviennent quand l'album est prêt à compléter.",
+        "Une vidéo de concert seule part directement vers la découpe par l'IA."
+      ],
+      "en": [
+        "The import window accepts concert videos and large files: chunked upload with a progress bar.",
+        "You can close the window and keep browsing: the upload is tracked in notifications, which tell you when the album is ready to complete.",
+        "A single concert video goes straight to AI splitting."
+      ]
+    },
+    {
       "v": "1.30.0",
       "date": "2026-11-22",
       "title": {
