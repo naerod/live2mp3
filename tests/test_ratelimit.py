@@ -63,3 +63,12 @@ def test_disque_plein_refuse_les_depots_mais_pas_la_lecture(client, monkeypatch)
     assert client.get("/api/catalogue").status_code == 200
     # Écriture sans fichier (profil texte) toujours possible.
     assert client.put("/api/social/profile", json={"bio": "x"}, headers=USER).status_code == 200
+
+
+def test_morceaux_d_envoi_hors_limite(client, monkeypatch):
+    # Un envoi rapide (> 8 Mo/s) enchaîne plus de 60 morceaux/min : ils ne
+    # doivent jamais recevoir 429 (l'envoi échouait au bout de 8 refus).
+    monkeypatch.setenv("L2M_RATE_WRITE", "2")
+    codes = [client.put("/api/import/upload/t/f", content=b"x", headers=USER).status_code
+             for _ in range(4)]
+    assert 429 not in codes

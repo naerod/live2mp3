@@ -1025,6 +1025,7 @@ const VLANG={
       vi_recut:"Redécouper les MP3 depuis cette vidéo",
       vi_recut_d:"Si la vidéo a un meilleur son que la source actuelle : l'audio de l'album est remplacé par celui de la vidéo.",
       vi_warn:"Attention : les découpes existantes vont être supprimées. Les titres des pistes sont conservés ; vous replacerez les coupes dans l'éditeur, puis les MP3 seront refaits.",
+      vi_hint_bg:"MP4, MOV, MKV, WebM ou M4V, jusqu'à 16 Go. Vous pouvez fermer cette fenêtre et continuer à naviguer : l'envoi se poursuit et se suit dans les notifications.",vi_resume:"Réessayer",
       vi_hint:"MP4, MOV, MKV, WebM ou M4V, jusqu'à 16 Go. Gardez cette page ouverte pendant l'envoi : il reprend tout seul après une coupure réseau.",
       vi_cancel:"Annuler",vi_close:"Fermer",vi_pick:"Choisir la vidéo",vi_pick_recut:"Choisir la vidéo et redécouper",
       vi_sending:"Envoi en cours…",vi_stop:"Interrompre l'envoi",vi_saving:"Enregistrement de la vidéo…",
@@ -1056,6 +1057,7 @@ const VLANG={
       vi_recut:"Re-cut the MP3s from this video",
       vi_recut_d:"If the video sounds better than the current source: the album audio is replaced with the video's.",
       vi_warn:"Warning: the existing cuts will be deleted. Track titles are kept; you will place the cuts again in the editor, then the MP3s will be rebuilt.",
+      vi_hint_bg:"MP4, MOV, MKV, WebM or M4V, up to 16 GB. You can close this window and keep browsing: the upload continues and shows in the notifications.",vi_resume:"Retry",
       vi_hint:"MP4, MOV, MKV, WebM or M4V, up to 16 GB. Keep this page open during the upload: it resumes on its own after a network drop.",
       vi_cancel:"Cancel",vi_close:"Close",vi_pick:"Choose the video",vi_pick_recut:"Choose the video and re-cut",
       vi_sending:"Uploading…",vi_stop:"Stop the upload",vi_saving:"Saving the video…",
@@ -1109,7 +1111,7 @@ function videoSectionHtml(d){
   return `<div class="sec sec-video sec-video-empty${busy?' is-busy':''}">${srHead}<span class="material-symbols-outlined" aria-hidden="true">${icon}</span>${msg}${act}</div>`;
 }
 
-const VI={d:null,mode:'keep',replace:false,abort:false,busy:false};
+const VI={d:null,mode:'keep',replace:false,abort:false,busy:false,job:null};
 function initVideoImport(d){
   VI.d=d;
   const b=document.getElementById('vi-open');
@@ -1128,7 +1130,11 @@ function viShow(on){
 }
 function openVideoImport(replace){
   VI.replace=replace;VI.mode='keep';VI.abort=false;
-  paintVideoImport();viShow(true);
+  // Un envoi de cet album tourne déjà (lancé depuis une autre page) : on le montre.
+  const cur=L2M.bgUpload.jobs().find(j=>j.job.slug===slug);
+  VI.job=cur?cur.job.id:null;
+  if(cur)paintBgJob();else paintVideoImport();
+  viShow(true);
   document.querySelector('#vi input[name=vi-mode]')?.focus();
 }
 function closeVideoImport(){
@@ -1153,8 +1159,8 @@ function paintVideoImport(state){
     const pct=Math.round((state.frac||0)*100);
     body.innerHTML=head+`
       <div class="vi-progress" aria-live="polite">
-        <div class="vi-progress-row"><span>${L2M.esc(state.name||'')}</span><span>${state.phase==='send'?pct+' %':''}</span></div>
-        <div class="vi-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div style="width:${state.phase==='send'?pct:100}%"></div></div>
+        <div class="vi-progress-row"><span>${L2M.esc(state.name||'')}</span><span>${state.phase==='send'||state.phase==='error'?pct+' %':''}</span></div>
+        <div class="vi-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div style="width:${state.phase==='send'||state.phase==='error'?pct:100}%"></div></div>
       </div>
       <p class="vi-msg${state.err?' err':''}">${L2M.esc(state.msg||'')}</p>
       <div class="vi-actions">${state.actions||''}</div>`;
@@ -1169,7 +1175,7 @@ function paintVideoImport(state){
         <span class="material-symbols-outlined" aria-hidden="true">content_cut</span><b>${VT('vi_recut')}</b><small>${VT('vi_recut_d')}</small></label>
     </div>
     ${recut?`<div class="vi-warn" role="alert"><span class="material-symbols-outlined" aria-hidden="true">warning</span><span>${VT('vi_warn')}</span></div>`:''}
-    <p class="vi-hint">${VT('vi_hint')}</p>
+    <p class="vi-hint">${VT(L2M.bgUpload.supported?'vi_hint_bg':'vi_hint')}</p>
     <div class="vi-actions">
       <button class="icon-btn" id="vi-cancel">${VT('vi_cancel')}</button>
       <button class="primary" id="vi-pick"><span class="material-symbols-outlined" aria-hidden="true">upload</span>${VT(recut?'vi_pick_recut':'vi_pick')}</button>
@@ -1179,15 +1185,66 @@ function paintVideoImport(state){
     body.querySelector(`input[value=${VI.mode}]`)?.focus();
   });
   document.getElementById('vi-cancel').onclick=closeVideoImport;
-  document.getElementById('vi-pick').onclick=()=>document.getElementById('vi-file').click();
+  document.getElementById('vi-pick').onclick=()=>L2M.bgUpload.supported?viPickBg():document.getElementById('vi-file').click();
 }
 
-document.getElementById('vi-file').addEventListener('change',async e=>{
+// Envoi en arrière-plan (Chrome/Edge) : la fenêtre peut se fermer et l'on peut
+// changer de page, l'envoi continue (cf. L2M.bgUpload dans social.js).
+async function viPickBg(){
+  let h;
+  try{[h]=await showOpenFilePicker({types:[{description:'Video',
+    accept:{'video/*':['.mp4','.mov','.mkv','.webm','.m4v']}}]});}
+  catch(e){return;}  // sélection annulée
+  const a=VI.d.album||{};
+  paintVideoImport({phase:'send',name:h.name,frac:0,msg:VT('vi_sending')});
+  try{
+    VI.job=await L2M.bgUpload.start(h,{slug,title:a.title||slug,subtitle:a.artist||'',mode:VI.mode});
+  }catch(err){
+    const msg=err.status===401||err.status===403?VT('vi_err_auth'):VT('vi_err')+err.message;
+    paintVideoImport({phase:'error',name:h.name,frac:0,err:true,msg,
+      actions:`<button class="icon-btn" id="vi-back">${VT('vi_cancel')}</button>`});
+    document.getElementById('vi-back').onclick=()=>paintVideoImport();
+  }
+}
+function paintBgJob(){
+  const st=L2M.bgUpload.jobs().find(j=>j.job.id===VI.job);
+  if(!st)return;
+  const name=st.job.name;
+  if(st.state==='send'){
+    paintVideoImport({phase:'send',name,frac:st.frac,msg:VT('vi_sending'),
+      actions:`<button class="icon-btn" id="vi-stop">${VT('vi_stop')}</button>`});
+    document.getElementById('vi-stop').onclick=()=>{L2M.bgUpload.cancel(VI.job);VI.job=null;viShow(false);};
+  }else if(st.state==='save'){
+    paintVideoImport({phase:'save',name,msg:VT('vi_saving')});
+  }else{
+    paintVideoImport({phase:'error',name,frac:st.frac,err:true,msg:VT('vi_err_up'),
+      actions:`<button class="primary" id="vi-resume">${VT('vi_resume')}</button>`});
+    document.getElementById('vi-resume').onclick=()=>L2M.bgUpload.resume(VI.job);
+  }
+}
+L2M.bgUpload.subscribe(()=>{if(VI.job&&!document.getElementById('vi').classList.contains('hidden'))paintBgJob();});
+// Fin d'envoi pendant que la fenêtre est ouverte : même suite qu'avant (éditeur
+// ou bouton « file d'attente ») ; fenêtre fermée → toast de social.js.
+L2M.bgUpload.onDone=job=>{
+  if(job.id!==VI.job||document.getElementById('vi').classList.contains('hidden'))return false;
+  VI.job=null;
+  if(job.mode==='recut'){location.href=`/app#${encodeURIComponent(slug)}`;return true;}
+  paintVideoImport({phase:'done',name:job.name,msg:VT('vi_done_keep'),
+    actions:`<button class="icon-btn" id="vi-done-close">${VT('vi_close')}</button>
+             <a class="primary" href="/app/drafts"><span class="material-symbols-outlined" aria-hidden="true">queue_play_next</span>${VT('vi_queue')}</a>`});
+  document.getElementById('vi-done-close').onclick=()=>location.reload();
+  return true;
+};
+
+document.getElementById('vi-file').addEventListener('change',e=>{
   const f=e.target.files[0];e.target.value='';
-  if(!f)return;
+  if(f)viSend(f);
+});
+async function viSend(f){
   VI.busy=true;VI.abort=false;
   const stopBtn=`<button class="icon-btn" id="vi-stop">${VT('vi_stop')}</button>`;
   const prog=frac=>{
+    VI.lastFrac=frac;
     paintVideoImport({phase:'send',name:f.name,frac,msg:VT('vi_sending'),actions:stopBtn});
     document.getElementById('vi-stop').onclick=()=>{VI.abort=true;};
   };
@@ -1215,31 +1272,40 @@ document.getElementById('vi-file').addEventListener('change',async e=>{
     VI.busy=false;
     if(err.aborted){viShow(false);return;}
     const msg=err.status===401||err.status===403?VT('vi_err_auth'):err.server?err.message:VT('vi_err_up');
-    paintVideoImport({phase:'error',name:f.name,frac:0,err:true,msg,
-      actions:`<button class="icon-btn" id="vi-back">${VT('vi_cancel')}</button>`});
-    document.getElementById('vi-back').onclick=()=>paintVideoImport();
+    paintVideoImport({phase:'error',name:f.name,frac:VI.lastFrac||0,err:true,msg,
+      actions:`<button class="icon-btn" id="vi-back">${VT('vi_cancel')}</button>`+
+        (err.server?'':`<button class="primary" id="vi-retry">${VT('vi_resume')}</button>`)});
+    document.getElementById('vi-back').onclick=()=>{VI.up=null;paintVideoImport();};
+    document.getElementById('vi-retry')?.addEventListener('click',()=>viSend(f));
   }
-});
+}
 
 // Upload chunké (~8 Mo, sous la limite Cloudflare de 100 Mo), repris après
 // une coupure réseau — même protocole que l'import (`/api/import/upload`).
 async function viUpload(file,onProgress){
   const CHUNK=8*1024*1024;
   onProgress(0);
-  let r=await fetch('/api/import/upload/init',{method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({filename:file.name,size:file.size})});
-  if(!r.ok)throw Object.assign(new Error((await r.json().catch(()=>({}))).detail||'init'),
-    {status:r.status,server:r.status!==401&&r.status!==403});
-  const {token,file_id}=await r.json();
+  let r;
+  if(!(VI.up&&VI.up.f===file)){
+    r=await fetch('/api/import/upload/init',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({filename:file.name,size:file.size})});
+    if(!r.ok)throw Object.assign(new Error((await r.json().catch(()=>({}))).detail||'init'),
+      {status:r.status,server:r.status!==401&&r.status!==403});
+    VI.up={f:file,...(await r.json())};
+  }
+  const {token,file_id}=VI.up;
   const base=`/api/import/upload/${token}/${file_id}`;
   let off=0,fails=0;
+  // Réessai : on repart de l'octet déjà reçu par le serveur.
+  try{off=(await(await fetch(base)).json()).received||0;}catch(_){}
   while(off<file.size){
     if(VI.abort)throw Object.assign(new Error('abort'),{aborted:true});
     const buf=await file.slice(off,off+CHUNK).arrayBuffer();
     try{
       const pr=await fetch(base,{method:'PUT',headers:{'X-Chunk-Offset':String(off)},body:buf});
       if(pr.status===409){off=((await pr.json()).detail||{}).received||off;continue;}
+      if(pr.status===429){await new Promise(res=>setTimeout(res,(+pr.headers.get('retry-after')||5)*1000));continue;}
       if(pr.status===401||pr.status===403)throw Object.assign(new Error('auth'),{status:pr.status,fatal:true});
       if(!pr.ok)throw new Error('HTTP '+pr.status);
       off=(await pr.json()).received;
@@ -1254,6 +1320,7 @@ async function viUpload(file,onProgress){
   r=await fetch(`${base}/finish`,{method:'POST',
     headers:{'Content-Type':'application/json'},body:JSON.stringify({size:file.size})});
   if(!r.ok)throw Object.assign(new Error((await r.json().catch(()=>({}))).detail||'finish'),{status:r.status,server:true});
+  VI.up=null;
   return {token,file:(await r.json()).file};
 }
 
