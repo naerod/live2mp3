@@ -522,6 +522,10 @@ html{scrollbar-gutter:stable}
   .track-row{row-gap:6px}
   .track-row .t-title{min-width:calc(100% - 34px)}
   .track-row .t-artist{min-width:120px}
+  /* Timecodes : bloc pleine largeur, champs élastiques (sinon « 00:01:15.000 » est coupé) */
+  .track-row .t-times{flex:1 1 100%;min-width:0;gap:4px}
+  .track-row .t-time{flex:1 1 0;min-width:0;width:auto;font-size:14px}
+  .track-row .t-actions-sep{display:none}
   .src-card{align-items:flex-start}
 }
 
