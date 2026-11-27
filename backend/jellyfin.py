@@ -38,6 +38,11 @@ log = logging.getLogger(__name__)
 # Un service systemd (`jellyfin-sync.path`/`.service`, hors dépôt) surveille son
 # mtime et relance `sync-media.sh` dès qu'il change, au lieu d'attendre le
 # prochain passage du cron (jusqu'à 10 min).
+def _auth() -> dict:
+    # Jellyfin 12 n'accepte plus X-Emby-Token (401) ; ce format marche aussi en 10.x.
+    return {"Authorization": f'MediaBrowser Token="{JELLYFIN_API_KEY}"'}
+
+
 _SYNC_TRIGGER = PROJECTS_DIR / ".sync-trigger"
 
 
@@ -53,7 +58,7 @@ def sync_video_meta(slug: str | None = None) -> None:
     """
     if not JELLYFIN_API_KEY:
         return
-    h = {"X-Emby-Token": JELLYFIN_API_KEY}
+    h = _auth()
     try:
         items = requests.get(f"{JELLYFIN_URL}/Items", headers=h, timeout=_TIMEOUT, params={
             "Recursive": "true", "IncludeItemTypes": "MusicVideo",
@@ -106,7 +111,7 @@ def refresh_library() -> bool:
     try:
         r = requests.post(
             f"{JELLYFIN_URL}/Library/Refresh",
-            headers={"X-Emby-Token": JELLYFIN_API_KEY},
+            headers=_auth(),
             timeout=_TIMEOUT,
         )
         return r.status_code < 400
@@ -123,7 +128,7 @@ def _find_album_id(slug: str) -> str | None:
             "IncludeItemTypes": "MusicAlbum",
             "Fields": "Path",
         },
-        headers={"X-Emby-Token": JELLYFIN_API_KEY},
+        headers=_auth(),
         timeout=_TIMEOUT,
     )
     r.raise_for_status()
@@ -168,7 +173,7 @@ def refresh_album(slug: str, replace_metadata: bool = False) -> bool:
         item_id = _find_album_id(slug)
         if not item_id:
             return False
-        headers = {"X-Emby-Token": JELLYFIN_API_KEY}
+        headers = _auth()
         r = requests.post(
             f"{JELLYFIN_URL}/Items/{item_id}/Refresh",
             params={
