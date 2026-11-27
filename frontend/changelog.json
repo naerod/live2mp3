@@ -4,9 +4,9 @@
     {
       "v": "1.32.5",
       "date": "2026-11-27",
-      "title": {"fr": "File de rendu : flèches pour réorganiser", "en": "Render queue: arrows to reorder"},
-      "fr": ["Brouillons : chaque rendu en attente a des flèches ↑ ↓ pour changer l'ordre (le glisser-déposer ne marchait pas au toucher).", "Les infos d'un rendu passent à la ligne sur petit écran au lieu d'être coupées."],
-      "en": ["Drafts: each queued render has ↑ ↓ arrows to change the order (drag and drop does not work on touch).", "A render's details now wrap on small screens instead of being cut off."]
+      "title": {"fr": "File de rendu : flèches ; pochettes : Finamp à jour", "en": "Render queue: arrows; covers: Finamp up to date"},
+      "fr": ["Brouillons : chaque rendu en attente a des flèches ↑ ↓ pour changer l'ordre (le glisser-déposer ne marchait pas au toucher).", "Les infos d'un rendu passent à la ligne sur petit écran au lieu d'être coupées.", "Pochettes : un envoi, un épinglage ou une suppression depuis la preprod atteint désormais Jellyfin/Finamp, y compris pour un album de production."],
+      "en": ["Drafts: each queued render has ↑ ↓ arrows to change the order (drag and drop does not work on touch).", "A render's details now wrap on small screens instead of being cut off.", "Covers: uploading, pinning or deleting from preprod now reaches Jellyfin/Finamp, including for a production album."]
     },
     {
       "v": "1.32.5",
