@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.32.5",
+      "date": "2026-11-27",
+      "title": {"fr": "Jellyfin 12 : synchronisation rétablie (correctif)", "en": "Jellyfin 12: sync restored (fix)"},
+      "fr": ["Les albums publiés apparaissent de nouveau dans Jellyfin/Finamp : l'authentification de la synchronisation est adaptée à Jellyfin 12."],
+      "en": ["Published albums show up again in Jellyfin/Finamp: sync authentication now matches Jellyfin 12."]
+    },
+    {
       "v": "1.32.4",
       "date": "2026-11-27",
       "title": {"fr": "Installable sur Android (appli)", "en": "Installable on Android (app)"},
