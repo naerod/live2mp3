@@ -412,7 +412,7 @@ def reorder(slugs: list[str]) -> list[str]:
     current = [i for i in q.job_ids if _parse_jid(i)]
     # L'interface raisonne en albums : un slug demandé déplace le job en attente
     # de cet album, quelle que soit sa nature (audio ou vidéo).
-    wanted = [jid for s in slugs for jid in (job_id(s, k) for k in KINDS)
+    wanted = [jid for s in dict.fromkeys(slugs) for jid in (job_id(s, k) for k in KINDS)
               if jid in current]
     # Tout job en attente absent de la demande garde sa place relative, à la fin.
     wanted += [i for i in current if i not in wanted]

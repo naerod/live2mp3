@@ -21,3 +21,23 @@ def test_jellyfin_auth_format_12x(monkeypatch):
     from backend import jellyfin
     monkeypatch.setattr(jellyfin, "JELLYFIN_API_KEY", "abc")
     assert jellyfin._auth() == {"Authorization": 'MediaBrowser Token="abc"'}
+
+
+def test_reorder_ignore_slugs_dupliques(monkeypatch):
+    # L'interface peut envoyer deux fois le même album (audio + vidéo) : un seul job par album en file.
+    from backend import renderqueue
+    ids = [renderqueue.job_id("a", renderqueue.KIND_RENDER), renderqueue.job_id("b", renderqueue.KIND_RENDER)]
+    pushed = []
+
+    class Pipe:
+        def lrem(self, *a): pass
+        def rpush(self, key, jid): pushed.append(jid)
+        def execute(self): pass
+
+    class Q:
+        job_ids = ids
+        key = "k"
+
+    monkeypatch.setattr(renderqueue, "queue", lambda: Q())
+    monkeypatch.setattr(renderqueue, "rq_conn", lambda: type("C", (), {"pipeline": lambda self: Pipe()})())
+    assert renderqueue.reorder(["b", "a", "b"]) == ["b", "a"] and pushed == [ids[1], ids[0]]
