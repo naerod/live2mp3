@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.32.2",
+      "date": "2026-11-27",
+      "title": {"fr": "Éditeur de pistes lisible sur mobile", "en": "Track editor fits on mobile"},
+      "fr": ["Mobile : les timecodes de chaque piste ne sont plus coupés, la ligne s'adapte à la largeur de l'écran."],
+      "en": ["Mobile: each track's timecodes are no longer cut off; the row adapts to the screen width."]
+    },
+    {
       "v": "1.32.1",
       "date": "2026-11-23",
       "title": {"fr": "Années des concerts dans Jellyfin (correctif)", "en": "Concert years in Jellyfin (fix)"},
