@@ -1601,3 +1601,6 @@ const L2M = (function () {
     getTheme, applyTheme, getLang, applyLang, initHeader, initFooter,
   };
 })();
+
+/* PWA : enregistrement du service worker (appli installable). */
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});

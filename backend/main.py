@@ -1423,6 +1423,19 @@ def album_detail_page(slug: str):
         return HTMLResponse(page.read_text(encoding="utf-8"))
     return HTMLResponse("<h1>live2mp3 — album</h1>")
 
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def pwa_manifest():
+    return FileResponse(FRONTEND / "manifest.webmanifest", media_type="application/manifest+json",
+                        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/sw.js", include_in_schema=False)
+def pwa_service_worker():
+    # Portée racine : le service worker doit être servi depuis « / ».
+    return FileResponse(FRONTEND / "sw.js", media_type="text/javascript",
+                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+
 @app.get("/app", response_class=HTMLResponse)
 def tool() -> HTMLResponse:
     idx = FRONTEND / "index.html"

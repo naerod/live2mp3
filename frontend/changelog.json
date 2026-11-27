@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.32.4",
+      "date": "2026-11-27",
+      "title": {"fr": "Installable sur Android (appli)", "en": "Installable on Android (app)"},
+      "fr": ["live2mp3 est désormais une appli installable (PWA) : Chrome propose « Installer l'application », icône sur l'écran d'accueil, affichage plein écran."],
+      "en": ["live2mp3 is now an installable app (PWA): Chrome offers “Install app”, home-screen icon, full-screen display."]
+    },
+    {
       "v": "1.32.3",
       "date": "2026-11-27",
       "title": {"fr": "Éditeur de pistes lisible sur mobile", "en": "Track editor fits on mobile"},
