@@ -520,14 +520,21 @@ html{scrollbar-gutter:stable}
 @media (max-width:700px){
   .link-row{flex-direction:column}
   .track-row{row-gap:6px}
-  .track-row .t-title{min-width:calc(100% - 34px)}
   .track-row .t-artist{min-width:120px}
   /* Timecodes : bloc pleine largeur, champs élastiques (sinon « 00:01:15.000 » est coupé) */
   .track-row .t-times{flex:1 1 100%;min-width:0;gap:4px}
   .track-row .t-time{flex:1 1 0;min-width:0;width:auto;font-size:14px}
   .track-row .t-actions-sep{display:none}
+  /* Actions sur la ligne du titre : numéro | titre | ↑↓ | ▶ | 🗑, puis artiste, puis timecodes */
+  .track-row .t-title{flex:1 1 0;min-width:0;order:1}
+  .track-row .row-move{order:2}
+  .track-row .row-play{order:3}
+  .track-row .row-del{order:4}
+  .track-row .t-artist{flex:1 1 100%;order:5}
+  .track-row .t-times{order:6}
   .src-card{align-items:flex-start}
 }
+@media (max-width:359px){.track-row .t-time{font-size:12px;padding-left:1px;padding-right:1px}.track-row .t-times .icon-btn.mini,.t-lock-spacer{width:28px}.track-row .t-times{gap:3px}}
 
 /* ---- Fenêtre de choix d'import (bouton Importer unifié, social.js) ---- */
 .imp-choice-ovl{position:fixed;inset:0;z-index:200;display:flex;align-items:center;
