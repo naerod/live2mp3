@@ -4,6 +4,13 @@
     {
       "v": "1.32.5",
       "date": "2026-11-27",
+      "title": {"fr": "File de rendu : flèches pour réorganiser", "en": "Render queue: arrows to reorder"},
+      "fr": ["Brouillons : chaque rendu en attente a des flèches ↑ ↓ pour changer l'ordre (le glisser-déposer ne marchait pas au toucher).", "Les infos d'un rendu passent à la ligne sur petit écran au lieu d'être coupées."],
+      "en": ["Drafts: each queued render has ↑ ↓ arrows to change the order (drag and drop does not work on touch).", "A render's details now wrap on small screens instead of being cut off."]
+    },
+    {
+      "v": "1.32.5",
+      "date": "2026-11-27",
       "title": {"fr": "Jellyfin 12 : synchronisation rétablie (correctif)", "en": "Jellyfin 12: sync restored (fix)"},
       "fr": ["Les albums publiés apparaissent de nouveau dans Jellyfin/Finamp : l'authentification de la synchronisation est adaptée à Jellyfin 12."],
       "en": ["Published albums show up again in Jellyfin/Finamp: sync authentication now matches Jellyfin 12."]

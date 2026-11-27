@@ -21,9 +21,9 @@
       stage_ai_markers: "Coupes détectées", stage_render: "Rendu",
       stage_tags: "Tags", stage_artwork: "Pochette", stage_disc: "Disque",
       stage_none: "À peine commencé", stage_received: "Fichiers reçus, à compléter",
-      q_title: "Rendus en cours", q_sub: "Albums en cours de création ou d'encodage vidéo. Glissez une ligne pour changer l'ordre.",
+      q_title: "Rendus en cours", q_sub: "Albums en cours de création ou d'encodage vidéo. Glissez une ligne ou utilisez les flèches pour changer l'ordre.",
       q_running: "En cours", q_paused: "En pause", q_queued: "En attente",
-      q_pause: "Mettre en pause", q_resume: "Reprendre", q_cancel: "Arrêter ce rendu",
+      q_up: "Passer avant", q_down: "Passer après", q_pause: "Mettre en pause", q_resume: "Reprendre", q_cancel: "Arrêter ce rendu",
       q_confirm: (t) => `Arrêter le rendu de « ${t} » ?\n\nLes pistes déjà encodées seront supprimées.`,
       q_confirm_video: (t) => `Arrêter le rendu vidéo de « ${t} » ?\n\nL'album audio est déjà en place et n'est pas touché ; seul le MP4 en cours d'encodage est abandonné.`,
       q_err: "Action impossible",
@@ -53,9 +53,9 @@
       stage_none: "Barely started", stage_received: "Files received, to complete",
       // La rubrique file d'attente n'avait jamais été traduite : un
       // gestionnaire en anglais y lisait les clés brutes (« q_title »).
-      q_title: "Renders in progress", q_sub: "Albums being created or video-encoded. Drag a row to reorder.",
+      q_title: "Renders in progress", q_sub: "Albums being created or video-encoded. Drag a row or use the arrows to reorder.",
       q_running: "Running", q_paused: "Paused", q_queued: "Queued",
-      q_pause: "Pause", q_resume: "Resume", q_cancel: "Stop this render",
+      q_up: "Move earlier", q_down: "Move later", q_pause: "Pause", q_resume: "Resume", q_cancel: "Stop this render",
       q_confirm: (t) => `Stop rendering "${t}"?\n\nTracks already encoded will be deleted.`,
       q_confirm_video: (t) => `Stop the video render of "${t}"?\n\nThe audio album is already in place and stays untouched; only the MP4 being encoded is discarded.`,
       q_err: "Action failed",
@@ -137,7 +137,7 @@
   // état transitoire, pas une rubrique permanente de la page.
   let queuePoll = null;
 
-  function queueRow(it) {
+  function queueRow(it, pos) {
     const st = it.state === "running" ? t("q_running")
              : it.state === "paused" ? t("q_paused") : t("q_queued");
     const tags = (it.formats || []).map(f =>
@@ -173,9 +173,21 @@
           ${active && p != null ? `<span class="q-pct">${Math.round(p)} %</span>` : ""}</span>
         ${bar}
       </a>
+      ${pos ? `<span class="q-move">
+        <button class="icon-btn icon-only mini q-up" title="${esc(t("q_up"))}"${pos.first ? " disabled" : ""}><span class="material-symbols-outlined">arrow_upward</span></button>
+        <button class="icon-btn icon-only mini q-down" title="${esc(t("q_down"))}"${pos.last ? " disabled" : ""}><span class="material-symbols-outlined">arrow_downward</span></button>
+      </span>` : ""}
       ${active ? `<button class="icon-btn icon-only q-pause" data-slug="${esc(it.slug)}" title="${esc(pauseLbl)}"><span class="material-symbols-outlined">${pauseIco}</span></button>` : ""}
       <button class="icon-btn icon-only q-cancel" data-slug="${esc(it.slug)}" title="${esc(t("q_cancel"))}"><span class="material-symbols-outlined">stop_circle</span></button>
     </div>`;
+  }
+
+  // Lignes en attente seulement (la ligne active occupe le worker) : la
+  // première ne peut pas monter, la dernière ne peut pas descendre.
+  function queuePos(items, i) {
+    const waiting = items.map((x, j) => [x, j]).filter(([x]) => x.state !== "running" && x.state !== "paused").map(([, j]) => j);
+    if (!waiting.includes(i)) return null;
+    return { first: i === waiting[0], last: i === waiting[waiting.length - 1] };
   }
 
   async function loadQueue() {
@@ -195,7 +207,7 @@
           <h1>${esc(t("q_title"))}</h1>
         </div>
         <p class="dr-sub">${esc(t("q_sub"))}</p>
-        ${items.length ? `<div class="q-list">${items.map(queueRow).join("")}</div>`
+        ${items.length ? `<div class="q-list">${items.map((it, i) => queueRow(it, queuePos(items, i))).join("")}</div>`
           : `<div class="q-none"><span class="material-symbols-outlined">done_all</span>${esc(t("q_empty"))}</div>`}
       </div>`;
     if (items.length) wireQueue(items);
@@ -252,14 +264,26 @@
       dragged = e.target.closest(".q-row");
       if (dragged) dragged.classList.add("q-dragging");
     });
-    list.addEventListener("dragend", () => {
-      if (dragged) dragged.classList.remove("q-dragging");
-      dragged = null;
-      const slugs = [...list.querySelectorAll(".q-row")].map(r => r.dataset.slug);
-      fetch("/api/render-queue/reorder", {
+    const saveOrder = () => {
+      const slugs = [...new Set([...list.querySelectorAll(".q-row")].map(r => r.dataset.slug))];
+      return fetch("/api/render-queue/reorder", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ slugs }),
       }).catch(() => {}).then(() => loadQueue());
+    };
+    // Flèches : le glisser-déposer HTML5 ne se déclenche pas au toucher.
+    list.querySelectorAll(".q-up, .q-down").forEach(b => b.addEventListener("click", () => {
+      const row = b.closest(".q-row");
+      const up = b.classList.contains("q-up");
+      const sib = up ? row.previousElementSibling : row.nextElementSibling;
+      if (!sib || !sib.getAttribute("draggable") || sib.getAttribute("draggable") === "false") return;
+      list.insertBefore(row, up ? sib : sib.nextSibling);
+      saveOrder();
+    }));
+    list.addEventListener("dragend", () => {
+      if (dragged) dragged.classList.remove("q-dragging");
+      dragged = null;
+      saveOrder();
     });
     list.addEventListener("dragover", e => {
       e.preventDefault();
