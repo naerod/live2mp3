@@ -5,8 +5,8 @@
       "v": "1.33.0",
       "date": "2026-11-27",
       "title": {"fr": "Appli Android, mobile, Jellyfin 12 et pochettes", "en": "Android app, mobile, Jellyfin 12 and covers"},
-      "fr": ["live2mp3 s'installe comme une appli Android (icône sur l'écran d'accueil, plein écran).", "Éditeur de pistes lisible sur mobile : timecodes complets, actions sur la ligne du titre.", "File de rendu : flèches ↑ ↓ pour réorganiser les rendus en attente.", "Jellyfin 12 : les albums publiés et leurs pochettes arrivent de nouveau dans Finamp ; un envoi, un épinglage ou une suppression de pochette depuis la preprod y est répercuté."],
-      "en": ["live2mp3 installs as an Android app (home-screen icon, full screen).", "Track editor fits on mobile: full timecodes, actions on the title line.", "Render queue: ↑ ↓ arrows to reorder queued renders.", "Jellyfin 12: published albums and their covers reach Finamp again; uploading, pinning or deleting a cover from preprod is now carried over."]
+      "fr": ["live2mp3 s'installe comme une appli Android : icône sur l'écran d'accueil, affichage plein écran.", "Éditeur de pistes lisible sur mobile : timecodes complets, actions sur la ligne du titre.", "File de rendu : flèches ↑ ↓ pour réorganiser les rendus en attente.", "Jellyfin 12 : les albums publiés et leurs pochettes arrivent de nouveau dans Finamp ; un envoi, un épinglage ou une suppression de pochette depuis la preprod y est répercuté."],
+      "en": ["live2mp3 installs as an Android app: home-screen icon, full-screen display.", "Track editor fits on mobile: full timecodes, actions on the title line.", "Render queue: ↑ ↓ arrows to reorder queued renders.", "Jellyfin 12: published albums and their covers reach Finamp again; uploading, pinning or deleting a cover from preprod is now carried over."]
     },
     {
       "v": "1.32.5",
