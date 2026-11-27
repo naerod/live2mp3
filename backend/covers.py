@@ -149,15 +149,20 @@ def _on_covers_changed(slug: str, *, kind: str = "cover",
     from .manifest import Manifest
 
     m = Manifest.load(mpath)
-    if not owns_shared_files(m.data):
+    owner = owns_shared_files(m.data)
+    if not owner and not force:
         # Manifest et médias sont PARTAGÉS entre prod et preprod, la base
         # sociale ne l'est pas : un like ou un import en preprod réécrivait
         # le manifest (et les APIC) de la prod avec la gagnante *preprod*,
         # d'où vitrine ≠ fiche en prod (incident 2026-09-26). Chaque
         # environnement lit désormais sa gagnante en base (`/cover/{slug}`).
+        # Exception (2026-11-27) : `force=True` = envoi/épinglage/suppression
+        # explicite, qui DOIT atteindre Jellyfin (sinon Finamp reste figé).
         return
     with get_conn() as conn:
         win = top_cover(conn, slug, kind)
+    if not owner and win is None:
+        return  # action explicite d'un autre env sans gagnante locale : ne rien effacer
     album = m.data.setdefault("album", {})
     # Pointeur legacy dans le manifest : `album.cover` pour la pochette,
     # `album.banner`/`poster`/`thumbnail` pour les visuels Jellyfin. Permet aux

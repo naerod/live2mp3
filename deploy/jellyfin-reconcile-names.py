@@ -46,7 +46,7 @@ def _call(method, path, params=None):
         url += "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(
         url, method=method,
-        headers={"X-Emby-Token": KEY, "Host": HOST_HEADER},
+        headers={"Authorization": f'MediaBrowser Token="{KEY}"', "Host": HOST_HEADER},
     )
     with urllib.request.urlopen(req, timeout=30) as r:
         body = r.read()

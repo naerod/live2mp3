@@ -2,6 +2,48 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.33.0",
+      "date": "2026-11-27",
+      "title": {"fr": "Appli Android, mobile, Jellyfin 12 et pochettes", "en": "Android app, mobile, Jellyfin 12 and covers"},
+      "fr": ["live2mp3 s'installe comme une appli Android : icône sur l'écran d'accueil, affichage plein écran.", "Éditeur de pistes lisible sur mobile : timecodes complets, actions sur la ligne du titre.", "File de rendu : flèches ↑ ↓ pour réorganiser les rendus en attente.", "Jellyfin 12 : les albums publiés et leurs pochettes arrivent de nouveau dans Finamp ; un envoi, un épinglage ou une suppression de pochette depuis la preprod y est répercuté."],
+      "en": ["live2mp3 installs as an Android app: home-screen icon, full-screen display.", "Track editor fits on mobile: full timecodes, actions on the title line.", "Render queue: ↑ ↓ arrows to reorder queued renders.", "Jellyfin 12: published albums and their covers reach Finamp again; uploading, pinning or deleting a cover from preprod is now carried over."]
+    },
+    {
+      "v": "1.32.5",
+      "date": "2026-11-27",
+      "title": {"fr": "File de rendu : flèches ; pochettes : Finamp à jour", "en": "Render queue: arrows; covers: Finamp up to date"},
+      "fr": ["Brouillons : chaque rendu en attente a des flèches ↑ ↓ pour changer l'ordre (le glisser-déposer ne marchait pas au toucher).", "Les infos d'un rendu passent à la ligne sur petit écran au lieu d'être coupées.", "Pochettes : un envoi, un épinglage ou une suppression depuis la preprod atteint désormais Jellyfin/Finamp, y compris pour un album de production."],
+      "en": ["Drafts: each queued render has ↑ ↓ arrows to change the order (drag and drop does not work on touch).", "A render's details now wrap on small screens instead of being cut off.", "Covers: uploading, pinning or deleting from preprod now reaches Jellyfin/Finamp, including for a production album."]
+    },
+    {
+      "v": "1.32.5",
+      "date": "2026-11-27",
+      "title": {"fr": "Jellyfin 12 : synchronisation rétablie (correctif)", "en": "Jellyfin 12: sync restored (fix)"},
+      "fr": ["Les albums publiés apparaissent de nouveau dans Jellyfin/Finamp : l'authentification de la synchronisation est adaptée à Jellyfin 12."],
+      "en": ["Published albums show up again in Jellyfin/Finamp: sync authentication now matches Jellyfin 12."]
+    },
+    {
+      "v": "1.32.4",
+      "date": "2026-11-27",
+      "title": {"fr": "Installable sur Android (appli)", "en": "Installable on Android (app)"},
+      "fr": ["live2mp3 est désormais une appli installable (PWA) : Chrome propose « Installer l'application », icône sur l'écran d'accueil, affichage plein écran."],
+      "en": ["live2mp3 is now an installable app (PWA): Chrome offers “Install app”, home-screen icon, full-screen display."]
+    },
+    {
+      "v": "1.32.3",
+      "date": "2026-11-27",
+      "title": {"fr": "Éditeur de pistes lisible sur mobile", "en": "Track editor fits on mobile"},
+      "fr": ["Mobile : les timecodes de chaque piste ne sont plus coupés, et lecture/suppression passent sur la ligne du titre."],
+      "en": ["Mobile: each track's timecodes are no longer cut off, and play/delete move to the title line."]
+    },
+    {
+      "v": "1.32.1",
+      "date": "2026-11-23",
+      "title": {"fr": "Années des concerts dans Jellyfin (correctif)", "en": "Concert years in Jellyfin (fix)"},
+      "fr": ["Jellyfin : l'année et la date de chaque concert vidéo sont désormais réellement appliquées."],
+      "en": ["Jellyfin: each video concert's year and date are now actually applied."]
+    },
+    {
       "v": "1.32.0",
       "date": "2026-11-22",
       "title": {"fr": "Vidéos bonus, visuels en propositions et années dans Jellyfin", "en": "Bonus videos, artwork suggestions and years in Jellyfin"},

@@ -701,26 +701,27 @@ def test_vitrine_sert_la_gagnante_en_base_pas_le_manifest(client):
             == c.get(f"/cover-img/{win['id']}").content)
 
 
-def test_preprod_ne_reecrit_pas_le_manifest_partage(client, monkeypatch):
-    """Un album de prod n'est jamais repointé depuis la preprod."""
+def test_preprod_repointe_sur_action_explicite_mais_pas_sur_like(client, monkeypatch):
+    """Album de prod, action faite en preprod : un envoi de pochette (explicite)
+    atteint le manifest partagé donc Jellyfin/Finamp (bug 2026-11-27) ; un simple
+    like, lui, ne le réécrit jamais (incident 2026-09-26)."""
     c, projects = client
     slug = _album(c)
-    from backend import covers
+    from backend import covers, catalogue
     from backend.manifest import Manifest
     mpath = projects / slug / "manifest.yaml"
     before = Manifest.load(mpath).data.get("album", {}).get("cover")
     monkeypatch.setattr(covers, "APP_ENV", "preprod")
-    # Un seul APP_ENV par déploiement : le catalogue (visibilité) suit.
-    from backend import catalogue
     monkeypatch.setattr(catalogue, "APP_ENV", "preprod")
-    _post_cover(c, slug, USER)
-    assert Manifest.load(mpath).data.get("album", {}).get("cover") == before
-    # Un album créé en preprod reste, lui, piloté par la preprod.
-    m = Manifest.load(mpath)
-    m.data["origin_env"] = "preprod"
-    m.save()
-    _post_cover(c, slug, USER, color=(0, 255, 0))
-    assert Manifest.load(mpath).data["album"]["cover"].startswith("artwork/covers/")
+    r = _post_cover(c, slug, USER)
+    after = Manifest.load(mpath).data["album"]["cover"]
+    assert after != before and after.startswith("artwork/covers/")
+    # Un like (non forcé) ne repointe pas le manifest d'un album de prod.
+    other = _post_cover(c, slug, USER, color=(0, 255, 0))
+    cid = other.json()["cover_id"]
+    m = Manifest.load(mpath); m.data["album"]["cover"] = before; m.save(touch=False)
+    c.post(f"/api/social/covers/{cid}/like", headers=GEST)
+    assert Manifest.load(mpath).data["album"]["cover"] == before
 
 
 def test_manifest_cover_reprend_auteur_et_auto_de_l_autre_env(client):
