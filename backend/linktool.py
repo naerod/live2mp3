@@ -32,7 +32,7 @@ from .auth import require_gestionnaire
 from .covers import _now, _on_covers_changed, cover_file, covers_dir
 from .db import get_conn
 from .manifest import Manifest
-from .pipeline.download import ensure_http_url
+from .pipeline.download import ensure_http_url, geo_proxy_args
 from .social import _ensure_profile
 
 router = APIRouter(prefix="/api/tool", tags=["tool"])
@@ -110,6 +110,7 @@ def probe_url(url: str) -> dict:
     cookies = os.environ.get("YTDLP_COOKIES")
     if cookies:
         cmd += ["--cookies", cookies]
+    cmd += geo_proxy_args(url)
     # « -- » : fin des options, l'URL ne peut pas être lue comme une option.
     cmd += ["--", url]
     try:

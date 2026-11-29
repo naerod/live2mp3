@@ -64,7 +64,17 @@ def ensure_http_url(url: str) -> str:
     return u
 
 
-def _base_cmd(cookies: str | None) -> list[str]:
+# iPlayer est géobloqué hors Royaume-Uni : ses liens passent par le proxy
+# HTTP du VPN Windscribe Londres (CT218, tinyproxy), le reste sort en direct.
+_GEO_UK = re.compile(r"^https?://([^/]+\.)?bbc\.co\.uk(/|$)", re.I)
+
+
+def geo_proxy_args(url: str) -> list[str]:
+    proxy = os.environ.get("YTDLP_UK_PROXY", "http://192.168.1.218:8888")
+    return ["--proxy", proxy] if proxy and _GEO_UK.match(url) else []
+
+
+def _base_cmd(cookies: str | None, url: str = "") -> list[str]:
     # NB : l'URL est toujours passée après « -- » par les appelants : une
     # « URL » commençant par « - » (ex. --exec=…) serait sinon lue comme une
     # option de yt-dlp (exécution de commande).
@@ -77,14 +87,14 @@ def _base_cmd(cookies: str | None) -> list[str]:
            "--sleep-requests", "1.5", "--socket-timeout", "30"]
     if cookies:
         cmd += ["--cookies", cookies]
-    return cmd
+    return cmd + geo_proxy_args(url)
 
 
 def download_master(url: str, out_mkv: Path, cookies: str | None = None,
                     progress: ProgressCb | None = None) -> Path:
     url = ensure_http_url(url)
     out_mkv.parent.mkdir(parents=True, exist_ok=True)
-    cmd = _base_cmd(cookies) + ["-f", "bv*+ba/best",
+    cmd = _base_cmd(cookies, url) + ["-f", "bv*+ba/best",
                                 "--merge-output-format", "mkv",
                                 "-o", str(out_mkv),
                                 "--", url]
@@ -103,7 +113,7 @@ def download_audio(url: str, source_dir: Path, cookies: str | None = None,
     url = ensure_http_url(url)
     source_dir.mkdir(parents=True, exist_ok=True)
     pattern = source_dir / f"{stem}.%(ext)s"
-    cmd = _base_cmd(cookies) + ["-f", "ba/b", "-o", str(pattern), "--", url]
+    cmd = _base_cmd(cookies, url) + ["-f", "ba/b", "-o", str(pattern), "--", url]
     _run_ytdlp(cmd, progress)
     candidates = sorted(source_dir.glob(f"{stem}.*"))
     if not candidates:
