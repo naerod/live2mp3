@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.33.1",
+      "date": "2026-11-29",
+      "title": {"fr": "Liens BBC iPlayer", "en": "BBC iPlayer links"},
+      "fr": ["Les liens BBC iPlayer (bloqués hors Royaume-Uni) sont lus et téléchargés via une connexion britannique."],
+      "en": ["BBC iPlayer links (blocked outside the UK) are now read and downloaded through a UK connection."]
+    },
+    {
       "v": "1.33.0",
       "date": "2026-11-27",
       "title": {"fr": "Appli Android, mobile, Jellyfin 12 et pochettes", "en": "Android app, mobile, Jellyfin 12 and covers"},
