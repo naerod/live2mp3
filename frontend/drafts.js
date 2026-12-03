@@ -190,6 +190,15 @@
     return { first: i === waiting[0], last: i === waiting[waiting.length - 1] };
   }
 
+  // Réécrit un bloc seulement s'il a changé : les rafraîchissements périodiques
+  // ne doivent ni vider la page ni la faire clignoter.
+  function setHtml(el, html) {
+    if (el.dataset.h === html) return false;
+    el.innerHTML = html;
+    el.dataset.h = html;
+    return true;
+  }
+
   async function loadQueue() {
     let items = [];
     try {
@@ -200,7 +209,7 @@
     if (!host) return;
     // Section toujours présente, même vide : elle a vocation à l'être la
     // plupart du temps, et sa disparition faisait douter de son existence.
-    host.innerHTML = `
+    const changed = setHtml(host, `
       <div class="card q-card">
         <div class="dr-head">
           <span class="material-symbols-outlined">sync</span>
@@ -209,8 +218,8 @@
         <p class="dr-sub">${esc(t("q_sub"))}</p>
         ${items.length ? `<div class="q-list">${items.map((it, i) => queueRow(it, queuePos(items, i))).join("")}</div>`
           : `<div class="q-none"><span class="material-symbols-outlined">done_all</span>${esc(t("q_empty"))}</div>`}
-      </div>`;
-    if (items.length) wireQueue(items);
+      </div>`);
+    if (changed && items.length) wireQueue(items);
   }
 
   function wireQueue(items) {
@@ -305,8 +314,13 @@
       d = await r.json();
     } catch (e) { return denied(false); }
     const list = (d.drafts || []);
-    document.getElementById("content").innerHTML = `
-      <div id="queue-slot"></div>
+    const content = document.getElementById("content");
+    // Squelette posé une fois : le bloc de la file n'est jamais vidé entre deux
+    // rafraîchissements (il se remplissait après un nouvel appel réseau).
+    if (!document.getElementById("drafts-slot")) {
+      content.innerHTML = '<div id="queue-slot"></div><div id="drafts-slot"></div>';
+    }
+    const changed = setHtml(document.getElementById("drafts-slot"), `
       <div class="card">
         <div class="dr-head">
           <span class="material-symbols-outlined">drafts</span>
@@ -319,8 +333,8 @@
             <div class="dr-empty-t">${esc(t("empty_t"))}</div>
             <div>${esc(t("empty_d"))}</div>
           </div>`}
-      </div>`;
-    wire(list);
+      </div>`);
+    if (changed) wire(list);
     loadQueue();
     // Une préparation avance seule : la liste se met à jour sans recharger.
     clearTimeout(draftsTimer);
