@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.33.4",
+      "date": "2026-12-03",
+      "title": {"fr": "Mettre à jour un album", "en": "Update an album"},
+      "fr": ["Dans « Importer → Découpe par l'IA », un nouveau choix « Mettre à jour un album existant » refait un album depuis un nouveau lien (meilleure qualité, import raté, nouvelle version) en repassant par l'éditeur. Les titres sont conservés ; les MP3 et le MP4 en ligne ne changent qu'à la validation."],
+      "en": ["In “Import → AI splitting”, a new “Update an existing album” choice redoes an album from a new link (better quality, failed import, new version) through the editor again. Titles are kept; the online MP3s and MP4 only change when you validate."]
+    },
+    {
       "v": "1.33.3",
       "date": "2026-12-03",
       "title": {"fr": "Fondu du MP4", "en": "MP4 fade"},
