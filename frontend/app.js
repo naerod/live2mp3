@@ -328,7 +328,11 @@ $("btn-fetch-setlist").onclick=async()=>{
     if(d.found){
       setlistSource={tracks:d.tracks.length,url:d.url,name:d.name||"setlist.fm"};
       const _h=$("setlist-ai-none");if(_h)_h.classList.add("hidden");
-      if(!$("f-venue").value&&d.venue)$("f-venue").value=d.venue;
+      // Donnée officielle : elle corrige ce que l'IA avait deviné (cf.
+      // linktool.apply_setlistfm) — date, lieu + ville, tournée.
+      if(d.date)$("f-date").value=d.date;
+      if(d.venue)$("f-venue").value=[d.venue,d.city].filter(Boolean).join(", ");
+      if(d.tour)$("f-festival").value=d.tour;
       if(!$("f-title").value&&d.tour)$("f-title").value=d.tour;
       if(d.url)$("f-setlistfm").value=d.url;
       $("track-rows").innerHTML="";d.tracks.forEach(t=>addFormRow(t));

@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.34.1",
+      "date": "2026-12-03",
+      "title": {"fr": "setlist.fm : tout est repris", "en": "setlist.fm: everything is imported"},
+      "fr": ["« Récupérer la setlist » remplit maintenant aussi la date, le lieu (avec la ville) et la tournée du concert, en plus des titres."],
+      "en": ["“Fetch the setlist” now also fills in the concert date, venue (with city) and tour, along with the titles."]
+    },
+    {
       "v": "1.34.0",
       "date": "2026-12-03",
       "title": {"fr": "Liens archive.org, fondu MP4 et mise à jour d'album", "en": "archive.org links, MP4 fade and album update"},

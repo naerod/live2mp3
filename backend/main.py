@@ -1785,6 +1785,7 @@ def import_setlist_lookup(payload: SetlistLookupIn,
     if not sl:
         return {"found": False}
     return {"found": True, "url": sl.get("url", ""), "venue": sl.get("venue", ""),
+            "city": sl.get("city", ""), "date": sl.get("date", ""),
             "tour": sl.get("tour", ""), "name": setlistfm.ATTRIBUTION,
             "tracks": [{"n": t["n"], "title": t["title"], "artist": t.get("artist")}
                        for t in sl["tracks"]]}
