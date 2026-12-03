@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.34.3",
+      "date": "2026-12-03",
+      "title": {"fr": "Brouillons : fini le clignotement", "en": "Drafts: no more flicker"},
+      "fr": ["La page des brouillons ne clignote plus pendant qu'un import avance : elle ne se met à jour que là où quelque chose a changé."],
+      "en": ["The drafts page no longer flickers while an import progresses: it only updates where something changed."]
+    },
+    {
       "v": "1.34.2",
       "date": "2026-12-03",
       "title": {"fr": "Mise à jour d'album plus fiable", "en": "More reliable album update"},
