@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.34.2",
+      "date": "2026-12-03",
+      "title": {"fr": "Mise à jour d'album plus fiable", "en": "More reliable album update"},
+      "fr": ["Un album en cours de mise à jour apparaît dans les brouillons, et un second clic sur « Refaire l'album » reprend la préparation en cours au lieu de l'écraser."],
+      "en": ["An album being updated now shows in the drafts, and a second click on “Redo the album” resumes the running preparation instead of overwriting it."]
+    },
+    {
       "v": "1.34.1",
       "date": "2026-12-03",
       "title": {"fr": "setlist.fm : tout est repris", "en": "setlist.fm: everything is imported"},

@@ -48,3 +48,22 @@ def test_refuse_une_compilation_de_liens(album):
     with pytest.raises(HTTPException) as e:
         albumvideo.replace_source("x", albumvideo.ReplaceSourceIn(url="https://b"), {})
     assert e.value.status_code == 409
+
+
+def test_deuxieme_clic_pendant_la_preparation_ne_touche_a_rien(album, monkeypatch):
+    monkeypatch.setattr(albumvideo.progress, "prep_alive", lambda s: True)
+    r = albumvideo.replace_source("x", albumvideo.ReplaceSourceIn(url="https://new/v"), {})
+    assert r["already_running"] is True
+    assert (album / "source" / "master.wav").exists()
+    assert Manifest.load(album / "manifest.yaml").data["source"]["url"] == "https://old"
+
+
+def test_album_en_cours_de_mise_a_jour_est_un_brouillon(album, monkeypatch):
+    from backend import catalogue
+    monkeypatch.setattr(catalogue, "PROJECTS_DIR", album.parent)
+    monkeypatch.setattr(catalogue, "hidden_by_env", lambda d: False)
+    (album / "build" / "audio").mkdir(parents=True)
+    (album / "build" / "audio" / "01.mp3").write_bytes(b"x")
+    assert catalogue.list_drafts() == []
+    albumvideo.replace_source("x", albumvideo.ReplaceSourceIn(url="https://new/v"), {})
+    assert [d["slug"] for d in catalogue.list_drafts()] == ["x"]
