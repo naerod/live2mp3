@@ -153,8 +153,11 @@ def render_audio(master_wav: Path, start: float, end: float, out: Path,
 def render_video(master_mkv: Path, start: float, end: float, out: Path,
                  cancel: Callable[[], bool] | None = None,
                  paused: Callable[[], bool] | None = None,
-                 on_progress: Callable[[float], None] | None = None) -> None:
+                 on_progress: Callable[[float], None] | None = None,
+                 fade_in: float = 0.0, fade_out: float = 0.0) -> None:
     """`on_progress(frac)` reçoit l'avancement réel 0→1 du ré-encodage.
+
+    `fade_in` / `fade_out` : fondu image + son (secondes) au début / à la fin.
 
     Sans lui, l'interface restait figée à 0 % pendant les 15 à 20 minutes du
     ré-encodage d'un concert : l'ancien code n'émettait qu'un « 0/1 » au début
@@ -168,6 +171,18 @@ def render_video(master_mkv: Path, start: float, end: float, out: Path,
         on_progress(max(0.0, min(1.0, sec / duration)))
 
     on_seconds = _frac if (on_progress and duration > 0) else None
+    # Fondus bornés à la durée : un fondu ne peut pas dépasser le concert.
+    fade_in = max(0.0, min(fade_in, duration / 2))
+    fade_out = max(0.0, min(fade_out, duration / 2))
+    vf, af = [], []
+    if fade_in:
+        vf.append(f"fade=t=in:st=0:d={fade_in:.3f}")
+        af.append(f"afade=t=in:st=0:d={fade_in:.3f}")
+    if fade_out:
+        st = duration - fade_out
+        vf.append(f"fade=t=out:st={st:.3f}:d={fade_out:.3f}")
+        af.append(f"afade=t=out:st={st:.3f}:d={fade_out:.3f}")
+    fx = (["-vf", ",".join(vf)] if vf else []) + (["-af", ",".join(af)] if af else [])
     # Seek d'entrée avant -i (rapide) + re-encode pour coupe frame-accurate.
     # Le ré-encodage n'est pas gratuit mais il est indispensable : une copie de
     # flux ne pourrait couper que sur une image-clé (3 à 7 s d'intervalle sur
@@ -180,7 +195,7 @@ def render_video(master_mkv: Path, start: float, end: float, out: Path,
     _run([
         "ffmpeg", "-y", "-nostats", "-progress", "pipe:1",
         "-ss", f"{start:.3f}", "-i", str(master_mkv),
-        "-t", f"{duration:.3f}",
+        "-t", f"{duration:.3f}", *fx,
         "-c:v", VIDEO_CODEC, "-crf", VIDEO_CRF, "-preset", VIDEO_PRESET,
         "-c:a", "aac", "-b:a", "256k",
         "-movflags", "+faststart",
@@ -419,8 +434,11 @@ def run(project_dir: str | Path, force: bool = False, video: bool = True,
         _purge_orphans(video_full_dir, {v_name}, only_media=True)
         v_out = video_full_dir / v_name
         if force or not v_out.exists():
+            fades = m.data.get("video_fade") or {}
             _render_or_cleanup(render_video, v_src, v_start, v_end,
-                               v_out, cancel, paused, on_progress=on_video)
+                               v_out, cancel, paused, on_progress=on_video,
+                               fade_in=float(fades.get("in") or 0),
+                               fade_out=float(fades.get("out") or 0))
         elif on_video:
             on_video(1.0)
         rendered["video"].append(str(v_out))

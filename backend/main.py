@@ -2182,6 +2182,8 @@ def update_markers(slug: str, payload: dict,
 @app.post("/api/jobs/{slug}/render")
 def start_render(slug: str, media: str = "audio", gap: float = 2.0,
                  video: bool | None = None,
+                 fade_in: float | None = Query(None, ge=0, le=30),
+                 fade_out: float | None = Query(None, ge=0, le=30),
                  identity: dict = Depends(require_gestionnaire)) -> dict:
     """Met le rendu en file (worker RQ). Refuse un doublon sur le même album.
 
@@ -2206,6 +2208,14 @@ def start_render(slug: str, media: str = "audio", gap: float = 2.0,
     # Redécoupage depuis une nouvelle source (cf. albumvideo) : les noms de
     # fichiers ne changent pas, un rendu idempotent garderait les anciens MP3.
     republish = republish or bool(m.data.get("rerender_pending"))
+    # Fondus du MP4 : un réglage modifié impose de ré-encoder le MP4 existant.
+    if fade_in is not None or fade_out is not None:
+        old = m.data.get("video_fade") or {}
+        new = {"in": fade_in or 0, "out": fade_out or 0}
+        if new != {"in": old.get("in", 0), "out": old.get("out", 0)}:
+            m.data["video_fade"] = new
+            m.save(touch=False)
+            republish = True
     progress.reset(slug)
     try:
         renderqueue.enqueue(slug, media=media, gap=gap, video=video,
