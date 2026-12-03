@@ -2,6 +2,45 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.34.0",
+      "date": "2026-12-03",
+      "title": {"fr": "Liens archive.org, fondu MP4 et mise à jour d'album", "en": "archive.org links, MP4 fade and album update"},
+      "fr": ["Les vidéos d'archive.org sont prises en charge (si une page contient plusieurs fichiers, live2mp3 propose un lien par fichier).",
+             "Fondu image et son au début et à la fin du concert en MP4, réglable dans l'éditeur (0 à 30 secondes).",
+             "« Importer → Découpe par l'IA → Mettre à jour un album existant » : refaire un album depuis un nouveau lien en repassant par l'éditeur. Les titres sont conservés ; les MP3 et le MP4 en ligne ne changent qu'à la validation."],
+      "en": ["archive.org videos are supported (if a page holds several files, live2mp3 lists one link per file).",
+             "Picture and sound fade at the start and end of the concert MP4, set in the editor (0 to 30 seconds).",
+             "“Import → AI splitting → Update an existing album”: redo an album from a new link through the editor again. Titles are kept; the online MP3s and MP4 only change when you validate."]
+    },
+    {
+      "v": "1.33.4",
+      "date": "2026-12-03",
+      "title": {"fr": "Mettre à jour un album", "en": "Update an album"},
+      "fr": ["Dans « Importer → Découpe par l'IA », un nouveau choix « Mettre à jour un album existant » refait un album depuis un nouveau lien (meilleure qualité, import raté, nouvelle version) en repassant par l'éditeur. Les titres sont conservés ; les MP3 et le MP4 en ligne ne changent qu'à la validation."],
+      "en": ["In “Import → AI splitting”, a new “Update an existing album” choice redoes an album from a new link (better quality, failed import, new version) through the editor again. Titles are kept; the online MP3s and MP4 only change when you validate."]
+    },
+    {
+      "v": "1.33.3",
+      "date": "2026-12-03",
+      "title": {"fr": "Fondu du MP4", "en": "MP4 fade"},
+      "fr": ["Dans l'éditeur, on peut régler un fondu (image et son) au début et à la fin du concert en MP4, de 0 à 30 secondes. Modifier ce réglage sur un album existant ré-encode son MP4."],
+      "en": ["In the editor you can set a fade (picture and sound) at the start and end of the concert MP4, from 0 to 30 seconds. Changing it on an existing album re-encodes its MP4."]
+    },
+    {
+      "v": "1.33.2",
+      "date": "2026-12-03",
+      "title": {"fr": "Liens archive.org", "en": "archive.org links"},
+      "fr": ["Les vidéos d'archive.org sont prises en charge. Si une page contient plusieurs fichiers, live2mp3 propose les liens de chacun à coller."],
+      "en": ["archive.org videos are now supported. If a page holds several files, live2mp3 lists a link for each one to paste."]
+    },
+    {
+      "v": "1.33.1",
+      "date": "2026-11-29",
+      "title": {"fr": "Liens BBC iPlayer", "en": "BBC iPlayer links"},
+      "fr": ["Les liens BBC iPlayer (bloqués hors Royaume-Uni) sont lus et téléchargés via une connexion britannique."],
+      "en": ["BBC iPlayer links (blocked outside the UK) are now read and downloaded through a UK connection."]
+    },
+    {
       "v": "1.33.0",
       "date": "2026-11-27",
       "title": {"fr": "Appli Android, mobile, Jellyfin 12 et pochettes", "en": "Android app, mobile, Jellyfin 12 and covers"},

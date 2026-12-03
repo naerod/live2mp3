@@ -19,6 +19,7 @@ import re
 import subprocess
 import tempfile
 from pathlib import Path
+from urllib.parse import quote
 from uuid import uuid4
 
 import requests
@@ -32,7 +33,7 @@ from .auth import require_gestionnaire
 from .covers import _now, _on_covers_changed, cover_file, covers_dir
 from .db import get_conn
 from .manifest import Manifest
-from .pipeline.download import ensure_http_url
+from .pipeline.download import ensure_http_url, geo_proxy_args
 from .social import _ensure_profile
 
 router = APIRouter(prefix="/api/tool", tags=["tool"])
@@ -110,6 +111,7 @@ def probe_url(url: str) -> dict:
     cookies = os.environ.get("YTDLP_COOKIES")
     if cookies:
         cmd += ["--cookies", cookies]
+    cmd += geo_proxy_args(url)
     # « -- » : fin des options, l'URL ne peut pas être lue comme une option.
     cmd += ["--", url]
     try:
@@ -124,7 +126,22 @@ def probe_url(url: str) -> dict:
         info = json.loads(proc.stdout)
     except json.JSONDecodeError as e:
         raise ProbeError("réponse yt-dlp illisible") from e
+    if info.get("_type") == "playlist" and info.get("extractor_key") == "ArchiveOrg":
+        info, url = _archive_single_file(info)
     return normalize_info(info, url)
+
+
+def _archive_single_file(info: dict) -> tuple[dict, str]:
+    """archive.org : un item à plusieurs fichiers sort en playlist, que yt-dlp
+    téléchargerait en bloc. On n'accepte que le cas à un fichier ; sinon on
+    liste les liens par fichier (…/details/ID/fichier.mp4) à coller."""
+    entries = [e for e in info.get("entries") or [] if e.get("id")]
+    links = ["https://archive.org/details/" + quote(e["id"]) for e in entries]
+    if len(entries) == 1:
+        return entries[0], links[0]
+    raise ProbeError(
+        f"cet item archive.org contient {len(entries)} fichiers : collez le lien "
+        "de l'un d'eux, par exemple\n" + "\n".join(links[:5]))
 
 
 def normalize_info(info: dict, url: str) -> dict:
@@ -145,7 +162,9 @@ def normalize_info(info: dict, url: str) -> dict:
         "description": (info.get("description") or "")[:8000],
         "chapters": chapters,
         "thumbnail": info.get("thumbnail") or "",
-        "webpage_url": info.get("webpage_url") or url,
+        # archive.org : yt-dlp renvoie la page de l'item, sans le fichier visé
+        "webpage_url": (url if info.get("extractor_key") == "ArchiveOrg"
+                        else info.get("webpage_url") or url),
         "extractor": info.get("extractor_key") or "",
     }
 

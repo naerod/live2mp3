@@ -165,19 +165,70 @@ def _recut(project_dir: Path, m: Manifest, src: Path) -> None:
     source["master_wav"] = str(wav.relative_to(project_dir))
     download.extract_wav(master, wav)
     source["duration"] = download._wav_seconds(wav)
+    _reset_cuts(m, master.parent, download_done=True)
+
+
+def _reset_cuts(m: Manifest, source_dir: Path, *, download_done: bool) -> None:
+    """Nouvelle source : coupes effacées (titres gardés), dérivés de l'ancien
+    audio supprimés, étapes remises à zéro pour que la préparation les refasse."""
     # Dérivés de l'ancien audio : régénérés par la préparation.
     for name in ("preview.mp3", "waveform.dat"):
-        (master.parent / name).unlink(missing_ok=True)
+        (source_dir / name).unlink(missing_ok=True)
     for t in m.tracks:
         t.pop("start", None)
         t.pop("end", None)
         t["locked"] = False
     m.data["auto_setlist"] = False
     m.data["rerender_pending"] = True   # force le rendu (cf. main.start_render)
-    m.set_state("download", "done")
+    m.set_state("download", "done" if download_done else "pending")
     for stage in ("waveform", "ai_markers", "render", "tags", "artwork", "disc", "video"):
         m.set_state(stage, "pending")
     m.save(touch=True)   # nouvelle source choisie par un humain
+
+
+class ReplaceSourceIn(BaseModel):
+    url: str
+
+
+@router.post("/api/albums/{slug}/replace-source")
+def replace_source(slug: str, payload: ReplaceSourceIn,
+                   identity: dict = Depends(require_gestionnaire)) -> dict:
+    """Refait l'album depuis un nouveau lien (meilleure qualité, import raté,
+    nouvelle version) : même album, mêmes titres, nouvelle source. Le front
+    enchaîne sur /app#slug (téléchargement, préparation, éditeur). Les MP3 et
+    le MP4 actuels restent en place jusqu'à la validation de l'éditeur."""
+    try:
+        url = download.ensure_http_url(payload.url)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    project_dir = PROJECTS_DIR / slug
+    mpath = project_dir / "manifest.yaml"
+    if not mpath.exists():
+        raise HTTPException(404, "album introuvable")
+    m = Manifest.load(mpath)
+    if not owns_shared_files(m.data):
+        raise HTTPException(409, "cet album appartient à l'autre environnement "
+                                 "(prod ou preprod) : faites la mise à jour depuis celui-ci")
+    if renderqueue.active_kind(slug):
+        raise HTTPException(409, "un rendu est déjà en cours pour cet album")
+    source = m.data.setdefault("source", {})
+    if source.get("clips") or any(is_external(t) for t in m.tracks):
+        raise HTTPException(409, "cet album est une compilation de liens ou contient "
+                                 "des pistes ajoutées : mise à jour impossible")
+    for key in ("master_mkv", "master_wav", "video_attached"):
+        rel = source.get(key)
+        if rel:
+            (project_dir / rel).unlink(missing_ok=True)
+    for old in (project_dir / "source").glob("master_audio.*"):
+        old.unlink(missing_ok=True)
+    source.pop("master_audio", None)
+    source.pop("video_attached", None)
+    source.update({"url": url, "media": "video",
+                   "master_mkv": source.get("master_mkv") or "source/master.mkv",
+                   "master_wav": source.get("master_wav") or "source/master.wav"})
+    _drop_auto_thumbnails(slug)
+    _reset_cuts(m, project_dir / "source", download_done=False)
+    return {"ok": True, "slug": slug}
 
 
 @router.post("/api/albums/{slug}/video")
