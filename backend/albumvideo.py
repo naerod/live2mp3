@@ -207,7 +207,8 @@ def replace_source(slug: str, payload: ReplaceSourceIn,
         raise HTTPException(404, "album introuvable")
     m = Manifest.load(mpath)
     if not owns_shared_files(m.data):
-        raise HTTPException(409, "album géré par l'autre environnement")
+        raise HTTPException(409, "cet album appartient à l'autre environnement "
+                                 "(prod ou preprod) : faites la mise à jour depuis celui-ci")
     if renderqueue.active_kind(slug):
         raise HTTPException(409, "un rendu est déjà en cours pour cet album")
     source = m.data.setdefault("source", {})
