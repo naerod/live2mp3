@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.33.2",
+      "date": "2026-12-03",
+      "title": {"fr": "Liens archive.org", "en": "archive.org links"},
+      "fr": ["Les vidéos d'archive.org sont prises en charge. Si une page contient plusieurs fichiers, live2mp3 propose les liens de chacun à coller."],
+      "en": ["archive.org videos are now supported. If a page holds several files, live2mp3 lists a link for each one to paste."]
+    },
+    {
       "v": "1.33.1",
       "date": "2026-11-29",
       "title": {"fr": "Liens BBC iPlayer", "en": "BBC iPlayer links"},
