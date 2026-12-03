@@ -29,7 +29,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from . import import_album as imp
-from . import renderqueue
+from . import progress, renderqueue
 from .auth import require_gestionnaire
 from .covers import owns_shared_files
 from .db import get_conn
@@ -211,6 +211,10 @@ def replace_source(slug: str, payload: ReplaceSourceIn,
                                  "(prod ou preprod) : faites la mise à jour depuis celui-ci")
     if renderqueue.active_kind(slug):
         raise HTTPException(409, "un rendu est déjà en cours pour cet album")
+    if progress.prep_alive(slug):
+        # Préparation déjà en cours (2e clic, brouillon rouvert) : ne rien effacer
+        # sous ses pieds, le front se contente de la suivre.
+        return {"ok": True, "slug": slug, "already_running": True}
     source = m.data.setdefault("source", {})
     if source.get("clips") or any(is_external(t) for t in m.tracks):
         raise HTTPException(409, "cet album est une compilation de liens ou contient "
