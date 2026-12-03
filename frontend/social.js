@@ -266,7 +266,12 @@ const L2M = (function () {
                  isTool ? tx.new_d_tool : (isVideo ? tx.new_d_video : tx.new_d_manual))}
           ${card("existing", isVideo ? "video_call" : "playlist_add", tx.exist_t,
                  isTool ? tx.exist_d_tool : (isVideo ? tx.exist_d_video : tx.exist_d_manual))}
-        </div>`, back);
+        </div>
+        ${isTool ? `<button class="imp-card imp-card-wide" data-act="update">
+          <span class="material-symbols-outlined imp-card-ic">published_with_changes</span>
+          <span class="imp-card-t">${tx.update_t}</span>
+          <span class="imp-card-d">${tx.update_d}</span>
+        </button>` : ""}`, back);
       wire(back);
       box.querySelectorAll(".imp-card").forEach(b => {
         b.onclick = () => {
@@ -275,7 +280,7 @@ const L2M = (function () {
             if (isTool) location.href = "/app";
             else (opts.onImport || (() => { location.href = "/?import=1"; }))();
           } else {
-            stepPick(mode, kind);
+            stepPick(b.dataset.act === "update" ? "update" : mode, kind);
           }
         };
       });
@@ -284,16 +289,18 @@ const L2M = (function () {
     /* Étape 3 — choix de l'album de destination. */
     async function stepPick(mode, kind) {
       const isVideo = kind === "video";
+      const isUpdate = mode === "update";
+      const backPick = () => stepTarget(isUpdate ? "tool" : mode, kind);
       box.innerHTML = chrome(tx.pick_t, `
-        <p class="imp-choice-sub">${isVideo ? tx.pick_sub_video : tx.pick_sub}</p>
+        <p class="imp-choice-sub">${isUpdate ? tx.update_pick_sub : isVideo ? tx.pick_sub_video : tx.pick_sub}</p>
         <div class="imp-pick-search">
           <span class="material-symbols-outlined">search</span>
           <input id="imp-pick-q" type="search" placeholder="${tx.pick_ph}" autocomplete="off">
         </div>
         <div class="imp-pick-list" id="imp-pick-list">
           <p class="imp-pick-empty">${tx.loading}</p>
-        </div>`, () => stepTarget(mode, kind));
-      wire(() => stepTarget(mode, kind));
+        </div>`, backPick);
+      wire(backPick);
       const list = box.querySelector("#imp-pick-list");
       let albums = [];
       try {
@@ -321,6 +328,7 @@ const L2M = (function () {
           </button>`).join("");
         list.querySelectorAll(".imp-pick-row").forEach(r => {
           r.onclick = () => {
+            if (isUpdate) { stepUpdate(r.dataset.slug, kind); return; }
             close();
             // Vidéo : la fiche album ouvre sa fenêtre d'import vidéo. Pistes :
             // la page de gestion ouvre sa fenêtre d'ajout (lien ou MP3). Tout
@@ -335,6 +343,46 @@ const L2M = (function () {
       const q = box.querySelector("#imp-pick-q");
       q.oninput = () => draw(q.value);
       q.focus();
+    }
+
+    /* Étape 4 (mise à jour) — nouveau lien pour l'album choisi. */
+    function stepUpdate(slug, kind) {
+      box.innerHTML = chrome(tx.update_t, `
+        <p class="imp-choice-sub">${tx.update_sub}</p>
+        <div class="imp-pick-search">
+          <span class="material-symbols-outlined">link</span>
+          <input id="imp-upd-url" type="url" placeholder="https://…" autocomplete="off">
+        </div>
+        <div class="imp-choice-note">
+          <span class="material-symbols-outlined">info</span>
+          <span>${tx.update_warn}</span>
+        </div>
+        <p class="imp-pick-empty" id="imp-upd-err" hidden></p>
+        <button class="primary" id="imp-upd-go" type="button">
+          <span class="material-symbols-outlined">published_with_changes</span> ${tx.update_go}
+        </button>`, () => stepPick("update", kind));
+      wire(() => stepPick("update", kind));
+      const url = box.querySelector("#imp-upd-url");
+      const err = box.querySelector("#imp-upd-err");
+      const go = box.querySelector("#imp-upd-go");
+      go.onclick = async () => {
+        err.hidden = true;
+        go.disabled = true;
+        try {
+          const r = await fetch(`/api/albums/${encodeURIComponent(slug)}/replace-source`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: url.value.trim() }) });
+          if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "HTTP " + r.status);
+          close();
+          location.href = `/app#${encodeURIComponent(slug)}`;
+        } catch (e) {
+          err.textContent = (e && e.message) || tx.pick_err;
+          err.hidden = false;
+          go.disabled = false;
+        }
+      };
+      url.onkeydown = e => { if (e.key === "Enter") go.click(); };
+      url.focus();
     }
 
     stepSource();
@@ -446,6 +494,12 @@ const L2M = (function () {
         pick_sub_video: "La vidéo sera ajoutée à cet album. Vous choisirez ensuite de garder ou de redécouper ses MP3.",
         tool_t: "Découpe par l'IA (lien ou fichier)",
         tool_d: "Collez un lien de captation OU téléversez un fichier complet : découpe, titres et métadonnées proposés par l'IA (setlist.fm).",
+        update_t: "Mettre à jour un album existant",
+        update_d: "Refaire un album depuis un nouveau lien, en repassant par l'éditeur : meilleure qualité, import raté, nouvelle version.",
+        update_pick_sub: "Quel album faut-il refaire ? Ses titres sont conservés.",
+        update_sub: "Collez le lien de la nouvelle source de cet album.",
+        update_warn: "Les coupes actuelles seront effacées : vous les replacerez dans l'éditeur. Les MP3 et le MP4 en ligne ne changent qu'à la validation.",
+        update_go: "Refaire l'album",
         drafts_t: "Brouillons",
         drafts_d: "Reprendre un import commencé mais jamais terminé.",
         need_role: "Réservé aux gestionnaires",
@@ -482,6 +536,12 @@ const L2M = (function () {
         pick_sub_video: "The video will be added to this album. You will then choose to keep or re-cut its MP3s.",
         tool_t: "AI splitting (link or file)",
         tool_d: "Paste a concert link OR upload a full file: splitting, titles and metadata proposed by AI (setlist.fm).",
+        update_t: "Update an existing album",
+        update_d: "Redo an album from a new link, going through the editor again: better quality, failed import, new version.",
+        update_pick_sub: "Which album should be redone? Its titles are kept.",
+        update_sub: "Paste the link of this album's new source.",
+        update_warn: "The current cuts will be erased: you will place them again in the editor. The online MP3s and MP4 only change when you validate.",
+        update_go: "Redo the album",
         drafts_t: "Drafts",
         drafts_d: "Resume an import that was started but never finished.",
         need_role: "Managers only",
