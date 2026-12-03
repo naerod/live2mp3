@@ -747,6 +747,8 @@ async function openEditor(){
   show("step-editor");
   const m=await(await fetch(`/api/jobs/${slug}/manifest`)).json();
   reedit=!!m.published;
+  $("fade-in").value=(m.video_fade&&m.video_fade.in)||0;
+  $("fade-out").value=(m.video_fade&&m.video_fade.out)||0;
   // Attribut (pas juste le texte) : un changement de langue en cours de
   // session ré-applique data-i18n via applyI18n() et écraserait un simple
   // textContent codé en dur ici.
@@ -1436,7 +1438,8 @@ $("btn-render").onclick=async()=>{
 
 async function startRender(){
   currentPhase="render";
-  const r=await fetch(`/api/jobs/${slug}/render`,{method:"POST"});
+  const fd=v=>Math.min(30,Math.max(0,parseFloat($(v).value)||0));
+  const r=await fetch(`/api/jobs/${slug}/render?fade_in=${fd("fade-in")}&fade_out=${fd("fade-out")}`,{method:"POST"});
   if(r.status===409){
     // Un rendu tourne déjà pour cet album : on rattache l'affichage au lieu
     // d'en lancer un second, qui écrirait les mêmes fichiers en parallèle.
