@@ -39,12 +39,16 @@ from ..manifest import Manifest, jellyfin_stem
 #   x264 crf 18 veryfast : 3,9 Go, 21 min, SSIM 0,9943  (ancien défaut)
 #   x264 crf 23 veryfast : 2,4 Go, 20 min, SSIM 0,9904  (défaut actuel)
 #   x265 crf 26 fast     : 1,4 Go, 75 min, SSIM 0,9859
-# CRF 23 divise le poids par 1,6 sans coût en temps ni perte visible. Le HEVC
+# 2026-12-04 : CRF 23 veryfast jugé trop pixelisé (Tate Modern, source h264 720p
+# à 5 Mbps → sortie à 1 Mbps, SSIM 0,979). Mesure sur 60 s de cette source :
+#   crf 23 veryfast : 1,0 Mbps SSIM 0,979 ; crf 18 medium : 3,6 Mbps SSIM 0,987 (défaut)
+#   crf 16 slow : 5,1 Mbps SSIM 0,989 (≈ la source, poids inutile)
+# Ancienne note : CRF 23 divise le poids par 1,6 sans coût en temps ni perte visible. Le HEVC
 # gagne 1 Go de plus mais quadruple la durée : à n'activer que si le stockage
 # redevient plus contraint que le temps de rendu.
 VIDEO_CODEC = os.environ.get("L2M_VIDEO_CODEC", "libx264")
-VIDEO_CRF = os.environ.get("L2M_VIDEO_CRF", "23")
-VIDEO_PRESET = os.environ.get("L2M_VIDEO_PRESET", "veryfast")
+VIDEO_CRF = os.environ.get("L2M_VIDEO_CRF", "18")
+VIDEO_PRESET = os.environ.get("L2M_VIDEO_PRESET", "medium")
 
 
 # Emplacement du MP4 concert complet. `build/video/` est l'ancien dossier des

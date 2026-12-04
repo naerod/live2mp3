@@ -1604,7 +1604,10 @@ def _run_prepare_bg(slug: str, username: str) -> None:
         m = Manifest.load(project_dir / "manifest.yaml")
         src = m.data.get("source", {})
 
-        if m.state("download") != "done":
+        # « done » ne suffit pas : source purgée/supprimée → retélécharger, sinon
+        # l'analyse tourne à vide et tombe sur des coupes uniformes bidon.
+        master_ok = (project_dir / src.get("master_wav", "source/master.wav")).exists()
+        if m.state("download") != "done" or not master_ok:
             cb("download", "running", {})
             def dl_pct(pct: float) -> None:
                 _publish(slug, {"stage": "download", "status": "running",
