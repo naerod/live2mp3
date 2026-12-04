@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.35.0",
+      "date": "2026-12-04",
+      "title": {"fr": "Mise à jour d'album plus fiable, brouillons sans clignotement", "en": "More reliable album updates, flicker-free drafts"},
+      "fr": ["Mise à jour d'album : visible dans les brouillons, et un 2e clic n'a plus d'effet destructeur.", "setlist.fm : le bouton reprend aussi la date, le lieu + la ville et la tournée.", "La page des brouillons ne clignote plus pendant qu'un import avance."],
+      "en": ["Album update: visible in drafts, and a second click no longer has a destructive effect.", "setlist.fm: the button also fills in the date, venue + city and tour.", "The drafts page no longer flickers while an import progresses."]
+    },
+    {
       "v": "1.34.3",
       "date": "2026-12-03",
       "title": {"fr": "Brouillons : fini le clignotement", "en": "Drafts: no more flicker"},
