@@ -317,6 +317,8 @@ def list_drafts() -> list[dict]:
     409 sans pouvoir reprendre ni supprimer). On liste ici exactement le
     complément : manifest présent, aucun média produit.
 
+    S'y ajoutent les albums en cours de mise à jour (`rerender_pending`).
+
     L'étape atteinte vient de `pipeline_state` ; `updated_at` est le mtime du
     manifest (dernière action réelle sur le brouillon), pas la date d'import,
     pour que le badge d'ancienneté reflète l'abandon et non la création.
@@ -328,13 +330,16 @@ def list_drafts() -> list[dict]:
         manifest = pdir / "manifest.yaml"
         if not manifest.is_file():
             continue
-        if _has_files(pdir / "build" / "audio", "mp3") or \
-           _has_files(pdir / "build" / "video-full", "mp4") or \
-           _has_files(pdir / "build" / "video", "mp4"):
-            continue
+        has_media = (_has_files(pdir / "build" / "audio", "mp3") or
+                     _has_files(pdir / "build" / "video-full", "mp4") or
+                     _has_files(pdir / "build" / "video", "mp4"))
         try:
             m = Manifest.load(manifest)
         except Exception:
+            continue
+        # Un album en ligne qu'on refait depuis un nouveau lien (« Mettre à jour
+        # un album existant ») garde ses médias mais reste une reprise à finir.
+        if has_media and not m.data.get("rerender_pending"):
             continue
         if hidden_by_env(m.data):
             continue

@@ -482,12 +482,14 @@ def test_setlist_lookup(client, monkeypatch):
     from backend import setlistfm
     monkeypatch.setattr(setlistfm, "lookup", lambda artist, date: {
         "url": "https://setlist.fm/x-1a2b3c.html", "venue": "V", "tour": "T",
+        "city": "Londres", "date": "2024-08-15",
         "tracks": [{"n": 1, "title": "S1", "artist": None}]})
     r = c.post("/api/import/setlist-lookup", headers=GEST,
                json={"artist": "TOP", "date": "2024-08-15"})
     assert r.status_code == 200, r.text
     d = r.json()
     assert d["found"] is True and len(d["tracks"]) == 1 and d["url"].endswith(".html")
+    assert (d["date"], d["city"], d["venue"], d["tour"]) == ("2024-08-15", "Londres", "V", "T")
 
 
 def test_setlist_lookup_needs_artist_and_date(client):
