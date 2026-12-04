@@ -2,6 +2,22 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.35.2",
+      "date": "2026-12-04",
+      "title": {
+        "fr": "MP4 en 1080p minimum, mention « Upscalé »",
+        "en": "MP4 at 1080p minimum, « Upscaled » label"
+      },
+      "fr": [
+        "Les concerts dont la source est sous 1080p sont agrandis automatiquement en 1080p (Lanczos).",
+        "Le nom du MP4 (et donc le titre Jellyfin) porte la mention [Upscalé 1080p]."
+      ],
+      "en": [
+        "Concerts whose source is below 1080p are automatically scaled up to 1080p (Lanczos).",
+        "The MP4 file name (and so the Jellyfin title) carries the [Upscaled 1080p] tag."
+      ]
+    },
+    {
       "v": "1.35.1",
       "date": "2026-12-04",
       "title": {
