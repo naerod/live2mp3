@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.dataset.theme=localStorage.getItem("l2m-theme")||"dark";</script>
+<title>Comment transformer un concert en album — live2mp3</title>
+<meta name="description" content="live2mp3 transforme la captation d'un concert (vidéo YouTube ou fichiers) en album : pistes découpées, métadonnées, pochette, setlist, écoute et téléchargement MP3.">
+<link rel="canonical" href="https://live2mp3.naerod.com/comment-ca-marche">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="live2mp3">
+<meta property="og:title" content="Comment transformer un concert en album — live2mp3">
+<meta property="og:description" content="De la vidéo d'un concert à un album écoutable piste par piste : découpage, métadonnées, pochette, setlist.">
+<meta property="og:url" content="https://live2mp3.naerod.com/comment-ca-marche">
+<meta property="og:image" content="https://live2mp3.naerod.com/static/favicon.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/app.css">
+<style>
+  body{max-width:760px;margin:0 auto;padding:32px 20px 64px;line-height:1.65}
+  h1{font-size:30px;line-height:1.2;margin:0 0 12px}
+  h2{font-size:20px;margin:32px 0 8px}
+  h3{font-size:16px;margin:20px 0 4px}
+  p,li{color:var(--fg)}
+  .lead{color:var(--muted);font-size:17px}
+  ol,ul{padding-left:22px}
+  li{margin:4px 0}
+  a{color:var(--accent)}
+  .back{margin-top:40px;font-size:14px}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "Transformer un concert en album",
+      "description": "Découper la captation d'un concert en pistes, renseigner les métadonnées, générer une pochette et publier l'album.",
+      "inLanguage": "fr-FR",
+      "step": [
+        {"@type": "HowToStep", "name": "Fournir la captation", "text": "On part de la vidéo d'un concert live (par exemple une rediffusion YouTube) ou de fichiers audio fournis."},
+        {"@type": "HowToStep", "name": "Découper en pistes", "text": "live2mp3 repère le début de chaque morceau, à partir des chapitres de la vidéo ou d'une détection des silences et des titres."},
+        {"@type": "HowToStep", "name": "Renseigner les métadonnées", "text": "Artiste, titre du concert, lieu, ville, date et numéro de piste sont écrits dans les fichiers et dans la fiche de l'album."},
+        {"@type": "HowToStep", "name": "Créer la pochette", "text": "Une pochette carrée et une tray card imprimable sont générées pour l'album."},
+        {"@type": "HowToStep", "name": "Publier et écouter", "text": "L'album apparaît dans le catalogue avec sa page, sa setlist, l'écoute en streaming et le téléchargement des MP3."}
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "Comment transformer un concert YouTube en album ?",
+         "acceptedAnswer": {"@type": "Answer", "text": "On récupère la captation, on la découpe piste par piste, on écrit les métadonnées (artiste, lieu, date, numéro de piste) et une pochette, puis on publie l'ensemble comme un album : c'est exactement ce que fait live2mp3 pour les concerts qu'il publie."}},
+        {"@type": "Question", "name": "Peut-on écouter un concert découpé comme sur Spotify ?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Oui. Une fois découpé en pistes avec ses métadonnées, un concert se lit comme un album : dans un lecteur compatible avec les fichiers locaux (Jellyfin, Finamp, Plex, Navidrome) ou directement sur live2mp3 en streaming."}},
+        {"@type": "Question", "name": "live2mp3 est-il un convertisseur YouTube ?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Non. live2mp3 n'est pas un service de téléchargement de masse : c'est un site qui publie des albums de concerts live, choisis un par un, avec leur page, leur setlist et leur pochette. Les captations publiées sont des concerts live, sans vente ni monétisation."}},
+        {"@type": "Question", "name": "Faut-il un compte pour écouter ?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Non, l'écoute et le catalogue sont publics. Un compte n'est nécessaire que pour gérer les albums et proposer des pochettes."}},
+        {"@type": "Question", "name": "La qualité audio est-elle conservée ?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Le découpage se fait sans réencodage inutile : les pistes gardent la qualité de la captation d'origine."}}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<p><a href="/">← live2mp3</a></p>
+
+<h1>Comment transformer un concert en album</h1>
+<p class="lead">live2mp3 prend la captation d'un concert live et en fait un album :
+des pistes séparées, un artiste, un lieu, une date, une pochette et une setlist.
+Voici comment ça marche, sans jargon.</p>
+
+<h2>En une phrase</h2>
+<p>Un concert filmé devient un album écoutable piste par piste, comme une
+sortie studio : on peut l'écouter en streaming, le télécharger en MP3 et
+l'importer dans un lecteur musical (Jellyfin, Finamp, Plex, Navidrome).</p>
+
+<h2>Les étapes</h2>
+<ol>
+  <li><strong>Fournir la captation.</strong> La vidéo d'un concert live (par
+      exemple une rediffusion YouTube) ou des fichiers déjà téléchargés.</li>
+  <li><strong>Découper en pistes.</strong> Le début de chaque morceau est
+      repéré à partir des chapitres de la vidéo, ou par détection des silences
+      et vérification des titres. Le découpage se fait sans réencodage inutile.</li>
+  <li><strong>Renseigner les métadonnées.</strong> Artiste, titre du concert,
+      lieu, ville, date, numéro de piste : les mêmes informations partout, dans
+      les fichiers et sur la page de l'album.</li>
+  <li><strong>Créer la pochette.</strong> Une pochette carrée et une « tray
+      card » imprimable sont générées pour l'album.</li>
+  <li><strong>Publier.</strong> L'album rejoint le catalogue avec sa page, sa
+      setlist, ses liens d'écoute et de téléchargement.</li>
+</ol>
+
+<h2>Questions fréquentes</h2>
+
+<h3>Comment transformer un concert YouTube en album ?</h3>
+<p>On récupère la captation, on la découpe piste par piste, on écrit les
+métadonnées et une pochette, puis on publie l'ensemble comme un album. C'est
+le principe de live2mp3.</p>
+
+<h3>Peut-on écouter le résultat comme sur Spotify ?</h3>
+<p>Oui : un concert découpé avec ses métadonnées se lit comme un album, dans un
+lecteur de fichiers locaux ou directement sur live2mp3.</p>
+
+<h3>live2mp3 est-il un convertisseur YouTube ?</h3>
+<p>Non. Ce n'est pas un service de téléchargement de masse. live2mp3 publie des
+albums de concerts live, choisis un par un, avec leur page et leur setlist ;
+aucun album n'est vendu ni monétisé.</p>
+
+<h3>Faut-il un compte ?</h3>
+<p>Non pour écouter : le catalogue est public. Un compte sert seulement à gérer
+les albums et à proposer des pochettes.</p>
+
+<h3>Et le droit d'auteur ?</h3>
+<p>live2mp3 ne vend rien et n'héberge pas de catalogue commercial : chaque
+captation est publiée une par une par le propriétaire du site, comme une
+archive de concert. Si un ayant droit demande le retrait d'un album, il est
+retiré.</p>
+
+<p class="back"><a href="/">Voir tous les albums</a> · <a href="/changelog">Nouveautés</a></p>
+</body>
+</html>

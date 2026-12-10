@@ -4,7 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.dataset.theme=localStorage.getItem("l2m-theme")||"dark";</script>
-<title>live2mp3</title>
+<title>__SEO_TITLE__</title>
+<meta name="robots" content="__SEO_ROBOTS__">
+<meta name="description" content="__SEO_DESC__">
+<link rel="canonical" href="__SEO_URL__">
+<meta property="og:type" content="music.album">
+<meta property="og:site_name" content="live2mp3">
+<meta property="og:title" content="__SEO_TITLE__">
+<meta property="og:description" content="__SEO_DESC__">
+<meta property="og:url" content="__SEO_URL__">
+<meta property="og:image" content="__SEO_IMAGE__">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="__SEO_TITLE__">
+<meta name="twitter:description" content="__SEO_DESC__">
+<script type="application/ld+json">__SEO_JSONLD__</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
@@ -17,6 +30,12 @@
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <style>
   .page-nav{display:flex;justify-content:space-between;align-items:center;margin:12px 0 4px}
+  /* Contenu de repli écrit côté serveur, remplacé par le JS dès le chargement. */
+  .seo-album{max-width:720px;margin-top:16px}
+  .seo-album h1{font-size:26px;margin:0 0 8px}
+  .seo-album p{color:var(--muted);line-height:1.5;margin:0 0 10px}
+  .seo-album a{color:var(--accent);text-decoration:none}
+  .seo-album a:hover{text-decoration:underline}
   @keyframes l2m-fadein{from{opacity:0}to{opacity:1}}
   main{animation:l2m-fadein .25s ease}
   .al-layout{display:grid;grid-template-columns:280px 1fr;gap:24px;margin-top:16px;align-items:start}
@@ -493,10 +512,19 @@
 
 <main>
   <div class="page-nav">
-    <button class="icon-btn" id="back-btn" onclick="goBack()"><span class="material-symbols-outlined">arrow_back</span><span id="t-back">Retour</span></button>
-    <a id="gear-btn" class="icon-btn" style="display:none"><span class="material-symbols-outlined">settings</span><span id="t-manage">Gérer</span></a>
+    <button class="icon-btn" id="back-btn" onclick="goBack()"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span id="t-back">Retour</span></button>
+    <a id="gear-btn" class="icon-btn" style="display:none"><span class="material-symbols-outlined" aria-hidden="true">settings</span><span id="t-manage">Gérer</span></a>
   </div>
-  <div id="content"><div style="text-align:center;color:var(--muted);margin-top:60px"><span class="material-symbols-outlined" style="font-size:40px;display:block;margin-bottom:8px">sync</span></div></div>
+  <div id="content">
+    <!-- Contenu de repli écrit côté serveur : c'est ce que lit un moteur ou un
+         assistant IA quand il n'exécute pas le JS. Le script le remplace dès
+         que la fiche est chargée. -->
+    <article class="seo-album">
+      <h1>__SEO_H1__</h1>
+      <p>__SEO_DESC__</p>
+      <p><a href="/">Tous les albums live</a> · <a href="/comment-ca-marche">Comment ça marche</a></p>
+    </article>
+  </div>
 </main>
 
 <!-- Fiche d'une pochette : crédit, likes, tray card liée, fil de commentaires -->
@@ -565,6 +593,24 @@
 <script src="/static/social.js"></script>
 <script>
 let slug=decodeURIComponent((location.pathname.split('/album/')[1]||'').replace(/\/$/,''));
+
+const SEO_MONTHS=['janvier','février','mars','avril','mai','juin','juillet',
+  'août','septembre','octobre','novembre','décembre'];
+function seoFrDate(raw){
+  const p=String(raw||'').trim().split('-');
+  if(p.length===3&&p.every(x=>/^\d+$/.test(x)))
+    return `${parseInt(p[2],10)} ${SEO_MONTHS[parseInt(p[1],10)-1]||p[1]} ${p[0]}`;
+  return String(raw||'').trim();
+}
+// Titre de l'onglet et des partages : « Artiste — Lieu, date | live2mp3 ».
+function seoTitle(al){
+  const artist=(al.artist||'').trim(), place=(al.venue||al.city||'').trim();
+  const date=seoFrDate(al.date);
+  const head=artist||(al.title||'').trim();
+  if(!head) return '';
+  const where=[place,date].filter(Boolean).join(', ');
+  return where?`${head} — ${where} | live2mp3`:`${head} | live2mp3`;
+}
 
 function goBack(){
   location.href='/';
@@ -683,7 +729,9 @@ async function loadContent(){
   if(!d||!d.album){showNotFound();return;}
   COVER_AUTO=!!d.cover_auto;   // pochette = miniature d'import auto (crédit dédié)
 
-  document.title=`live2mp3 — ${d.album.title||slug}`;
+  // Même titre que celui écrit par le serveur : « Artiste — Lieu, date | live2mp3 ».
+  const al=d.album||{};
+  document.title=seoTitle(al)||`live2mp3 — ${al.title||slug}`;
 
   if(d.imported_by){
     const ps=await fetch(`/api/social/profiles?u=${encodeURIComponent(d.imported_by)}`).then(r=>r.json()).catch(()=>({}));
@@ -715,11 +763,11 @@ function posterFor(username){
 
 function dlSplit(icon,label,pngUrl,pdfUrl){
   return `<div class="dl-split">
-    <a class="icon-btn" href="${pngUrl}"><span class="material-symbols-outlined">${icon}</span> ${label}</a>
+    <a class="icon-btn" href="${pngUrl}"><span class="material-symbols-outlined" aria-hidden="true">${icon}</span> ${label}</a>
     <button class="icon-btn dl-toggle" onclick="this.nextElementSibling.classList.toggle('open');event.stopPropagation()" aria-label="Plus d’options"><svg class="chev" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><polyline points="6 8.5 12 14.5 18 8.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="dl-menu">
-      <a href="${pngUrl}"><span class="material-symbols-outlined">image</span> ${t('dl_png')}</a>
-      <a href="${pdfUrl}"><span class="material-symbols-outlined">picture_as_pdf</span> ${t('dl_pdf')}</a>
+      <a href="${pngUrl}"><span class="material-symbols-outlined" aria-hidden="true">image</span> ${t('dl_png')}</a>
+      <a href="${pdfUrl}"><span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span> ${t('dl_pdf')}</a>
     </div>
   </div>`;
 }
@@ -732,14 +780,14 @@ function renderAlbum(d){
   for(const tc of(d.track_covers||[]))tcMap[tc.track_n]=tc;
   const set=(d.tracks||[]).map(tr=>{
     const dl=(ME.can_download&&tr.dl)
-      ?`<a href="/download/${slug}/track/${tr.n}" title="${t('dltrack')}"><span class="material-symbols-outlined">download</span></a>`:'';
+      ?`<a href="/download/${slug}/track/${tr.n}" title="${t('dltrack')}"><span class="material-symbols-outlined" aria-hidden="true">download</span></a>`:'';
     if(d.per_track_covers){
       const tc=tcMap[tr.n];
       const canView=!!tc;
       const inner=tc
         ?`<img class="tc-thumb" src="${tc.cover_thumb||tc.cover_url}" alt="${L2M.esc(tr.title)}" loading="lazy">`
-        :`<span class="tc-thumb-ph"><span class="material-symbols-outlined">image</span></span>`;
-      const hint=canView?`<div class="tc-view-hint"><span class="material-symbols-outlined">zoom_in</span></div>`:'';
+        :`<span class="tc-thumb-ph"><span class="material-symbols-outlined" aria-hidden="true">image</span></span>`;
+      const hint=canView?`<div class="tc-view-hint"><span class="material-symbols-outlined" aria-hidden="true">zoom_in</span></div>`:'';
       return `<li class="has-tc"><div class="tc-slot-wrap${canView?' can-view':''}" data-n="${tr.n}">${inner}${hint}</div><span class="n">${String(tr.n).padStart(2,'0')}</span><span class="tt">${L2M.esc(tr.title)}</span>${dl}</li>`;
     }
     return `<li><span class="n">${String(tr.n).padStart(2,'0')}</span><span class="tt">${L2M.esc(tr.title)}</span>${dl}</li>`;
@@ -748,13 +796,13 @@ function renderAlbum(d){
   let dlHtml='';
   if(ME.can_download){
     let links='';
-    if(d.has_mp3)links+=`<a class="primary" href="/download/${slug}/mp3"><span class="material-symbols-outlined">library_music</span> ${t('full')}</a>`;
-    if(d.has_mp4)links+=`<a class="icon-btn" href="/download/${slug}/mp4"><span class="material-symbols-outlined">movie</span> MP4</a>`;
+    if(d.has_mp3)links+=`<a class="primary" href="/download/${slug}/mp3"><span class="material-symbols-outlined" aria-hidden="true">library_music</span> ${t('full')}</a>`;
+    if(d.has_mp4)links+=`<a class="icon-btn" href="/download/${slug}/mp4"><span class="material-symbols-outlined" aria-hidden="true">movie</span> MP4</a>`;
     if(d.has_cover)links+=dlSplit('image',t('cover'),`/download/${slug}/cover`,`/download/${slug}/cover/pdf`);
     if(d.has_traycard)links+=dlSplit('description',t('traycard'),`/download/${slug}/traycard`,`/download/${slug}/traycard/pdf`);
     if(links)dlHtml=`<div class="al-dl">${links}</div>`;
   }else{
-    dlHtml=`<div class="al-dl"><span class="lock-inline"><span class="material-symbols-outlined">lock</span>${t('lockdl')}</span><a class="icon-btn" href="/outpost.goauthentik.io/start?rd=/album/${slug}" style="margin:0;height:32px;font-size:12.5px;padding:0 12px"><span class="material-symbols-outlined">login</span> ${t('login')}</a></div>`;
+    dlHtml=`<div class="al-dl"><span class="lock-inline"><span class="material-symbols-outlined" aria-hidden="true">lock</span>${t('lockdl')}</span><a class="icon-btn" href="/outpost.goauthentik.io/start?rd=/album/${slug}" style="margin:0;height:32px;font-size:12.5px;padding:0 12px"><span class="material-symbols-outlined" aria-hidden="true">login</span> ${t('login')}</a></div>`;
   }
 
   const srcUrl=d.source_url||'';
@@ -764,7 +812,7 @@ function renderAlbum(d){
     const srcContent=srcUrl
       ?`<a class="source-link" href="${srcUrl}" target="_blank" rel="noopener">${L2M.esc(srcLabel||srcUrl)}</a>`
       :`<span>${L2M.esc(srcLabel)}</span>`;
-    sourceHtml=`<div class="source-row"><span class="material-symbols-outlined">link</span>${srcContent}</div>`;
+    sourceHtml=`<div class="source-row"><span class="material-symbols-outlined" aria-hidden="true">link</span>${srcContent}</div>`;
   }
 
   const posterHtml=posterFor(d.imported_by);
@@ -776,7 +824,7 @@ function renderAlbum(d){
   const entLink=(type,label,text)=>{const e=entOf(type,label);
     return e?`<a class="entity-link" href="/${type}/${encodeURIComponent(e.id)}">${L2M.esc(text)}</a>`:L2M.esc(text);};
   const gGuests=(a.guests||[]).filter(g=>g&&g.id);
-  const guestsHtml=gGuests.length?`<div class="al-guests"><span class="material-symbols-outlined">group</span>${
+  const guestsHtml=gGuests.length?`<div class="al-guests"><span class="material-symbols-outlined" aria-hidden="true">group</span>${
     gGuests.map(g=>`<a class="entity-link" href="/artist/${encodeURIComponent(g.id)}">${L2M.esc(g.name||g.label)}</a>`).join(', ')}</div>`:'';
 
   document.getElementById('content').innerHTML=`
@@ -789,20 +837,20 @@ function renderAlbum(d){
           if(!ME.is_gestionnaire||!d.status)return '';
           const IC={draft:'draft',unpublished:'visibility_off',published_audio:'graphic_eq',published_av:'movie'};
           if(!IC[d.status])return '';
-          return ` <span class="status-chip st-${d.status}"><span class="material-symbols-outlined">${IC[d.status]}</span>${t('status_'+d.status)}</span>`;
+          return ` <span class="status-chip st-${d.status}"><span class="material-symbols-outlined" aria-hidden="true">${IC[d.status]}</span>${t('status_'+d.status)}</span>`;
         })()}</h1>
         <div class="al-meta">
-          <span class="al-meta-item${a.date?'':' muted-placeholder'}"><span class="material-symbols-outlined">calendar_month</span>${L2M.esc(dateStr)}</span>
-          <span class="al-meta-item${a.venue?'':' muted-placeholder'}"><span class="material-symbols-outlined">location_on</span>${a.venue?entLink('venue',a.venue,venueStr):L2M.esc(venueStr)}</span>
-          ${a.festival?`<span class="al-meta-item"><span class="material-symbols-outlined">festival</span>${entLink('festival',a.festival,a.festival)}</span>`:''}
+          <span class="al-meta-item${a.date?'':' muted-placeholder'}"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>${L2M.esc(dateStr)}</span>
+          <span class="al-meta-item${a.venue?'':' muted-placeholder'}"><span class="material-symbols-outlined" aria-hidden="true">location_on</span>${a.venue?entLink('venue',a.venue,venueStr):L2M.esc(venueStr)}</span>
+          ${a.festival?`<span class="al-meta-item"><span class="material-symbols-outlined" aria-hidden="true">festival</span>${entLink('festival',a.festival,a.festival)}</span>`:''}
         </div>
         ${guestsHtml}
         ${posterHtml?`<div class="al-poster">${posterHtml}<span class="al-import-manner">${d.import_source==='url'?t('import_auto'):t('import_manual')}</span></div>`:''}
         ${sourceHtml}
         ${tags?`<div class="tags">${tags}</div>`:''}
         <div class="al-social">
-          <button id="like-btn" class="soc-btn is-like"><span class="material-symbols-outlined">favorite</span><span id="like-count">—</span></button>
-          <button id="comment-btn" class="soc-btn is-comment" onclick="scrollToComments()"><span class="material-symbols-outlined">chat_bubble</span><span id="comment-count">—</span></button>
+          <button id="like-btn" class="soc-btn is-like"><span class="material-symbols-outlined" aria-hidden="true">favorite</span><span id="like-count">—</span></button>
+          <button id="comment-btn" class="soc-btn is-comment" onclick="scrollToComments()"><span class="material-symbols-outlined" aria-hidden="true">chat_bubble</span><span id="comment-count">—</span></button>
         </div>
       </div>
     </div>
@@ -867,7 +915,7 @@ async function initSocialActions(){
 
   function paintLike(){
     btnLike.className='soc-btn is-like'+(liked?' liked':'');
-    btnLike.innerHTML=`<span class="material-symbols-outlined">favorite</span>${likes}`;
+    btnLike.innerHTML=`<span class="material-symbols-outlined" aria-hidden="true">favorite</span>${likes}`;
     btnLike.title=ME.authenticated?(liked?t('liked'):t('like')):t('login_to_like');
   }
   function paintComment(){
@@ -947,7 +995,7 @@ function footerHtml(c,kind){
   // même emplacement que « Pochette par X ». Vaut pour la pseudo-cover manifest
   // (id:0, COVER_AUTO) comme pour une vraie ligne marquée `auto`.
   if(kind==='cover'&&((!c.id&&COVER_AUTO)||c.auto))
-    return `<div class="cr-footer"><span class="cr-auto"><span class="material-symbols-outlined">auto_awesome</span>${t('cover_auto_badge')}</span></div>`;
+    return `<div class="cr-footer"><span class="cr-auto"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>${t('cover_auto_badge')}</span></div>`;
   // Auteur inconnu (pochette antérieure au système de propositions) : pas de crédit.
   if(!c.id||!c.username)return `<div class="cr-footer"></div>`;
   const poster=L2M.poster(
@@ -972,13 +1020,13 @@ function renderCarousel(){
   const kind=s?s.kind:'cover';
 
   const uploadOverlay=ME.can_download
-    ?`<div class="cr-upload-overlay" id="cr-add" title="${t('cv_add')}"><span class="material-symbols-outlined">add_photo_alternate</span><span>${t('cv_add')}</span></div>`
+    ?`<div class="cr-upload-overlay" id="cr-add" title="${t('cv_add')}"><span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span><span>${t('cv_add')}</span></div>`
     :'';
 
   col.innerHTML=`
     <div class="cr">
       <div class="al-cover${kind==='traycard'?' is-tray':''}" id="cr-art">${faceHtml(c,kind)}</div>
-      ${showPinBadge(c)&&kind==='cover'?`<span class="cr-pin" title="${t('cv_pinned')}"><span class="material-symbols-outlined">push_pin</span></span>`:''}
+      ${showPinBadge(c)&&kind==='cover'?`<span class="cr-pin" title="${t('cv_pinned')}"><span class="material-symbols-outlined" aria-hidden="true">push_pin</span></span>`:''}
       ${multi?`<span class="cr-count">${IDX+1}/${SLIDES.length}</span>
         <button class="cr-arrow prev" id="cr-prev" title="${t('cv_prev')}" aria-label="${t('cv_prev')}"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="15.5 6 9.5 12 15.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="cr-arrow next" id="cr-next" title="${t('cv_next')}" aria-label="${t('cv_next')}"><svg class="chev" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><polyline points="8.5 6 14.5 12 8.5 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
@@ -1121,7 +1169,7 @@ function videoSectionHtml(d){
     const act=busy?`<p class="vid-busy"><span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span><span data-vt="vi_busy">${VT('vi_busy')}</span></p>`
       :can?`<button class="icon-btn" id="vi-open" data-replace="1" title="${VT('vi_replace')}" aria-label="${VT('vi_replace')}"><span class="material-symbols-outlined" aria-hidden="true">video_file</span><span data-vt="vi_replace">${VT('vi_replace')}</span></button>`:'';
     return `<div class="sec sec-video"><div class="vid-head">${head}${act}</div>
-      <div class="vid-thumb" id="vid-thumb" title="${VT('video_open')}"><span class="vid-play"><span class="material-symbols-outlined">play_circle</span></span></div>
+      <div class="vid-thumb" id="vid-thumb" title="${VT('video_open')}"><span class="vid-play"><span class="material-symbols-outlined" aria-hidden="true">play_circle</span></span></div>
       ${vidExtrasHtml(d,can&&!busy)}
     </div>`;
   }
@@ -1513,8 +1561,8 @@ function paintVs(){
         <span>${(!ro&&ME.authenticated)?VT('empty'):VT('empty_ro')}</span></span>`;
   // Plusieurs propositions par visuel, comme les pochettes : la 1re est la gagnante (épinglée, puis likes).
   const nav=list.length>1
-    ?`<button class="vs-nav prev" id="vs-prev" aria-label="${VT('prev')}"><span class="material-symbols-outlined">chevron_left</span></button>
-      <button class="vs-nav next" id="vs-next" aria-label="${VT('next')}"><span class="material-symbols-outlined">chevron_right</span></button>
+    ?`<button class="vs-nav prev" id="vs-prev" aria-label="${VT('prev')}"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
+      <button class="vs-nav next" id="vs-next" aria-label="${VT('next')}"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
       <span class="vs-count">${VS_IDX+1} / ${list.length}</span>`:'';
   const like=(win&&!ro&&win.id)?`<button class="vm-act${win.liked?' liked':''}" id="vs-like"
         title="${ME.authenticated?VT('like'):VT('login_to_like')}">
@@ -1640,24 +1688,24 @@ function paintModal(id){
         <div class="cr-credit" style="margin-top:0">${c.auto
           ?`<span class="cr-auto"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>${t('cover_auto_badge')}</span>`
           :c.username?L2M.poster({username:c.username,display_name:c.display_name,avatar:c.avatar},t('cv_by')):''}
-          ${showPinBadge(c)?`<span class="cr-tray-badge"><span class="material-symbols-outlined">push_pin</span>${t('cv_pinned')}</span>`:''}
+          ${showPinBadge(c)?`<span class="cr-tray-badge"><span class="material-symbols-outlined" aria-hidden="true">push_pin</span>${t('cv_pinned')}</span>`:''}
         </div>
         ${c.caption?`<p class="cm-caption">${L2M.esc(c.caption)}</p>`:''}
         <div class="social-actions" style="margin-top:12px">
           <button class="soc-action${c.liked?' liked':''}" id="cm-like"
             title="${ME.authenticated?t('like'):t('login_to_like')}">
-            <span class="material-symbols-outlined">favorite</span>${c.likes}</button>
+            <span class="material-symbols-outlined" aria-hidden="true">favorite</span>${c.likes}</button>
           <button class="soc-action" id="cm-comment" title="${t('cv_comments')}">
-            <span class="material-symbols-outlined">comment</span>${c.comments}</button>
+            <span class="material-symbols-outlined" aria-hidden="true">comment</span>${c.comments}</button>
         </div>
         <div class="cm-actions">
           ${ME.authenticated?dlSplit('image',t('cv_dl_cover'),`/download/cover/${c.id}`,`/download/cover/${c.id}/pdf`):''}
           ${ME.authenticated&&c.has_traycard?dlSplit('description',t('cv_dl_tray'),`/download/traycard/${c.id}`,`/download/traycard/${c.id}/pdf`):''}
           ${ME.is_gestionnaire?`<button class="icon-btn" id="cm-pin">
-            <span class="material-symbols-outlined">push_pin</span>
+            <span class="material-symbols-outlined" aria-hidden="true">push_pin</span>
             ${c.pinned?t('cv_unpin'):t('cv_pin')}</button>`:''}
           ${mine?`<button class="icon-btn" id="cm-del">
-            <span class="material-symbols-outlined">delete</span> ${t('cv_delete')}</button>`:''}
+            <span class="material-symbols-outlined" aria-hidden="true">delete</span> ${t('cv_delete')}</button>`:''}
         </div>
       </div>
     </div>`;
@@ -1807,7 +1855,7 @@ document.addEventListener('keydown',e=>{
 
 function showNotFound(){
   document.getElementById('content').innerHTML=
-    `<div class="not-found"><span class="material-symbols-outlined">album</span>${t('not_found')}</div>`;
+    `<div class="not-found"><span class="material-symbols-outlined" aria-hidden="true">album</span>${t('not_found')}</div>`;
 }
 
 // ── Lightbox (agrandir image dans la modale pochette) ────────────────────────
