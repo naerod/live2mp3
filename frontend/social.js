@@ -638,9 +638,9 @@ const L2M = (function () {
   function userMenu(mountEl, meData, opts) {
     opts = opts || {};
     const uname = meData.username;
-    // Bascule prod <-> préprod (même page) : la préprod n'est proposée qu'aux admins.
+    // Bascule prod <-> préprod (même page) : réservée aux admins, comme « Voir en tant que ».
     const h = location.hostname, isPre = /^preprod[-.]/.test(h);
-    const envLink = isPre ? `${location.protocol}//${h.replace(/^preprod[-.]/, "")}${location.pathname}${location.search}`
+    const envLink = !meData.is_admin ? null : isPre ? `${location.protocol}//${h.replace(/^preprod[-.]/, "")}${location.pathname}${location.search}`
       : meData.is_admin && h.endsWith("naerod.com") ? `${location.protocol}//preprod-${h}${location.pathname}${location.search}` : null;
     mountEl.innerHTML = `
       <button class="um-trigger" aria-label="menu" aria-haspopup="true">${avatar(meData, false)}</button>

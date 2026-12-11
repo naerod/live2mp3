@@ -12,13 +12,15 @@
         "Chaque fiche album a son propre titre et sa description dans les résultats de recherche.",
         "Un album inexistant ou non publié répond désormais en vraie page 404.",
         "Nouvelle page « Comment ça marche » avec sa FAQ.",
-        "Menu du profil : bouton « Afficher la préprod / Afficher la prod » sous « Voir en tant que… », séparé de Déconnexion."
+        "Menu du profil : bouton « Afficher la préprod / Afficher la prod » sous « Voir en tant que… », séparé de Déconnexion.",
+        "« Voir en tant que… » et « Afficher la prod / la préprod » sont réservés aux administrateurs."
       ],
       "en": [
         "Each album page has its own title and description in search results.",
         "A missing or unpublished album now returns a real 404 page.",
         "New « How it works » page with its FAQ.",
-        "Profile menu: “Show preprod / Show prod” button under “View as…”, set apart from Sign out."
+        "Profile menu: “Show preprod / Show prod” button under “View as…”, set apart from Sign out.",
+        "“View as…” and “Show prod / preprod” are now for administrators only."
       ]
     },
     {
