@@ -2,6 +2,20 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.37",
+      "date": "2026-12-11",
+      "title": {
+        "fr": "Vitrine : styles communs",
+        "en": "Showcase: shared styles"
+      },
+      "fr": [
+        "La mise en page de la vitrine vient maintenant de la banque commune naerod-ui (même rendu qu'avant)."
+      ],
+      "en": [
+        "The showcase layout now comes from the shared naerod-ui bank (same look as before)."
+      ]
+    },
+    {
       "v": "1.36",
       "date": "2026-12-11",
       "title": {
