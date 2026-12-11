@@ -539,12 +539,6 @@ _SEO_NOT_FOUND = {
 def robots_txt() -> str:
     """Prod : vitrine indexable, outil et API exclus. Hors prod : rien
     d'indexable (la preprod ne doit jamais apparaître dans un moteur).
-
-    Les robots des assistants IA sont autorisés nommément : c'est ce qui permet
-    à ChatGPT, Perplexity, Claude ou Gemini de lire et citer le site. Attention :
-    sur le domaine naerod.com, Cloudflare sert aujourd'hui SON robots.txt géré,
-    qui bloque GPTBot/ClaudeBot/PerplexityBot ; ce fichier ne s'applique qu'une
-    fois ce réglage Cloudflare désactivé (voir la PR).
     """
     if os.environ.get("APP_ENV", "prod") != "prod":
         return "User-agent: *\nDisallow: /\n"
@@ -552,18 +546,7 @@ def robots_txt() -> str:
             "Allow: /\n"
             "Disallow: /api/\nDisallow: /app\nDisallow: /download/\n"
             "Disallow: /notifications\nDisallow: /settings\n"
-            "\n# Assistants IA : lecture et citation autorisées.\n"
-            "User-agent: GPTBot\nAllow: /\nDisallow: /api/\nDisallow: /app\n"
-            "User-agent: OAI-SearchBot\nAllow: /\nDisallow: /api/\nDisallow: /app\n"
-            "User-agent: ChatGPT-User\nAllow: /\n"
-            "User-agent: ClaudeBot\nAllow: /\nDisallow: /api/\nDisallow: /app\n"
-            "User-agent: Claude-Web\nAllow: /\n"
-            "User-agent: PerplexityBot\nAllow: /\nDisallow: /api/\nDisallow: /app\n"
-            "User-agent: Google-Extended\nAllow: /\n"
-            "User-agent: Applebot-Extended\nAllow: /\n"
-            "User-agent: MistralAI-User\nAllow: /\n"
-            f"\nSitemap: {_PUBLIC_URL}/sitemap.xml\n"
-            f"# Résumé du site pour les IA : {_PUBLIC_URL}/llms.txt\n")
+            f"Sitemap: {_PUBLIC_URL}/sitemap.xml\n")
 
 
 @app.get("/llms.txt", response_class=PlainTextResponse)
