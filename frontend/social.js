@@ -14,7 +14,7 @@ const L2M = (function () {
       no_comments: "Aucun commentaire pour l'instant. Soyez le premier !",
       confirm_del: "Supprimer ce commentaire ?", like: "J'aime", liked: "Aimé",
       now: "à l'instant", min: "min", h: "h", d: "j", login_like: "Connectez-vous pour aimer",
-      view_profile: "Voir le profil", language: "Langue", logout: "Déconnexion",
+      view_profile: "Voir le profil", language: "Langue", logout: "Déconnexion", show_prod: "Afficher la prod", show_preprod: "Afficher la préprod",
       theme_dark: "Mode sombre", theme_light: "Mode clair", back: "Retour",
       published_by: "Publié par",
       follow: "Suivre", following: "Suivi", unfollow: "Ne plus suivre",
@@ -71,7 +71,7 @@ const L2M = (function () {
       no_comments: "No comments yet. Be the first!",
       confirm_del: "Delete this comment?", like: "Like", liked: "Liked",
       now: "just now", min: "min", h: "h", d: "d", login_like: "Log in to like",
-      view_profile: "View profile", language: "Language", logout: "Log out",
+      view_profile: "View profile", language: "Language", logout: "Log out", show_prod: "Show prod", show_preprod: "Show preprod",
       theme_dark: "Dark mode", theme_light: "Light mode", back: "Back",
       published_by: "Published by",
       follow: "Follow", following: "Following", unfollow: "Unfollow",
@@ -607,7 +607,7 @@ const L2M = (function () {
       if (bell) { bell.style.display = ""; notifBell(bell); }
       um.style.display = "";
       const extraItems = opts.extraItems ? (typeof opts.extraItems === "function" ? opts.extraItems(meData) : opts.extraItems) : [];
-      userMenu(um, { username: sm.username, display_name: sm.display_name, avatar: sm.avatar },
+      userMenu(um, { username: sm.username, display_name: sm.display_name, avatar: sm.avatar, is_admin: !!sm.is_admin },
         { extraItems, onChange: k => {
           if (k === "lang") { refreshHeaderTexts(); if (opts.onLangChange) opts.onLangChange(getLang()); }
           if (opts.onMenuChange) opts.onMenuChange(k);
@@ -638,6 +638,10 @@ const L2M = (function () {
   function userMenu(mountEl, meData, opts) {
     opts = opts || {};
     const uname = meData.username;
+    // Bascule prod <-> préprod (même page) : la préprod n'est proposée qu'aux admins.
+    const h = location.hostname, isPre = /^preprod[-.]/.test(h);
+    const envLink = isPre ? `${location.protocol}//${h.replace(/^preprod[-.]/, "")}${location.pathname}${location.search}`
+      : meData.is_admin && h.endsWith("naerod.com") ? `${location.protocol}//preprod-${h}${location.pathname}${location.search}` : null;
     mountEl.innerHTML = `
       <button class="um-trigger" aria-label="menu" aria-haspopup="true">${avatar(meData, false)}</button>
       <div class="um-pop" role="menu">
@@ -651,6 +655,8 @@ const L2M = (function () {
         <button class="um-item" data-act="theme"><span class="material-symbols-outlined" data-k="themeic"></span><span data-k="theme"></span></button>
         <div class="um-sep"></div>
         ${(opts.extraItems||[]).map((it,i)=>`<button class="um-item" data-extra="${i}"><span class="material-symbols-outlined">${it.icon}</span><span data-k="extra${i}">${it.label}</span></button>`).join("")}
+        ${envLink ? `<a class="um-item um-env" href="${envLink}"><span class="material-symbols-outlined">${isPre ? "rocket_launch" : "science"}</span><span data-k="env"></span></a>` : ""}
+        ${envLink || (opts.extraItems||[]).length ? `<div class="um-sep"></div>` : ""}
         <a class="um-item danger" href="/api/logout"><span class="material-symbols-outlined">logout</span><span data-k="logout"></span></a>
       </div>`;
     const trigger = mountEl.querySelector(".um-trigger");
@@ -659,7 +665,7 @@ const L2M = (function () {
       const dark = getTheme() === "dark";
       set("profile", t("view_profile")); set("lang", t("language")); mountEl.querySelector('[data-k="langval"]').innerHTML = langSeg(getLang());
       set("settings", t("settings"));
-      set("logout", t("logout")); set("themeic", dark ? "light_mode" : "dark_mode");
+      set("logout", t("logout")); set("env", t(isPre ? "show_prod" : "show_preprod")); set("themeic", dark ? "light_mode" : "dark_mode");
       set("theme", dark ? t("theme_light") : t("theme_dark"));
     }
     refresh();
