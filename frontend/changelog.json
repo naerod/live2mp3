@@ -11,12 +11,14 @@
       "fr": [
         "Chaque fiche album a son propre titre et sa description dans les résultats de recherche.",
         "Un album inexistant ou non publié répond désormais en vraie page 404.",
-        "Nouvelle page « Comment ça marche » avec sa FAQ."
+        "Nouvelle page « Comment ça marche » avec sa FAQ.",
+        "Menu du profil : bouton « Afficher la préprod / Afficher la prod » sous « Voir en tant que… », séparé de Déconnexion."
       ],
       "en": [
         "Each album page has its own title and description in search results.",
         "A missing or unpublished album now returns a real 404 page.",
-        "New « How it works » page with its FAQ."
+        "New « How it works » page with its FAQ.",
+        "Profile menu: “Show preprod / Show prod” button under “View as…”, set apart from Sign out."
       ]
     },
     {
