@@ -39,12 +39,16 @@ from ..manifest import Manifest, jellyfin_stem
 #   x264 crf 18 veryfast : 3,9 Go, 21 min, SSIM 0,9943  (ancien défaut)
 #   x264 crf 23 veryfast : 2,4 Go, 20 min, SSIM 0,9904  (défaut actuel)
 #   x265 crf 26 fast     : 1,4 Go, 75 min, SSIM 0,9859
-# CRF 23 divise le poids par 1,6 sans coût en temps ni perte visible. Le HEVC
+# 2026-12-04 : CRF 23 veryfast jugé trop pixelisé (Tate Modern, source h264 720p
+# à 5 Mbps → sortie à 1 Mbps, SSIM 0,979). Mesure sur 60 s de cette source :
+#   crf 23 veryfast : 1,0 Mbps SSIM 0,979 ; crf 18 medium : 3,6 Mbps SSIM 0,987 (défaut)
+#   crf 16 slow : 5,1 Mbps SSIM 0,989 (≈ la source, poids inutile)
+# Ancienne note : CRF 23 divise le poids par 1,6 sans coût en temps ni perte visible. Le HEVC
 # gagne 1 Go de plus mais quadruple la durée : à n'activer que si le stockage
 # redevient plus contraint que le temps de rendu.
 VIDEO_CODEC = os.environ.get("L2M_VIDEO_CODEC", "libx264")
-VIDEO_CRF = os.environ.get("L2M_VIDEO_CRF", "23")
-VIDEO_PRESET = os.environ.get("L2M_VIDEO_PRESET", "veryfast")
+VIDEO_CRF = os.environ.get("L2M_VIDEO_CRF", "18")
+VIDEO_PRESET = os.environ.get("L2M_VIDEO_PRESET", "medium")
 
 
 # Emplacement du MP4 concert complet. `build/video/` est l'ancien dossier des
@@ -150,12 +154,34 @@ def render_audio(master_wav: Path, start: float, end: float, out: Path,
     ], cancel, paused)
 
 
+UPSCALE_HEIGHT = 1080
+
+
+def needs_upscale(src: Path) -> bool:
+    """Règle du site : 1080p minimum. Une source sous 1920 px de large ET sous
+    1080 px de haut est agrandie (un 1920×900 en 2,39:1 est déjà du 1080p).
+    Lanczos : lecture nette sur écran 1080p/4K, sans inventer de détail
+    (shortcut: pas d'upscale IA, trop lent sans GPU, à reconsidérer avec un GPU)."""
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0",
+             "-show_entries", "stream=width,height", "-of", "csv=p=0", str(src)],
+            capture_output=True, text=True, timeout=60).stdout.strip()
+        w, h = (int(x) for x in out.split(",")[:2])
+    except Exception:
+        return False
+    return w < 1920 and h < UPSCALE_HEIGHT
+
+
 def render_video(master_mkv: Path, start: float, end: float, out: Path,
                  cancel: Callable[[], bool] | None = None,
                  paused: Callable[[], bool] | None = None,
                  on_progress: Callable[[float], None] | None = None,
-                 fade_in: float = 0.0, fade_out: float = 0.0) -> None:
-    """`on_progress(frac)` reçoit l'avancement réel 0→1 du ré-encodage.
+                 fade_in: float = 0.0, fade_out: float = 0.0,
+                 upscale: bool = False) -> None:
+    """`upscale` : mise à l'échelle Lanczos en 1080p de hauteur (cf. needs_upscale).
+
+    `on_progress(frac)` reçoit l'avancement réel 0→1 du ré-encodage.
 
     `fade_in` / `fade_out` : fondu image + son (secondes) au début / à la fin.
 
@@ -175,6 +201,8 @@ def render_video(master_mkv: Path, start: float, end: float, out: Path,
     fade_in = max(0.0, min(fade_in, duration / 2))
     fade_out = max(0.0, min(fade_out, duration / 2))
     vf, af = [], []
+    if upscale:
+        vf.append(f"scale=-2:{UPSCALE_HEIGHT}:flags=lanczos")
     if fade_in:
         vf.append(f"fade=t=in:st=0:d={fade_in:.3f}")
         af.append(f"afade=t=in:st=0:d={fade_in:.3f}")
@@ -285,7 +313,10 @@ def video_filename(m: Manifest, project_slug: str) -> str:
     nom que Jellyfin affiche comme titre de l'item, et celui que porte le
     téléchargement MP4. Recalculé depuis le manifeste, il se met à jour tout
     seul en cas de correction d'artiste/titre/date."""
-    return f"{jellyfin_stem(m.data, project_slug)}.mp4"
+    stem = jellyfin_stem(m.data, project_slug)
+    if m.data.get("video_upscaled"):
+        stem += f" [Upscalé {UPSCALE_HEIGHT}p]"
+    return f"{stem}.mp4"
 
 
 def attached_video(project_dir: Path, m: Manifest) -> Path | None:
@@ -424,7 +455,12 @@ def run(project_dir: str | Path, force: bool = False, video: bool = True,
         v_src, v_start, v_end = master_mkv, todo[0]["start"], todo[-1]["end"]
     else:
         v_src = None
+    upscale = False
     if v_src is not None:
+        upscale = needs_upscale(v_src)
+        if bool(m.data.get("video_upscaled")) != upscale:
+            m.data["video_upscaled"] = upscale   # le nom du MP4 en dépend
+            m.save(touch=False)
         v_name = video_filename(m, project_dir.name)
         # Avant toute purge : récupérer un MP4 déjà encodé (ancien dossier ou
         # ancien nom). Sans ça, la purge le détruirait et on réencoderait
@@ -438,7 +474,8 @@ def run(project_dir: str | Path, force: bool = False, video: bool = True,
             _render_or_cleanup(render_video, v_src, v_start, v_end,
                                v_out, cancel, paused, on_progress=on_video,
                                fade_in=float(fades.get("in") or 0),
-                               fade_out=float(fades.get("out") or 0))
+                               fade_out=float(fades.get("out") or 0),
+                               upscale=upscale)
         elif on_video:
             on_video(1.0)
         rendered["video"].append(str(v_out))

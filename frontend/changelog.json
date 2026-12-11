@@ -2,118 +2,290 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.36",
+      "date": "2026-12-11",
+      "title": {
+        "fr": "Meilleure visibilité dans Google",
+        "en": "Better visibility on Google"
+      },
+      "fr": [
+        "Chaque fiche album a son propre titre et sa description dans les résultats de recherche.",
+        "Un album inexistant ou non publié répond désormais en vraie page 404.",
+        "Nouvelle page « Comment ça marche » avec sa FAQ."
+      ],
+      "en": [
+        "Each album page has its own title and description in search results.",
+        "A missing or unpublished album now returns a real 404 page.",
+        "New « How it works » page with its FAQ."
+      ]
+    },
+    {
+      "v": "1.35.2",
+      "date": "2026-12-04",
+      "title": {
+        "fr": "MP4 en 1080p minimum, mention « Upscalé »",
+        "en": "MP4 at 1080p minimum, « Upscaled » label"
+      },
+      "fr": [
+        "Les concerts dont la source est sous 1080p sont agrandis automatiquement en 1080p (Lanczos).",
+        "Le nom du MP4 (et donc le titre Jellyfin) porte la mention [Upscalé 1080p]."
+      ],
+      "en": [
+        "Concerts whose source is below 1080p are automatically scaled up to 1080p (Lanczos).",
+        "The MP4 file name (and so the Jellyfin title) carries the [Upscaled 1080p] tag."
+      ]
+    },
+    {
+      "v": "1.35.1",
+      "date": "2026-12-04",
+      "title": {
+        "fr": "MP4 plus net, préparation qui retélécharge une source absente",
+        "en": "Sharper MP4, preparation re-downloads a missing source"
+      },
+      "fr": [
+        "Rendu MP4 : qualité nettement supérieure (CRF 18, preset medium) au lieu d'une image pixelisée.",
+        "Préparation d'un album : si le fichier source a disparu, il est retéléchargé au lieu de produire des coupes uniformes erronées."
+      ],
+      "en": [
+        "MP4 render: much better quality (CRF 18, medium preset) instead of a blocky picture.",
+        "Album preparation: if the source file is gone it is re-downloaded instead of producing bogus evenly spaced cuts."
+      ]
+    },
+    {
       "v": "1.35.0",
       "date": "2026-12-04",
-      "title": {"fr": "Mise à jour d'album plus fiable, brouillons sans clignotement", "en": "More reliable album updates, flicker-free drafts"},
-      "fr": ["Mise à jour d'album : visible dans les brouillons, et un 2e clic n'a plus d'effet destructeur.", "setlist.fm : le bouton reprend aussi la date, le lieu + la ville et la tournée.", "La page des brouillons ne clignote plus pendant qu'un import avance."],
-      "en": ["Album update: visible in drafts, and a second click no longer has a destructive effect.", "setlist.fm: the button also fills in the date, venue + city and tour.", "The drafts page no longer flickers while an import progresses."]
+      "title": {
+        "fr": "Mise à jour d'album plus fiable, brouillons sans clignotement",
+        "en": "More reliable album updates, flicker-free drafts"
+      },
+      "fr": [
+        "Mise à jour d'album : visible dans les brouillons, et un 2e clic n'a plus d'effet destructeur.",
+        "setlist.fm : le bouton reprend aussi la date, le lieu + la ville et la tournée.",
+        "La page des brouillons ne clignote plus pendant qu'un import avance."
+      ],
+      "en": [
+        "Album update: visible in drafts, and a second click no longer has a destructive effect.",
+        "setlist.fm: the button also fills in the date, venue + city and tour.",
+        "The drafts page no longer flickers while an import progresses."
+      ]
     },
     {
       "v": "1.34.3",
       "date": "2026-12-03",
-      "title": {"fr": "Brouillons : fini le clignotement", "en": "Drafts: no more flicker"},
-      "fr": ["La page des brouillons ne clignote plus pendant qu'un import avance : elle ne se met à jour que là où quelque chose a changé."],
-      "en": ["The drafts page no longer flickers while an import progresses: it only updates where something changed."]
+      "title": {
+        "fr": "Brouillons : fini le clignotement",
+        "en": "Drafts: no more flicker"
+      },
+      "fr": [
+        "La page des brouillons ne clignote plus pendant qu'un import avance : elle ne se met à jour que là où quelque chose a changé."
+      ],
+      "en": [
+        "The drafts page no longer flickers while an import progresses: it only updates where something changed."
+      ]
     },
     {
       "v": "1.34.2",
       "date": "2026-12-03",
-      "title": {"fr": "Mise à jour d'album plus fiable", "en": "More reliable album update"},
-      "fr": ["Un album en cours de mise à jour apparaît dans les brouillons, et un second clic sur « Refaire l'album » reprend la préparation en cours au lieu de l'écraser."],
-      "en": ["An album being updated now shows in the drafts, and a second click on “Redo the album” resumes the running preparation instead of overwriting it."]
+      "title": {
+        "fr": "Mise à jour d'album plus fiable",
+        "en": "More reliable album update"
+      },
+      "fr": [
+        "Un album en cours de mise à jour apparaît dans les brouillons, et un second clic sur « Refaire l'album » reprend la préparation en cours au lieu de l'écraser."
+      ],
+      "en": [
+        "An album being updated now shows in the drafts, and a second click on “Redo the album” resumes the running preparation instead of overwriting it."
+      ]
     },
     {
       "v": "1.34.1",
       "date": "2026-12-03",
-      "title": {"fr": "setlist.fm : tout est repris", "en": "setlist.fm: everything is imported"},
-      "fr": ["« Récupérer la setlist » remplit maintenant aussi la date, le lieu (avec la ville) et la tournée du concert, en plus des titres."],
-      "en": ["“Fetch the setlist” now also fills in the concert date, venue (with city) and tour, along with the titles."]
+      "title": {
+        "fr": "setlist.fm : tout est repris",
+        "en": "setlist.fm: everything is imported"
+      },
+      "fr": [
+        "« Récupérer la setlist » remplit maintenant aussi la date, le lieu (avec la ville) et la tournée du concert, en plus des titres."
+      ],
+      "en": [
+        "“Fetch the setlist” now also fills in the concert date, venue (with city) and tour, along with the titles."
+      ]
     },
     {
       "v": "1.34.0",
       "date": "2026-12-03",
-      "title": {"fr": "Liens archive.org, fondu MP4 et mise à jour d'album", "en": "archive.org links, MP4 fade and album update"},
-      "fr": ["Les vidéos d'archive.org sont prises en charge (si une page contient plusieurs fichiers, live2mp3 propose un lien par fichier).",
-             "Fondu image et son au début et à la fin du concert en MP4, réglable dans l'éditeur (0 à 30 secondes).",
-             "« Importer → Découpe par l'IA → Mettre à jour un album existant » : refaire un album depuis un nouveau lien en repassant par l'éditeur. Les titres sont conservés ; les MP3 et le MP4 en ligne ne changent qu'à la validation."],
-      "en": ["archive.org videos are supported (if a page holds several files, live2mp3 lists one link per file).",
-             "Picture and sound fade at the start and end of the concert MP4, set in the editor (0 to 30 seconds).",
-             "“Import → AI splitting → Update an existing album”: redo an album from a new link through the editor again. Titles are kept; the online MP3s and MP4 only change when you validate."]
+      "title": {
+        "fr": "Liens archive.org, fondu MP4 et mise à jour d'album",
+        "en": "archive.org links, MP4 fade and album update"
+      },
+      "fr": [
+        "Les vidéos d'archive.org sont prises en charge (si une page contient plusieurs fichiers, live2mp3 propose un lien par fichier).",
+        "Fondu image et son au début et à la fin du concert en MP4, réglable dans l'éditeur (0 à 30 secondes).",
+        "« Importer → Découpe par l'IA → Mettre à jour un album existant » : refaire un album depuis un nouveau lien en repassant par l'éditeur. Les titres sont conservés ; les MP3 et le MP4 en ligne ne changent qu'à la validation."
+      ],
+      "en": [
+        "archive.org videos are supported (if a page holds several files, live2mp3 lists one link per file).",
+        "Picture and sound fade at the start and end of the concert MP4, set in the editor (0 to 30 seconds).",
+        "“Import → AI splitting → Update an existing album”: redo an album from a new link through the editor again. Titles are kept; the online MP3s and MP4 only change when you validate."
+      ]
     },
     {
       "v": "1.33.4",
       "date": "2026-12-03",
-      "title": {"fr": "Mettre à jour un album", "en": "Update an album"},
-      "fr": ["Dans « Importer → Découpe par l'IA », un nouveau choix « Mettre à jour un album existant » refait un album depuis un nouveau lien (meilleure qualité, import raté, nouvelle version) en repassant par l'éditeur. Les titres sont conservés ; les MP3 et le MP4 en ligne ne changent qu'à la validation."],
-      "en": ["In “Import → AI splitting”, a new “Update an existing album” choice redoes an album from a new link (better quality, failed import, new version) through the editor again. Titles are kept; the online MP3s and MP4 only change when you validate."]
+      "title": {
+        "fr": "Mettre à jour un album",
+        "en": "Update an album"
+      },
+      "fr": [
+        "Dans « Importer → Découpe par l'IA », un nouveau choix « Mettre à jour un album existant » refait un album depuis un nouveau lien (meilleure qualité, import raté, nouvelle version) en repassant par l'éditeur. Les titres sont conservés ; les MP3 et le MP4 en ligne ne changent qu'à la validation."
+      ],
+      "en": [
+        "In “Import → AI splitting”, a new “Update an existing album” choice redoes an album from a new link (better quality, failed import, new version) through the editor again. Titles are kept; the online MP3s and MP4 only change when you validate."
+      ]
     },
     {
       "v": "1.33.3",
       "date": "2026-12-03",
-      "title": {"fr": "Fondu du MP4", "en": "MP4 fade"},
-      "fr": ["Dans l'éditeur, on peut régler un fondu (image et son) au début et à la fin du concert en MP4, de 0 à 30 secondes. Modifier ce réglage sur un album existant ré-encode son MP4."],
-      "en": ["In the editor you can set a fade (picture and sound) at the start and end of the concert MP4, from 0 to 30 seconds. Changing it on an existing album re-encodes its MP4."]
+      "title": {
+        "fr": "Fondu du MP4",
+        "en": "MP4 fade"
+      },
+      "fr": [
+        "Dans l'éditeur, on peut régler un fondu (image et son) au début et à la fin du concert en MP4, de 0 à 30 secondes. Modifier ce réglage sur un album existant ré-encode son MP4."
+      ],
+      "en": [
+        "In the editor you can set a fade (picture and sound) at the start and end of the concert MP4, from 0 to 30 seconds. Changing it on an existing album re-encodes its MP4."
+      ]
     },
     {
       "v": "1.33.2",
       "date": "2026-12-03",
-      "title": {"fr": "Liens archive.org", "en": "archive.org links"},
-      "fr": ["Les vidéos d'archive.org sont prises en charge. Si une page contient plusieurs fichiers, live2mp3 propose les liens de chacun à coller."],
-      "en": ["archive.org videos are now supported. If a page holds several files, live2mp3 lists a link for each one to paste."]
+      "title": {
+        "fr": "Liens archive.org",
+        "en": "archive.org links"
+      },
+      "fr": [
+        "Les vidéos d'archive.org sont prises en charge. Si une page contient plusieurs fichiers, live2mp3 propose les liens de chacun à coller."
+      ],
+      "en": [
+        "archive.org videos are now supported. If a page holds several files, live2mp3 lists a link for each one to paste."
+      ]
     },
     {
       "v": "1.33.1",
       "date": "2026-11-29",
-      "title": {"fr": "Liens BBC iPlayer", "en": "BBC iPlayer links"},
-      "fr": ["Les liens BBC iPlayer (bloqués hors Royaume-Uni) sont lus et téléchargés via une connexion britannique."],
-      "en": ["BBC iPlayer links (blocked outside the UK) are now read and downloaded through a UK connection."]
+      "title": {
+        "fr": "Liens BBC iPlayer",
+        "en": "BBC iPlayer links"
+      },
+      "fr": [
+        "Les liens BBC iPlayer (bloqués hors Royaume-Uni) sont lus et téléchargés via une connexion britannique."
+      ],
+      "en": [
+        "BBC iPlayer links (blocked outside the UK) are now read and downloaded through a UK connection."
+      ]
     },
     {
       "v": "1.33.0",
       "date": "2026-11-27",
-      "title": {"fr": "Appli Android, mobile, Jellyfin 12 et pochettes", "en": "Android app, mobile, Jellyfin 12 and covers"},
-      "fr": ["live2mp3 s'installe comme une appli Android : icône sur l'écran d'accueil, affichage plein écran.", "Éditeur de pistes lisible sur mobile : timecodes complets, actions sur la ligne du titre.", "File de rendu : flèches ↑ ↓ pour réorganiser les rendus en attente.", "Jellyfin 12 : les albums publiés et leurs pochettes arrivent de nouveau dans Finamp ; un envoi, un épinglage ou une suppression de pochette depuis la preprod y est répercuté."],
-      "en": ["live2mp3 installs as an Android app: home-screen icon, full-screen display.", "Track editor fits on mobile: full timecodes, actions on the title line.", "Render queue: ↑ ↓ arrows to reorder queued renders.", "Jellyfin 12: published albums and their covers reach Finamp again; uploading, pinning or deleting a cover from preprod is now carried over."]
+      "title": {
+        "fr": "Appli Android, mobile, Jellyfin 12 et pochettes",
+        "en": "Android app, mobile, Jellyfin 12 and covers"
+      },
+      "fr": [
+        "live2mp3 s'installe comme une appli Android : icône sur l'écran d'accueil, affichage plein écran.",
+        "Éditeur de pistes lisible sur mobile : timecodes complets, actions sur la ligne du titre.",
+        "File de rendu : flèches ↑ ↓ pour réorganiser les rendus en attente.",
+        "Jellyfin 12 : les albums publiés et leurs pochettes arrivent de nouveau dans Finamp ; un envoi, un épinglage ou une suppression de pochette depuis la preprod y est répercuté."
+      ],
+      "en": [
+        "live2mp3 installs as an Android app: home-screen icon, full-screen display.",
+        "Track editor fits on mobile: full timecodes, actions on the title line.",
+        "Render queue: ↑ ↓ arrows to reorder queued renders.",
+        "Jellyfin 12: published albums and their covers reach Finamp again; uploading, pinning or deleting a cover from preprod is now carried over."
+      ]
     },
     {
       "v": "1.32.5",
       "date": "2026-11-27",
-      "title": {"fr": "File de rendu : flèches ; pochettes : Finamp à jour", "en": "Render queue: arrows; covers: Finamp up to date"},
-      "fr": ["Brouillons : chaque rendu en attente a des flèches ↑ ↓ pour changer l'ordre (le glisser-déposer ne marchait pas au toucher).", "Les infos d'un rendu passent à la ligne sur petit écran au lieu d'être coupées.", "Pochettes : un envoi, un épinglage ou une suppression depuis la preprod atteint désormais Jellyfin/Finamp, y compris pour un album de production."],
-      "en": ["Drafts: each queued render has ↑ ↓ arrows to change the order (drag and drop does not work on touch).", "A render's details now wrap on small screens instead of being cut off.", "Covers: uploading, pinning or deleting from preprod now reaches Jellyfin/Finamp, including for a production album."]
+      "title": {
+        "fr": "File de rendu : flèches ; pochettes : Finamp à jour",
+        "en": "Render queue: arrows; covers: Finamp up to date"
+      },
+      "fr": [
+        "Brouillons : chaque rendu en attente a des flèches ↑ ↓ pour changer l'ordre (le glisser-déposer ne marchait pas au toucher).",
+        "Les infos d'un rendu passent à la ligne sur petit écran au lieu d'être coupées.",
+        "Pochettes : un envoi, un épinglage ou une suppression depuis la preprod atteint désormais Jellyfin/Finamp, y compris pour un album de production."
+      ],
+      "en": [
+        "Drafts: each queued render has ↑ ↓ arrows to change the order (drag and drop does not work on touch).",
+        "A render's details now wrap on small screens instead of being cut off.",
+        "Covers: uploading, pinning or deleting from preprod now reaches Jellyfin/Finamp, including for a production album."
+      ]
     },
     {
       "v": "1.32.5",
       "date": "2026-11-27",
-      "title": {"fr": "Jellyfin 12 : synchronisation rétablie (correctif)", "en": "Jellyfin 12: sync restored (fix)"},
-      "fr": ["Les albums publiés apparaissent de nouveau dans Jellyfin/Finamp : l'authentification de la synchronisation est adaptée à Jellyfin 12."],
-      "en": ["Published albums show up again in Jellyfin/Finamp: sync authentication now matches Jellyfin 12."]
+      "title": {
+        "fr": "Jellyfin 12 : synchronisation rétablie (correctif)",
+        "en": "Jellyfin 12: sync restored (fix)"
+      },
+      "fr": [
+        "Les albums publiés apparaissent de nouveau dans Jellyfin/Finamp : l'authentification de la synchronisation est adaptée à Jellyfin 12."
+      ],
+      "en": [
+        "Published albums show up again in Jellyfin/Finamp: sync authentication now matches Jellyfin 12."
+      ]
     },
     {
       "v": "1.32.4",
       "date": "2026-11-27",
-      "title": {"fr": "Installable sur Android (appli)", "en": "Installable on Android (app)"},
-      "fr": ["live2mp3 est désormais une appli installable (PWA) : Chrome propose « Installer l'application », icône sur l'écran d'accueil, affichage plein écran."],
-      "en": ["live2mp3 is now an installable app (PWA): Chrome offers “Install app”, home-screen icon, full-screen display."]
+      "title": {
+        "fr": "Installable sur Android (appli)",
+        "en": "Installable on Android (app)"
+      },
+      "fr": [
+        "live2mp3 est désormais une appli installable (PWA) : Chrome propose « Installer l'application », icône sur l'écran d'accueil, affichage plein écran."
+      ],
+      "en": [
+        "live2mp3 is now an installable app (PWA): Chrome offers “Install app”, home-screen icon, full-screen display."
+      ]
     },
     {
       "v": "1.32.3",
       "date": "2026-11-27",
-      "title": {"fr": "Éditeur de pistes lisible sur mobile", "en": "Track editor fits on mobile"},
-      "fr": ["Mobile : les timecodes de chaque piste ne sont plus coupés, et lecture/suppression passent sur la ligne du titre."],
-      "en": ["Mobile: each track's timecodes are no longer cut off, and play/delete move to the title line."]
+      "title": {
+        "fr": "Éditeur de pistes lisible sur mobile",
+        "en": "Track editor fits on mobile"
+      },
+      "fr": [
+        "Mobile : les timecodes de chaque piste ne sont plus coupés, et lecture/suppression passent sur la ligne du titre."
+      ],
+      "en": [
+        "Mobile: each track's timecodes are no longer cut off, and play/delete move to the title line."
+      ]
     },
     {
       "v": "1.32.1",
       "date": "2026-11-23",
-      "title": {"fr": "Années des concerts dans Jellyfin (correctif)", "en": "Concert years in Jellyfin (fix)"},
-      "fr": ["Jellyfin : l'année et la date de chaque concert vidéo sont désormais réellement appliquées."],
-      "en": ["Jellyfin: each video concert's year and date are now actually applied."]
+      "title": {
+        "fr": "Années des concerts dans Jellyfin (correctif)",
+        "en": "Concert years in Jellyfin (fix)"
+      },
+      "fr": [
+        "Jellyfin : l'année et la date de chaque concert vidéo sont désormais réellement appliquées."
+      ],
+      "en": [
+        "Jellyfin: each video concert's year and date are now actually applied."
+      ]
     },
     {
       "v": "1.32.0",
       "date": "2026-11-22",
-      "title": {"fr": "Vidéos bonus, visuels en propositions et années dans Jellyfin", "en": "Bonus videos, artwork suggestions and years in Jellyfin"},
+      "title": {
+        "fr": "Vidéos bonus, visuels en propositions et années dans Jellyfin",
+        "en": "Bonus videos, artwork suggestions and years in Jellyfin"
+      },
       "fr": [
         "Vidéos bonus (Q&A, coulisses…) à côté du concert : lecture, téléchargement, et visibles dans Jellyfin.",
         "Miniature, bannière, poster : plusieurs propositions par visuel, avec likes, épinglage et suppression, comme les pochettes.",
@@ -134,51 +306,100 @@
     {
       "v": "1.31.10",
       "date": "2026-11-22",
-      "title": {"fr": "Visuels Jellyfin visibles d'un environnement à l'autre", "en": "Jellyfin artwork visible across environments"},
-      "fr": ["Correction : la préproduction n'affichait pas la miniature, la bannière ni le poster posés en production."],
-      "en": ["Fix: pre-production did not show the thumbnail, banner or poster set in production."]
+      "title": {
+        "fr": "Visuels Jellyfin visibles d'un environnement à l'autre",
+        "en": "Jellyfin artwork visible across environments"
+      },
+      "fr": [
+        "Correction : la préproduction n'affichait pas la miniature, la bannière ni le poster posés en production."
+      ],
+      "en": [
+        "Fix: pre-production did not show the thumbnail, banner or poster set in production."
+      ]
     },
     {
       "v": "1.31.9",
       "date": "2026-11-22",
-      "title": {"fr": "Vidéos bonus", "en": "Bonus videos"},
-      "fr": ["Un album peut recevoir des vidéos en plus du concert (Q&A, coulisses…) : lecture et téléchargement sur la fiche, et visibles dans Jellyfin."],
-      "en": ["An album can hold videos on top of the concert (Q&A, behind the scenes…): play and download on the album page, also visible in Jellyfin."]
+      "title": {
+        "fr": "Vidéos bonus",
+        "en": "Bonus videos"
+      },
+      "fr": [
+        "Un album peut recevoir des vidéos en plus du concert (Q&A, coulisses…) : lecture et téléchargement sur la fiche, et visibles dans Jellyfin."
+      ],
+      "en": [
+        "An album can hold videos on top of the concert (Q&A, behind the scenes…): play and download on the album page, also visible in Jellyfin."
+      ]
     },
     {
       "v": "1.31.8",
       "date": "2026-11-22",
-      "title": {"fr": "Le rendu vidéo ne dépublie plus l'album", "en": "Video render no longer unpublishes the album"},
-      "fr": ["Correction : publier un album (ou changer sa pochette) pendant le rendu de la vidéo était annulé à la fin du rendu."],
-      "en": ["Fix: publishing an album (or changing its cover) during the video render was undone when the render finished."]
+      "title": {
+        "fr": "Le rendu vidéo ne dépublie plus l'album",
+        "en": "Video render no longer unpublishes the album"
+      },
+      "fr": [
+        "Correction : publier un album (ou changer sa pochette) pendant le rendu de la vidéo était annulé à la fin du rendu."
+      ],
+      "en": [
+        "Fix: publishing an album (or changing its cover) during the video render was undone when the render finished."
+      ]
     },
     {
       "v": "1.31.7",
       "date": "2026-11-22",
-      "title": {"fr": "Section vidéo redessinée", "en": "Redesigned video section"},
-      "fr": ["Fiche album : la vidéo du concert occupe toute la largeur, le bouton « Remplacer la vidéo » est aligné dans l'en-tête."],
-      "en": ["Album page: the concert video spans the full width, the \"Replace the video\" button sits aligned in the header."]
+      "title": {
+        "fr": "Section vidéo redessinée",
+        "en": "Redesigned video section"
+      },
+      "fr": [
+        "Fiche album : la vidéo du concert occupe toute la largeur, le bouton « Remplacer la vidéo » est aligné dans l'en-tête."
+      ],
+      "en": [
+        "Album page: the concert video spans the full width, the \"Replace the video\" button sits aligned in the header."
+      ]
     },
     {
       "v": "1.31.5",
       "date": "2026-11-22",
-      "title": {"fr": "Année des concerts dans Jellyfin", "en": "Concert year in Jellyfin"},
-      "fr": ["Jellyfin : chaque concert vidéo affiche désormais son année et sa date (avant, seulement si l'année figurait dans le titre)."],
-      "en": ["Jellyfin: every video concert now shows its year and date (previously only when the year was in the title)."]
+      "title": {
+        "fr": "Année des concerts dans Jellyfin",
+        "en": "Concert year in Jellyfin"
+      },
+      "fr": [
+        "Jellyfin : chaque concert vidéo affiche désormais son année et sa date (avant, seulement si l'année figurait dans le titre)."
+      ],
+      "en": [
+        "Jellyfin: every video concert now shows its year and date (previously only when the year was in the title)."
+      ]
     },
     {
       "v": "1.31.4",
       "date": "2026-11-22",
-      "title": {"fr": "Plusieurs propositions par visuel Jellyfin", "en": "Several suggestions per Jellyfin artwork"},
-      "fr": ["Miniature, bannière, poster : plusieurs images peuvent être proposées, on les fait défiler, on les aime ; un gestionnaire épingle ou supprime, comme pour les pochettes."],
-      "en": ["Thumbnail, banner, poster: several images can be suggested, browsed and liked; a manager pins or deletes them, just like covers."]
+      "title": {
+        "fr": "Plusieurs propositions par visuel Jellyfin",
+        "en": "Several suggestions per Jellyfin artwork"
+      },
+      "fr": [
+        "Miniature, bannière, poster : plusieurs images peuvent être proposées, on les fait défiler, on les aime ; un gestionnaire épingle ou supprime, comme pour les pochettes."
+      ],
+      "en": [
+        "Thumbnail, banner, poster: several images can be suggested, browsed and liked; a manager pins or deletes them, just like covers."
+      ]
     },
     {
       "v": "1.31.2",
       "date": "2026-11-22",
-      "title": {"fr": "Lecture complète dans l'éditeur de coupes", "en": "Full playback in the cut editor"},
-      "fr": ["Correction : l'écoute pouvait s'arrêter en plein concert si la préparation de l'audio avait été interrompue ; il est désormais régénéré automatiquement."],
-      "en": ["Fix: playback could stop mid-concert if audio preparation had been interrupted; it is now regenerated automatically."]
+      "title": {
+        "fr": "Lecture complète dans l'éditeur de coupes",
+        "en": "Full playback in the cut editor"
+      },
+      "fr": [
+        "Correction : l'écoute pouvait s'arrêter en plein concert si la préparation de l'audio avait été interrompue ; il est désormais régénéré automatiquement."
+      ],
+      "en": [
+        "Fix: playback could stop mid-concert if audio preparation had been interrupted; it is now regenerated automatically."
+      ]
     },
     {
       "v": "1.31.1",

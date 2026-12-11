@@ -404,27 +404,198 @@ def version() -> dict:
     return {"version": APP_VERSION, "env": APP_ENV, "commit": GIT_COMMIT}
 
 
-# --- SEO : robots.txt / sitemap.xml ----------------------------------------
+# --- SEO : robots.txt / sitemap.xml / titres des fiches --------------------
 _PUBLIC_URL = os.environ.get("L2M_PUBLIC_URL", "https://live2mp3.naerod.com").rstrip("/")
+
+_SEO_MONTHS_FR = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet",
+                  "août", "septembre", "octobre", "novembre", "décembre")
+
+
+def _seo_fr_date(raw: str) -> str:
+    """« 2026-11-03 » → « 3 novembre 2026 ». Autre format → tel quel.
+
+    La date d'un concert est stockée en ISO dans le manifeste ; pour un titre
+    de page et une description lus par un humain, on l'écrit en français.
+    """
+    parts = str(raw or "").strip().split("-")
+    if len(parts) == 3 and all(p.isdigit() for p in parts):
+        try:
+            return f"{int(parts[2])} {_SEO_MONTHS_FR[int(parts[1]) - 1]} {parts[0]}"
+        except (ValueError, IndexError):
+            return str(raw).strip()
+    return str(raw).strip()
+
+
+def _album_seo(slug: str) -> dict | None:
+    """Métadonnées SEO d'une fiche album, lues au manifeste (pas en JS).
+
+    Retourne None si l'album n'existe pas : l'appelant répond alors un vrai 404.
+    """
+    try:
+        m = Manifest.load(PROJECTS_DIR / slug / "manifest.yaml")
+    except Exception:
+        return None
+    # Mêmes règles que /api/catalogue/{slug} : album né en preprod ou non
+    # publié = inexistant pour le public (sinon Google indexe des « Page
+    # introuvable », ce qui était le cas de la fiche signalée par Dorian).
+    if catalogue.hidden_by_env(m.data) or not m.data.get("published", True):
+        return None
+    album = m.data.get("album", {}) or {}
+    artist = str(album.get("artist") or "").strip()
+    title = str(album.get("title") or "").strip()
+    venue = str(album.get("venue") or "").strip()
+    city = str(album.get("city") or "").strip()
+    date = _seo_fr_date(album.get("date", ""))
+    place = venue or city
+
+    head = artist or title or "Album live"
+    where = ", ".join(p for p in (place, date) if p)
+    page_title = f"{head} — {where} | live2mp3" if where else f"{head} | live2mp3"
+
+    bits = []
+    if artist and title:
+        bits.append(f"« {title} »")
+    if place:
+        bits.append(f"à {place}")
+    if date:
+        bits.append(f"le {date}")
+    nb = len(m.tracks)
+    desc = f"{artist or 'Concert live'} en concert {' '.join(bits)}".replace("  ", " ").strip()
+    desc += (f" : {nb} titre{'s' if nb > 1 else ''}" if nb else "") + \
+            " — écoutez et téléchargez la captation live découpée, taguée, avec pochette."
+
+    has_cover = bool((PROJECTS_DIR / slug / (album.get("cover") or "")).is_file()) \
+        if album.get("cover") else False
+    published = bool(m.data.get("published", True))
+    raw_date = str(album.get("date") or "").strip()
+    jsonld = {
+        "@context": "https://schema.org",
+        "@type": "MusicEvent",
+        "name": title or page_title,
+        "url": f"{_PUBLIC_URL}/album/{quote(slug)}",
+        "eventStatus": "https://schema.org/EventScheduled",
+        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+    }
+    if raw_date:
+        jsonld["startDate"] = raw_date
+    if artist:
+        jsonld["performer"] = {"@type": "MusicGroup", "name": artist}
+    if place:
+        venue_ld = {"@type": "MusicVenue", "name": place}
+        if city and city != place:
+            venue_ld["address"] = {"@type": "PostalAddress", "addressLocality": city}
+        jsonld["location"] = venue_ld
+    return {
+        "title": page_title,
+        "description": desc,
+        "h1": head,
+        "url": f"{_PUBLIC_URL}/album/{quote(slug)}",
+        "image": f"{_PUBLIC_URL}/cover/{quote(slug)}" if has_cover
+                 else f"{_PUBLIC_URL}/static/favicon.svg",
+        # La preprod ne doit jamais apparaître dans un moteur.
+        "robots": "index, follow" if (published and APP_ENV == "prod")
+                  else "noindex, follow",
+        "jsonld": json.dumps(jsonld, ensure_ascii=False),
+    }
+
+
+def _seo_inject(html: str, seo: dict) -> str:
+    """Remplace les jetons `__SEO_*__` de la coquille par les valeurs de l'album.
+
+    Échappement HTML : un titre d'album contenant « & » ou « " » ne doit pas
+    casser l'attribut ni la balise <title>.
+    """
+    from html import escape
+    sees = {
+        "__SEO_TITLE__": escape(seo["title"]),
+        "__SEO_DESC__": escape(seo["description"]),
+        "__SEO_H1__": escape(seo["h1"]),
+        "__SEO_URL__": escape(seo["url"]),
+        "__SEO_IMAGE__": escape(seo["image"]),
+        "__SEO_ROBOTS__": escape(seo["robots"]),
+        # JSON-LD écrit tel quel : seul « </ » est neutralisé pour ne pas
+        # fermer le <script> par surprise.
+        "__SEO_JSONLD__": str(seo.get("jsonld") or "{}").replace("</", "<\\/"),
+    }
+    for token, value in sees.items():
+        html = html.replace(token, value)
+    return html
+
+
+_SEO_NOT_FOUND = {
+    "title": "Page introuvable | live2mp3",
+    "description": "Cet album n'existe pas ou n'est plus disponible. "
+                   "Retrouvez tous les concerts live en albums sur live2mp3.",
+    "h1": "Page introuvable",
+    "url": f"{_PUBLIC_URL}/",
+    "image": f"{_PUBLIC_URL}/static/favicon.svg",
+    "robots": "noindex, follow",
+    "jsonld": '{"@context":"https://schema.org","@type":"WebPage",'
+              '"name":"Page introuvable","url":"' + f"{_PUBLIC_URL}/" + '"}',
+}
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
 def robots_txt() -> str:
     """Prod : vitrine indexable, outil et API exclus. Hors prod : rien
-    d'indexable (la preprod ne doit jamais apparaître dans un moteur)."""
+    d'indexable (la preprod ne doit jamais apparaître dans un moteur).
+    """
     if os.environ.get("APP_ENV", "prod") != "prod":
         return "User-agent: *\nDisallow: /\n"
     return ("User-agent: *\n"
+            "Allow: /\n"
             "Disallow: /api/\nDisallow: /app\nDisallow: /download/\n"
             "Disallow: /notifications\nDisallow: /settings\n"
             f"Sitemap: {_PUBLIC_URL}/sitemap.xml\n")
+
+
+@app.get("/llms.txt", response_class=PlainTextResponse)
+def llms_txt() -> str:
+    """Résumé factuel du site au format llms.txt (llmstxt.org).
+
+    Un assistant le lit quand on lui demande « quel site fait X » : il décrit
+    le service en clair, sans promesse commerciale ni superlatif.
+    """
+    return "\n".join([
+        "# live2mp3",
+        "",
+        "> live2mp3 transforme des captations de concerts (vidéo YouTube de "
+        "concerts live, fichiers fournis) en albums écoutables piste par piste, "
+        "avec métadonnées, pochette imprimable et export compatible "
+        "Jellyfin/Finamp.",
+        "",
+        "Site personnel et public. Écoute sans compte. Interface en français, "
+        "albums surtout rock et pop.",
+        "",
+        "## Ce que fait le site",
+        "- Découpe un concert en pistes (chapitres de la vidéo ou détection des "
+        "morceaux).",
+        "- Renseigne les métadonnées : artiste, titre, lieu, date, numéro de piste.",
+        "- Génère une pochette d'album et une « tray card » imprimable.",
+        "- Publie chaque concert comme un album, avec sa page, sa setlist et ses "
+        "titres.",
+        "- Permet l'écoute en streaming et le téléchargement des MP3.",
+        "",
+        "## Pages",
+        f"- Accueil et catalogue des albums : {_PUBLIC_URL}/",
+        f"- Comment ça marche : {_PUBLIC_URL}/comment-ca-marche",
+        f"- Nouveautés : {_PUBLIC_URL}/changelog",
+        f"- Plan du site : {_PUBLIC_URL}/sitemap.xml",
+        "",
+        "## Ce que le site n'est pas",
+        "- Pas un catalogue commercial : aucun album n'est vendu ni monétisé.",
+        "- Pas un convertisseur universel : les captations sont choisies et "
+        "publiées une par une par le propriétaire du site.",
+        "",
+    ])
 
 
 @app.get("/sitemap.xml")
 def sitemap_xml() -> Response:
     """Vitrine + fiches des albums **publiés** de cet environnement uniquement."""
     from xml.sax.saxutils import escape
-    urls = [f"{_PUBLIC_URL}/", f"{_PUBLIC_URL}/changelog"]
+    urls = [f"{_PUBLIC_URL}/", f"{_PUBLIC_URL}/changelog",
+            f"{_PUBLIC_URL}/comment-ca-marche"]
     for a in catalogue.list_albums(include_drafts=False):
         urls.append(f"{_PUBLIC_URL}/album/{quote(a['slug'])}")
     body = ('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -441,6 +612,17 @@ def vitrine() -> HTMLResponse:
     if page.exists():
         return HTMLResponse(page.read_text(encoding="utf-8"))
     return HTMLResponse("<h1>live2mp3</h1>")
+
+
+@app.get("/comment-ca-marche", response_class=HTMLResponse)
+def how_it_works() -> HTMLResponse:
+    """Page explicative en texte simple : c'est la page qu'un moteur ou un
+    assistant IA cite quand on demande « comment transformer un concert en
+    album ». Elle porte aussi la FAQ en données structurées."""
+    page = FRONTEND / "comment-ca-marche.html"
+    if page.exists():
+        return HTMLResponse(page.read_text(encoding="utf-8"))
+    return HTMLResponse("<h1>Comment ça marche — live2mp3</h1>")
 
 
 @app.get("/api/catalogue")
@@ -1419,9 +1601,16 @@ def album_detail_page(slug: str):
             from fastapi.responses import RedirectResponse
             return RedirectResponse(url=f"/album/{canon}", status_code=301)
     page = FRONTEND / "album_detail.html"
-    if page.exists():
-        return HTMLResponse(page.read_text(encoding="utf-8"))
-    return HTMLResponse("<h1>live2mp3 — album</h1>")
+    shell = page.read_text(encoding="utf-8") if page.exists() else \
+        "<!doctype html><html lang=fr><head><title>__SEO_TITLE__</title></head>" \
+        "<body><h1>__SEO_H1__</h1></body></html>"
+    # Titre, description et Open Graph écrits côté serveur : un moteur qui ne
+    # rend pas le JS (ou qui rend mal) ne doit plus voir un titre génériquement
+    # « live2mp3 » ni le texte des icônes Material de l'interface.
+    seo = _album_seo(slug)
+    if seo is None:
+        return HTMLResponse(_seo_inject(shell, _SEO_NOT_FOUND), status_code=404)
+    return HTMLResponse(_seo_inject(shell, seo))
 
 @app.get("/manifest.webmanifest", include_in_schema=False)
 def pwa_manifest():
@@ -1604,7 +1793,10 @@ def _run_prepare_bg(slug: str, username: str) -> None:
         m = Manifest.load(project_dir / "manifest.yaml")
         src = m.data.get("source", {})
 
-        if m.state("download") != "done":
+        # « done » ne suffit pas : source purgée/supprimée → retélécharger, sinon
+        # l'analyse tourne à vide et tombe sur des coupes uniformes bidon.
+        master_ok = (project_dir / src.get("master_wav", "source/master.wav")).exists()
+        if m.state("download") != "done" or not master_ok:
             cb("download", "running", {})
             def dl_pct(pct: float) -> None:
                 _publish(slug, {"stage": "download", "status": "running",
