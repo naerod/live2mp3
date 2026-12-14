@@ -2,6 +2,19 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.38.3",
+      "date": "2026-12-14",
+      "title": { "fr": "Passerelle vers Libraery", "en": "Link to Libraery" },
+      "fr": [
+        "Un bouton en bas à droite ouvre Libraery, la bibliothèque des albums studio, sans se reconnecter.",
+        "Le badge de version suit le modèle commun des sites naerod."
+      ],
+      "en": [
+        "A button in the bottom right corner opens Libraery, the studio album library, without signing in again.",
+        "The version badge follows the shared naerod site style."
+      ]
+    },
+    {
       "v": "1.38",
       "date": "2026-12-14",
       "title": {
