@@ -23,7 +23,6 @@ MEMBER_ROUTES = [
     ("post", "/api/social/notifications/read", {}),
 ]
 DOWNLOAD_ROUTES = [
-    ("get", "/download/{slug}/video", None),
     ("get", "/download/{slug}/artwork", None),
     ("get", "/download/{slug}/cover", None),
     ("get", "/download/{slug}/track/1", None),
@@ -57,6 +56,18 @@ def test_routes_telechargement(client, method, path, body):  # noqa: F811
     for who in (MEMBER, DL):
         r = _call(c, method, path, body, who, slug)
         assert r.status_code not in (401, 403), r.text  # 404 : pas de fichier rendu
+
+
+def test_video_reservee_famille_premium_gestionnaire(client):  # noqa: F811
+    """Niveaux communs 2026-12-14 : la vidéo n'est pas ouverte au compte gratuit."""
+    c, _ = client
+    slug = _make_album(c)
+    for path in ("/download/{slug}/video", "/download/{slug}/video/stream"):
+        assert _call(c, "get", path, None, ANON, slug).status_code == 401
+        assert _call(c, "get", path, None, DL, slug).status_code == 403
+        for g in ("famille", "premium", "gestionnaire"):
+            h = {**DL, "X-authentik-groups": g}
+            assert _call(c, "get", path, None, h, slug).status_code not in (401, 403)
 
 
 def test_me_distingue_connecte_et_telechargement(client):  # noqa: F811

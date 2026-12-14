@@ -21,6 +21,10 @@ GROUP_APP_ADMIN = "live2mp3-admin"
 # Superuser Authentik global (toute l'infra) — distinct de l'admin applicatif ;
 # jamais attribué/retiré depuis le site.
 SUPERUSER_GROUPS = {"authentik Admins", "admin"}
+# Niveaux communs à l'écosystème (2026-12-14) : gratuit = tout compte (audio) ;
+# famille/premium = + vidéo ; gestionnaire = tout + import.
+GROUP_COMMON_GESTIONNAIRE = "gestionnaire"
+VIDEO_GROUPS = {"famille", "premium"}
 
 
 def _groups(header: str | None) -> set[str]:
@@ -48,7 +52,8 @@ def _is_admin(groups: set[str]) -> bool:
 
 
 def _is_gestionnaire(groups: set[str]) -> bool:
-    return _is_admin(groups) or GROUP_GESTIONNAIRE in groups
+    return (_is_admin(groups) or GROUP_GESTIONNAIRE in groups
+            or GROUP_COMMON_GESTIONNAIRE in groups)
 
 
 def is_gestionnaire_identity(identity: dict | None) -> bool:
@@ -60,6 +65,23 @@ def is_gestionnaire_identity(identity: dict | None) -> bool:
     if identity.get("is_gestionnaire"):
         return True
     return _is_gestionnaire(set(identity.get("groups") or ()))
+
+
+def can_video(groups: set[str]) -> bool:
+    return bool(groups & VIDEO_GROUPS) or _is_gestionnaire(groups)
+
+
+def require_video(
+    x_authentik_username: str | None = Header(default=None),
+    x_authentik_groups: str | None = Header(default=None),
+) -> dict:
+    """Vidéo (lecture/téléchargement MP4) : famille, premium ou gestionnaire."""
+    groups = _groups(x_authentik_groups)
+    if not x_authentik_username:
+        raise HTTPException(401, "authentification requise")
+    if not can_video(groups):
+        raise HTTPException(403, "vidéo réservée aux comptes famille / premium")
+    return {"username": x_authentik_username, "groups": groups}
 
 
 def require_user(
@@ -130,6 +152,7 @@ def roles(
         "username": x_authentik_username,
         "is_user": is_user,
         "can_download": bool(x_authentik_username) and is_user,
+        "can_video": bool(x_authentik_username) and can_video(groups),
         "is_gestionnaire": is_gest,
         "is_admin": is_admin,          # gestion des rôles (super ou admin appli)
         "is_superadmin": is_super,     # superuser Authentik global

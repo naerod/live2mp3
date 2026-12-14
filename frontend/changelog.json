@@ -2,6 +2,22 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.38",
+      "date": "2026-12-14",
+      "title": {
+        "fr": "Niveaux d’accès communs",
+        "en": "Shared access levels"
+      },
+      "fr": [
+        "La vidéo des concerts (lecture et MP4) est réservée aux comptes famille, premium et gestionnaire ; l’audio reste ouvert à tout compte.",
+        "Le groupe commun « gestionnaire » donne accès à l’outil d’import."
+      ],
+      "en": [
+        "Concert video (playback and MP4) is for family, premium and manager accounts; audio stays open to any account.",
+        "The shared “manager” group gives access to the import tool."
+      ]
+    },
+    {
       "v": "1.36",
       "date": "2026-12-11",
       "title": {
