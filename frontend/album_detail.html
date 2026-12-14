@@ -1094,6 +1094,7 @@ const VLANG={
       auto:"Automatique",count:n=>`${n} images`,confirm_del:"Supprimer cette image ?",
       noplay:"Lecture impossible dans ce navigateur. Téléchargez le fichier MP4.",
       lockplay:"Connectez-vous pour regarder le concert",
+      videoplan:"Vidéo réservée aux comptes famille et premium",
       vi_none:"Pas de vidéo pour ce concert.",vi_import:"Importer une vidéo",vi_replace:"Remplacer la vidéo",
       vi_other_env:"Album géré par l'autre environnement : importez la vidéo depuis celui-ci.",
       vi_busy:"Vidéo en cours d'encodage — elle apparaîtra ici une fois prête.",
@@ -1127,6 +1128,7 @@ const VLANG={
       auto:"Automatic",count:n=>`${n} images`,confirm_del:"Delete this image?",
       noplay:"Playback unsupported in this browser. Download the MP4 file instead.",
       lockplay:"Log in to watch the concert",
+      videoplan:"Video is for family and premium accounts",
       vi_none:"No video for this concert.",vi_import:"Import a video",vi_replace:"Replace the video",
       vi_other_env:"Managed by the other environment: import the video from there.",
       vi_busy:"Video being encoded — it will show up here once ready.",
@@ -1512,14 +1514,18 @@ function vmSecHeadHtml(){
 function paintVm(autoplay){
   const thumb=(VM_DATA.thumbnail||[])[0];
   const poster=thumb?(thumb.cover_medium||thumb.cover_url):'';
-  const player=ME.authenticated
+  const player=ME.can_video
     ?`<div class="vm-player"><video id="vm-video" controls preload="metadata" playsinline
          ${poster?`poster="${poster}"`:''} src="/download/${slug}/video/stream">
          <p class="vm-player-err">${VT('noplay')}</p></video></div>`
+    :ME.authenticated
+    ?`<div class="vm-player"><p class="vm-player-err">
+         <span class="material-symbols-outlined" aria-hidden="true">lock</span>${VT('videoplan')}</p></div>`
     :`<div class="vm-player"><a class="vm-player-err" href="${L2M.loginUrl()}">
          <span class="material-symbols-outlined" aria-hidden="true">lock</span>${VT('lockplay')}</a></div>`;
-  const dlBtn=ME.authenticated
+  const dlBtn=ME.can_video
     ?`<a class="vm-dl-mp4" href="/download/${slug}/video"><span class="material-symbols-outlined" aria-hidden="true">download</span> ${VT('dl_mp4')}</a>`
+    :ME.authenticated?''
     :`<span class="lock-inline"><span class="material-symbols-outlined" aria-hidden="true">lock</span>${t('lockdl')}</span>`;
   document.getElementById('vm-body').innerHTML=`
     <h3 class="vm-title"><span class="material-symbols-outlined" aria-hidden="true">movie</span> ${VT('video_h')}</h3>

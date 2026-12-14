@@ -50,6 +50,7 @@ from .auth import (
     is_gestionnaire_identity,
     require_gestionnaire,
     require_user,
+    require_video,
     roles,
 )
 from .db import get_conn, init_db
@@ -939,7 +940,7 @@ def _video_full_file(slug: str) -> Path:
 
 
 @app.get("/download/{slug}/video")
-def download_video(slug: str, identity: dict = Depends(require_user)) -> FileResponse:
+def download_video(slug: str, identity: dict = Depends(require_video)) -> FileResponse:
     """Télécharge le MP4 concert-complet (build/video-full). Streaming natif
     (FileResponse) — pas de mise en RAM, adapté aux fichiers de plusieurs Go."""
     _ensure_album_visible(slug, identity)
@@ -948,7 +949,7 @@ def download_video(slug: str, identity: dict = Depends(require_user)) -> FileRes
 
 
 @app.get("/download/{slug}/video/stream")
-def stream_video(slug: str, identity: dict = Depends(require_user)) -> FileResponse:
+def stream_video(slug: str, identity: dict = Depends(require_video)) -> FileResponse:
     """Lecture en ligne du concert dans le navigateur (player de la fiche).
 
     Même fichier que `/download/{slug}/video`, mais servi `inline` : Starlette

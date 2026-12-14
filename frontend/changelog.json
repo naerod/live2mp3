@@ -2,6 +2,35 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.39",
+      "date": "2026-12-14",
+      "title": { "fr": "Passerelle vers Libraery", "en": "Link to Libraery" },
+      "fr": [
+        "Un bouton en bas à droite ouvre Libraery, la bibliothèque des albums studio, sans se reconnecter.",
+        "Le badge de version suit le modèle commun des sites naerod."
+      ],
+      "en": [
+        "A button in the bottom right corner opens Libraery, the studio album library, without signing in again.",
+        "The version badge follows the shared naerod site style."
+      ]
+    },
+    {
+      "v": "1.38",
+      "date": "2026-12-14",
+      "title": {
+        "fr": "Niveaux d’accès communs",
+        "en": "Shared access levels"
+      },
+      "fr": [
+        "La vidéo des concerts (lecture et MP4) est réservée aux comptes famille, premium et gestionnaire ; l’audio reste ouvert à tout compte.",
+        "Le groupe commun « gestionnaire » donne accès à l’outil d’import."
+      ],
+      "en": [
+        "Concert video (playback and MP4) is for family, premium and manager accounts; audio stays open to any account.",
+        "The shared “manager” group gives access to the import tool."
+      ]
+    },
+    {
       "v": "1.36",
       "date": "2026-12-11",
       "title": {
@@ -11,12 +40,16 @@
       "fr": [
         "Chaque fiche album a son propre titre et sa description dans les résultats de recherche.",
         "Un album inexistant ou non publié répond désormais en vraie page 404.",
-        "Nouvelle page « Comment ça marche » avec sa FAQ."
+        "Nouvelle page « Comment ça marche » avec sa FAQ.",
+        "Menu du profil : bouton « Afficher la préprod / Afficher la prod » sous « Voir en tant que… », séparé de Déconnexion.",
+        "« Voir en tant que… » et « Afficher la prod / la préprod » sont réservés aux administrateurs."
       ],
       "en": [
         "Each album page has its own title and description in search results.",
         "A missing or unpublished album now returns a real 404 page.",
-        "New « How it works » page with its FAQ."
+        "New « How it works » page with its FAQ.",
+        "Profile menu: “Show preprod / Show prod” button under “View as…”, set apart from Sign out.",
+        "“View as…” and “Show prod / preprod” are now for administrators only."
       ]
     },
     {

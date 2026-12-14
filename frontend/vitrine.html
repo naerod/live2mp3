@@ -849,9 +849,8 @@ function viewAsLabel(key){
 }
 function injectViewAsMenu(um){
   const pop=um.querySelector(".um-pop");
-  // Le menu compte deux séparateurs : « Voir en tant que » va dans le dernier
-  // groupe, juste avant Déconnexion — on ancre donc sur le lien de déconnexion.
-  const sep=pop.querySelector("a.um-item.danger");
+  // « Voir en tant que » va dans le dernier groupe : avant « Afficher la prod/préprod », sinon avant le séparateur de Déconnexion.
+  const sep=pop.querySelector(".um-env")||pop.querySelector("a.um-item.danger").previousElementSibling;
   const wrap=document.createElement("div");
   wrap.className="um-viewas";
   wrap.innerHTML=`<button class="um-item"><span class="material-symbols-outlined" aria-hidden="true">visibility</span><span class="um-viewas-label">${T[L()].view_as}</span><span class="material-symbols-outlined" aria-hidden="true" style="margin-left:auto;font-size:16px">chevron_left</span></button>
@@ -890,8 +889,8 @@ async function load(){
     // La fenêtre de choix d'import doit refléter le mode « Voir en tant que ».
     rights:()=>meDisplay(),
   });
-  // Outil de dev : menu "Voir en tant que…" dans le menu avatar (gestionnaires/admins).
-  if(ME.is_gestionnaire||ME.is_admin){
+  // Outil de dev : menu "Voir en tant que…" dans le menu avatar (admins seulement).
+  if(ME.is_admin){
     const um=document.getElementById("usermenu");
     if(um&&um.querySelector(".um-pop"))injectViewAsMenu(um);
   }
