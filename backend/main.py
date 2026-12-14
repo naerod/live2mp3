@@ -81,7 +81,7 @@ from .covers import (
     traycard_file,
     zip_basename,
 )
-from .printable import cover_pdf, traycard_pdf
+from naerod_kit.downloads import cover_pdf, traycard_pdf
 from .social import (
     router as social_router,
     _album_exists,
@@ -160,7 +160,7 @@ def purge_stale_tempfiles(max_age_s: float = 6 * 3600, root: str | None = None) 
     root = Path(root or tempfile.gettempdir())
     now = time.time()
     removed = 0
-    for pat in ("l2m_art_*.zip", "l2m_bulk_*.zip", "bundle-*"):
+    for pat in ("l2m_art_*.zip", "l2m_bulk_*.zip", "nrd_*.zip", "bundle-*"):
         for p in root.glob(pat):
             try:
                 if now - p.stat().st_mtime < max_age_s:
@@ -1006,15 +1006,8 @@ def download_artwork(slug: str, identity: dict = Depends(require_user)) -> FileR
                     entries.append((src, f"{slug}-{kind}{win['cover_ext']}"))
     if not entries:
         raise HTTPException(404, "aucun visuel pour cet album")
-    fd, tmp = tempfile.mkstemp(prefix="l2m_art_", suffix=".zip")
-    os.close(fd)
-    # ZIP_STORED : des JPEG/PNG déjà compressés, deflate ne gagnerait rien.
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as z:
-        for src, arc in entries:
-            z.write(src, arc)
-    return FileResponse(tmp, media_type="application/zip",
-                        filename=f"{slug}-visuels.zip",
-                        background=BackgroundTask(os.remove, tmp))
+    from naerod_kit.downloads import zip_response
+    return zip_response(entries, f"{slug}-visuels.zip")
 
 
 @app.get("/download/{slug}/cover")
@@ -1171,15 +1164,8 @@ def download_bulk(kind: str = "mp3",
         raise HTTPException(404, f"aucun album téléchargeable ({kind})")
 
     purge_stale_tempfiles()
-    fd, tmp = tempfile.mkstemp(prefix="l2m_bulk_", suffix=".zip")
-    os.close(fd)
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as z:
-        for src, arc in entries:
-            z.write(src, arc)
-
-    name = f"live2mp3_selection_{kind}_{len(entries)}.zip"
-    return FileResponse(tmp, media_type="application/zip", filename=name,
-                        background=BackgroundTask(os.remove, tmp))
+    from naerod_kit.downloads import zip_response
+    return zip_response(entries, f"live2mp3_selection_{kind}_{len(entries)}.zip")
 
 
 # --- Gestion d'album (niveau gestionnaire) --------------------------------

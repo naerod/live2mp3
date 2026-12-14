@@ -25,8 +25,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libmad0 libid3tag0 libsndfile1 libgd3 \
         libboost-filesystem1.74.0 libboost-program-options1.74.0 \
         libboost-regex1.74.0 \
-        ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+        ca-certificates git openssh-client \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p -m 0700 /root/.ssh && ssh-keyscan -t ed25519 github.com >> /root/.ssh/known_hosts
 COPY --from=audiowaveform /usr/local/bin/audiowaveform /usr/local/bin/audiowaveform
 
 # Runtime JavaScript (deno) requis par yt-dlp pour résoudre le challenge nsig
@@ -39,7 +40,9 @@ COPY --from=denoland/deno:bin-2.9.5 /deno /usr/local/bin/deno
 # anciennes versions (nsig, 403) ; un rebuild doit récupérer le correctif.
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install -r requirements.txt yt-dlp
+# naerod-kit (dépôt privé naerod/naerod-ui) : clé de déploiement en lecture seule prêtée
+# au build par BuildKit (--ssh), elle n'entre jamais dans l'image.
+RUN --mount=type=ssh pip install -r requirements.txt yt-dlp
 
 COPY backend/ backend/
 COPY frontend/ frontend/
