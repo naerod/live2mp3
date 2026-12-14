@@ -889,11 +889,10 @@ async function load(){
     // La fenêtre de choix d'import doit refléter le mode « Voir en tant que ».
     rights:()=>meDisplay(),
   });
-  // Outil de dev : menu "Voir en tant que…" dans le menu avatar (admins seulement).
-  if(ME.is_admin){
-    const um=document.getElementById("usermenu");
-    if(um&&um.querySelector(".um-pop"))injectViewAsMenu(um);
-  }
+  // « Voir en tant que… » : menu de la barre commune (admins), le site applique les droits.
+  document.addEventListener("naerod:viewas",e=>setViewAs(e.detail.mode));
+  const va=sessionStorage.getItem("nrd-view-as");
+  if(ME.is_admin&&va&&va!=="normal")setViewAs(va);
   const apiSort=currentSort==="artist"?"date_concert":currentSort;
   ALBUMS=await(await fetch(`/api/catalogue?sort=${apiSort}`)).json();
   // Profils des posteurs (avatars sur les cartes/fiches)

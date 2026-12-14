@@ -453,21 +453,27 @@ const L2M = (function () {
     installSpeculationRules();
     const header = document.querySelector("header");
     if (!header) return {};
-    header.innerHTML = `
-      <a class="brand" href="/"><img class="brand-icon" src="/static/favicon.svg" alt="" width="24" height="24"> live2mp3</a>
-      <div class="tools">
-        <button id="import-btn" class="icon-btn" data-hk-aria="import"><span class="material-symbols-outlined" aria-hidden="true">library_add</span><span data-hk="import"></span></button>
-        <button id="lang" class="icon-btn"><span id="lang-label" class="lang-seg" aria-hidden="true"></span></button>
-        <button id="theme" class="icon-btn icon-only"><span class="material-symbols-outlined" aria-hidden="true"></span></button>
-        <a id="login" class="icon-btn" style="display:none"><span class="material-symbols-outlined">login</span><span data-hk="login"></span></a>
-        <div id="notif-bell" class="notif-bell" style="display:none"></div>
-        <div id="usermenu" class="usermenu" style="display:none"></div>
-      </div>`;
+    // Barre commune naerod-ui (<naerod-header site="live2mp3">) : plus de barre maison.
+    // Thème/langue : la barre lit `theme`/`lang`, le site garde `l2m-theme`/`l2m-lang` (synchronisés).
+    try {
+      if (localStorage.getItem("l2m-lang")) localStorage.setItem("lang", localStorage.getItem("l2m-lang"));
+      if (localStorage.getItem("l2m-theme")) localStorage.setItem("theme", localStorage.getItem("l2m-theme"));
+    } catch (e) {}
+    if (!document.querySelector('script[src*="/ui/header/v1.js"]')) {
+      const sc = document.createElement("script");
+      sc.type = "module"; sc.src = "https://static.dorianjulien.com/ui/header/v1.js";
+      document.head.appendChild(sc);
+    }
+    const nh = document.createElement("naerod-header");
+    nh.setAttribute("site", "live2mp3");
+    nh.setAttribute("sticky", "");
+    header.replaceWith(nh);
+    nh.addEventListener("naerod:langchange", (e) => {
+      applyLang(e.detail.lang);
+      if (opts.onLangChange) opts.onLangChange(e.detail.lang);
+    });
+    nh.addEventListener("naerod:themechange", (e) => applyTheme(e.detail.theme));
 
-    const HT = {
-      fr: { tool: "Outil", import: "Importer", login: "Connexion" },
-      en: { tool: "Tool", import: "Import", login: "Log in" },
-    };
     // Textes de la fenêtre de choix d'import (partagée par toutes les pages).
     const IT = {
       fr: {
@@ -555,36 +561,6 @@ const L2M = (function () {
         login: "Log in",
       },
     };
-    function refreshHeaderTexts() {
-      const lang = getLang();
-      const tx = HT[lang] || HT.fr;
-      header.querySelectorAll("[data-hk]").forEach(el => { el.textContent = tx[el.dataset.hk] || ""; });
-      // Le libellé texte est masqué en mobile : nom accessible explicite.
-      header.querySelectorAll("[data-hk-aria]").forEach(el => el.setAttribute("aria-label", tx[el.dataset.hkAria] || ""));
-      document.getElementById("lang-label").innerHTML = langSeg(lang);
-      // Nom accessible = action proposée (le sélecteur est décoratif).
-      document.getElementById("lang").setAttribute("aria-label", lang === "fr" ? "Switch to English" : "Passer en français");
-      const themeIcon = document.querySelector("#theme .material-symbols-outlined");
-      themeIcon.textContent = getTheme() === "dark" ? "dark_mode" : "light_mode";
-      // Nom accessible = action proposée (l'icône seule est lue « dark_mode »).
-      const themeLabel = getTheme() === "dark" ? t("theme_light") : t("theme_dark");
-      const themeBtn = document.getElementById("theme");
-      themeBtn.setAttribute("aria-label", themeLabel);
-      themeBtn.title = themeLabel;
-    }
-
-    document.getElementById("theme").onclick = () => {
-      applyTheme(getTheme() === "dark" ? "light" : "dark");
-      refreshHeaderTexts();
-    };
-    document.getElementById("lang").onclick = () => {
-      applyLang(getLang() === "fr" ? "en" : "fr");
-      refreshHeaderTexts();
-      if (opts.onLangChange) opts.onLangChange(getLang());
-    };
-
-    refreshHeaderTexts();
-
     // Un seul appel d'identité pour tout le header (droits + profil) : /api/me
     // et /api/social/me renvoyaient des infos redondantes, on ne garde que le
     // second (mêmes champs de droits désormais), ce qui retire un aller-retour
@@ -596,33 +572,13 @@ const L2M = (function () {
       can_download: !!sm.can_download, is_user: !!sm.is_user, is_gestionnaire: !!sm.is_gestionnaire, is_admin: !!sm.is_admin,
     };
 
-    // Le bouton n'a de sens que connecté (visiteurs non concernés par l'import).
-    // Proposer une pochette : tout compte connecté (règle 2026-11-05).
-    document.getElementById("import-btn").style.display = meData.can_download ? "" : "none";
-    document.getElementById("import-btn").onclick = () => {
+    // Bouton « Importer » = action de la barre commune (preset live2mp3, requires can_download).
+    nh.addEventListener("naerod:action", (e) => {
+      e.preventDefault();
       // `opts.rights` permet à la vitrine de refléter le mode « Voir en tant que ».
       const r = (opts.rights ? opts.rights() : null) || meData;
       openImportChoice(r, IT[getLang()] || IT.fr, opts);
-    };
-
-    const um = document.getElementById("usermenu");
-    if (meData.authenticated) {
-      ["login", "lang", "theme"].forEach(id => document.getElementById(id).style.display = "none");
-      const bell = document.getElementById("notif-bell");
-      if (bell) { bell.style.display = ""; notifBell(bell); }
-      um.style.display = "";
-      const extraItems = opts.extraItems ? (typeof opts.extraItems === "function" ? opts.extraItems(meData) : opts.extraItems) : [];
-      userMenu(um, { username: sm.username, display_name: sm.display_name, avatar: sm.avatar, is_admin: !!sm.is_admin },
-        { extraItems, onChange: k => {
-          if (k === "lang") { refreshHeaderTexts(); if (opts.onLangChange) opts.onLangChange(getLang()); }
-          if (opts.onMenuChange) opts.onMenuChange(k);
-        }});
-    } else {
-      um.style.display = "none";
-      const loginEl = document.getElementById("login");
-      loginEl.href = loginUrl();
-      loginEl.style.display = "";
-    }
+    });
 
     // Pied de page : même bloc sur toutes les pages (cf. initFooter).
     if (opts.footer !== false) initFooter();
