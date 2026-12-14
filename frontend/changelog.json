@@ -2,6 +2,19 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.39.2",
+      "date": "2026-12-14",
+      "title": { "fr": "Barre du haut commune", "en": "Shared top bar" },
+      "fr": [
+        "La barre du haut est maintenant celle de tous les sites naerod, au même aspect qu’avant.",
+        "Elle est présente sur toutes les pages, avec le pied de page légal et le badge de version communs."
+      ],
+      "en": [
+        "The top bar is now the one shared by all naerod sites, with the same look as before.",
+        "It is on every page, with the shared legal footer and version badge."
+      ]
+    },
+    {
       "v": "1.39",
       "date": "2026-12-14",
       "title": { "fr": "Passerelle vers Libraery", "en": "Link to Libraery" },
