@@ -434,6 +434,11 @@ const L2M = (function () {
       document.body.appendChild(el);
     }
     el.classList.add("site-foot");
+    // Pages qui chargent naerod-ui : badge commun <naerod-version>, rangé dans le pied de page légal.
+    if (document.querySelector('script[src*="/ui/header/v1.js"]')) {
+      el.innerHTML = '<naerod-version env-src="/api/version"></naerod-version>';
+      return null;
+    }
     try {
       const v = await (await fetch("/api/version")).json();
       const cls = v.env === "prod" ? "" : "env-preprod";
