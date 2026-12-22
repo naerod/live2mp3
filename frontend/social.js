@@ -453,21 +453,27 @@ const L2M = (function () {
     installSpeculationRules();
     const header = document.querySelector("header");
     if (!header) return {};
-    header.innerHTML = `
-      <a class="brand" href="/"><img class="brand-icon" src="/static/favicon.svg" alt="" width="24" height="24"> live2mp3</a>
-      <div class="tools">
-        <button id="import-btn" class="icon-btn" data-hk-aria="import"><span class="material-symbols-outlined" aria-hidden="true">library_add</span><span data-hk="import"></span></button>
-        <button id="lang" class="icon-btn"><span id="lang-label" class="lang-seg" aria-hidden="true"></span></button>
-        <button id="theme" class="icon-btn icon-only"><span class="material-symbols-outlined" aria-hidden="true"></span></button>
-        <a id="login" class="icon-btn" style="display:none"><span class="material-symbols-outlined">login</span><span data-hk="login"></span></a>
-        <div id="notif-bell" class="notif-bell" style="display:none"></div>
-        <div id="usermenu" class="usermenu" style="display:none"></div>
-      </div>`;
+    // Barre commune naerod-ui (<naerod-header site="live2mp3">) : plus de barre maison.
+    // Thème/langue : la barre lit `theme`/`lang`, le site garde `l2m-theme`/`l2m-lang` (synchronisés).
+    try {
+      if (localStorage.getItem("l2m-lang")) localStorage.setItem("lang", localStorage.getItem("l2m-lang"));
+      if (localStorage.getItem("l2m-theme")) localStorage.setItem("theme", localStorage.getItem("l2m-theme"));
+    } catch (e) {}
+    if (!document.querySelector('script[src*="/ui/header/v1.js"]')) {
+      const sc = document.createElement("script");
+      sc.type = "module"; sc.src = "https://static.dorianjulien.com/ui/header/v1.js";
+      document.head.appendChild(sc);
+    }
+    const nh = document.createElement("naerod-header");
+    nh.setAttribute("site", "live2mp3");
+    nh.setAttribute("sticky", "");
+    header.replaceWith(nh);
+    nh.addEventListener("naerod:langchange", (e) => {
+      applyLang(e.detail.lang);
+      if (opts.onLangChange) opts.onLangChange(e.detail.lang);
+    });
+    nh.addEventListener("naerod:themechange", (e) => applyTheme(e.detail.theme));
 
-    const HT = {
-      fr: { tool: "Outil", import: "Importer", login: "Connexion" },
-      en: { tool: "Tool", import: "Import", login: "Log in" },
-    };
     // Textes de la fenêtre de choix d'import (partagée par toutes les pages).
     const IT = {
       fr: {
@@ -555,36 +561,6 @@ const L2M = (function () {
         login: "Log in",
       },
     };
-    function refreshHeaderTexts() {
-      const lang = getLang();
-      const tx = HT[lang] || HT.fr;
-      header.querySelectorAll("[data-hk]").forEach(el => { el.textContent = tx[el.dataset.hk] || ""; });
-      // Le libellé texte est masqué en mobile : nom accessible explicite.
-      header.querySelectorAll("[data-hk-aria]").forEach(el => el.setAttribute("aria-label", tx[el.dataset.hkAria] || ""));
-      document.getElementById("lang-label").innerHTML = langSeg(lang);
-      // Nom accessible = action proposée (le sélecteur est décoratif).
-      document.getElementById("lang").setAttribute("aria-label", lang === "fr" ? "Switch to English" : "Passer en français");
-      const themeIcon = document.querySelector("#theme .material-symbols-outlined");
-      themeIcon.textContent = getTheme() === "dark" ? "dark_mode" : "light_mode";
-      // Nom accessible = action proposée (l'icône seule est lue « dark_mode »).
-      const themeLabel = getTheme() === "dark" ? t("theme_light") : t("theme_dark");
-      const themeBtn = document.getElementById("theme");
-      themeBtn.setAttribute("aria-label", themeLabel);
-      themeBtn.title = themeLabel;
-    }
-
-    document.getElementById("theme").onclick = () => {
-      applyTheme(getTheme() === "dark" ? "light" : "dark");
-      refreshHeaderTexts();
-    };
-    document.getElementById("lang").onclick = () => {
-      applyLang(getLang() === "fr" ? "en" : "fr");
-      refreshHeaderTexts();
-      if (opts.onLangChange) opts.onLangChange(getLang());
-    };
-
-    refreshHeaderTexts();
-
     // Un seul appel d'identité pour tout le header (droits + profil) : /api/me
     // et /api/social/me renvoyaient des infos redondantes, on ne garde que le
     // second (mêmes champs de droits désormais), ce qui retire un aller-retour
@@ -596,106 +572,18 @@ const L2M = (function () {
       can_download: !!sm.can_download, is_user: !!sm.is_user, is_gestionnaire: !!sm.is_gestionnaire, is_admin: !!sm.is_admin,
     };
 
-    // Le bouton n'a de sens que connecté (visiteurs non concernés par l'import).
-    // Proposer une pochette : tout compte connecté (règle 2026-11-05).
-    document.getElementById("import-btn").style.display = meData.can_download ? "" : "none";
-    document.getElementById("import-btn").onclick = () => {
+    // Bouton « Importer » = action de la barre commune (preset live2mp3, requires can_download).
+    nh.addEventListener("naerod:action", (e) => {
+      e.preventDefault();
       // `opts.rights` permet à la vitrine de refléter le mode « Voir en tant que ».
       const r = (opts.rights ? opts.rights() : null) || meData;
       openImportChoice(r, IT[getLang()] || IT.fr, opts);
-    };
-
-    const um = document.getElementById("usermenu");
-    if (meData.authenticated) {
-      ["login", "lang", "theme"].forEach(id => document.getElementById(id).style.display = "none");
-      const bell = document.getElementById("notif-bell");
-      if (bell) { bell.style.display = ""; notifBell(bell); }
-      um.style.display = "";
-      const extraItems = opts.extraItems ? (typeof opts.extraItems === "function" ? opts.extraItems(meData) : opts.extraItems) : [];
-      userMenu(um, { username: sm.username, display_name: sm.display_name, avatar: sm.avatar, is_admin: !!sm.is_admin },
-        { extraItems, onChange: k => {
-          if (k === "lang") { refreshHeaderTexts(); if (opts.onLangChange) opts.onLangChange(getLang()); }
-          if (opts.onMenuChange) opts.onMenuChange(k);
-        }});
-    } else {
-      um.style.display = "none";
-      const loginEl = document.getElementById("login");
-      loginEl.href = loginUrl();
-      loginEl.style.display = "";
-    }
+    });
 
     // Pied de page : même bloc sur toutes les pages (cf. initFooter).
     if (opts.footer !== false) initFooter();
 
     return meData;
-  }
-
-  /* ---------------- Menu utilisateur (avatar déroulant) ---------------- */
-  /* ── Registre des panels flottants (profil, notifs…) ─────────────────
-     Chaque panel s'enregistre ici à sa création et appelle _closeAll(self)
-     avant de s'ouvrir : ouvrir l'un ferme l'autre, jamais de superposition.
-     Même mécanique que le bundle partagé shared/naerod/naerod-social.js. */
-  const _panels = [];
-  function _registerPanel(closeFn) { _panels.push(closeFn); }
-  function _closeAll(except) { _panels.forEach((fn) => { if (fn !== except) fn(); }); }
-
-  // mountEl doit avoir la classe .usermenu. opts.onChange(kind) après thème/langue.
-  function userMenu(mountEl, meData, opts) {
-    opts = opts || {};
-    const uname = meData.username;
-    // Bascule prod <-> préprod (même page) : réservée aux admins, comme « Voir en tant que ».
-    const h = location.hostname, isPre = /^preprod[-.]/.test(h);
-    const envLink = !meData.is_admin ? null : isPre ? `${location.protocol}//${h.replace(/^preprod[-.]/, "")}${location.pathname}${location.search}`
-      : meData.is_admin && h.endsWith("naerod.com") ? `${location.protocol}//preprod-${h}${location.pathname}${location.search}` : null;
-    mountEl.innerHTML = `
-      <button class="um-trigger" aria-label="menu" aria-haspopup="true">${avatar(meData, false)}</button>
-      <div class="um-pop" role="menu">
-        <a class="um-head" href="/u/${encodeURIComponent(uname)}">${avatar(meData, false)}
-          <div class="um-id"><div class="um-name">${esc(meData.display_name || uname)}</div>
-            <div class="um-handle">@${esc(uname)}</div></div></a>
-        <a class="um-item" href="/u/${encodeURIComponent(uname)}"><span class="material-symbols-outlined">account_circle</span><span data-k="profile"></span></a>
-        <div class="um-sep"></div>
-        <a class="um-item" href="/settings"><span class="material-symbols-outlined">settings</span><span data-k="settings"></span></a>
-        <button class="um-item" data-act="lang"><span class="material-symbols-outlined">translate</span><span data-k="lang"></span><span class="um-val lang-seg" data-k="langval" aria-hidden="true"></span></button>
-        <button class="um-item" data-act="theme"><span class="material-symbols-outlined" data-k="themeic"></span><span data-k="theme"></span></button>
-        <div class="um-sep"></div>
-        ${(opts.extraItems||[]).map((it,i)=>`<button class="um-item" data-extra="${i}"><span class="material-symbols-outlined">${it.icon}</span><span data-k="extra${i}">${it.label}</span></button>`).join("")}
-        ${envLink ? `<a class="um-item um-env" href="${envLink}"><span class="material-symbols-outlined">${isPre ? "rocket_launch" : "science"}</span><span data-k="env"></span></a>` : ""}
-        ${envLink || (opts.extraItems||[]).length ? `<div class="um-sep"></div>` : ""}
-        <a class="um-item danger" href="/api/logout"><span class="material-symbols-outlined">logout</span><span data-k="logout"></span></a>
-      </div>`;
-    const trigger = mountEl.querySelector(".um-trigger");
-    const set = (k, v) => { const el = mountEl.querySelector(`[data-k="${k}"]`); if (el) el.textContent = v; };
-    function refresh() {
-      const dark = getTheme() === "dark";
-      set("profile", t("view_profile")); set("lang", t("language")); mountEl.querySelector('[data-k="langval"]').innerHTML = langSeg(getLang());
-      set("settings", t("settings"));
-      set("logout", t("logout")); set("env", t(isPre ? "show_prod" : "show_preprod")); set("themeic", dark ? "light_mode" : "dark_mode");
-      set("theme", dark ? t("theme_light") : t("theme_dark"));
-    }
-    refresh();
-    const _closeProfile = () => mountEl.classList.remove("open");
-    _registerPanel(_closeProfile);
-    trigger.onclick = (e) => {
-      e.stopPropagation();
-      const opening = !mountEl.classList.contains("open");
-      if (opening) _closeAll(_closeProfile);
-      mountEl.classList.toggle("open", opening);
-    };
-    document.addEventListener("click", (e) => { if (!mountEl.contains(e.target)) mountEl.classList.remove("open"); });
-    mountEl.querySelector('[data-act="lang"]').onclick = () => {
-      applyLang(getLang() === "fr" ? "en" : "fr"); refresh(); if (opts.onChange) opts.onChange("lang");
-    };
-    mountEl.querySelector('[data-act="theme"]').onclick = () => {
-      applyTheme(getTheme() === "dark" ? "light" : "dark"); refresh(); if (opts.onChange) opts.onChange("theme");
-    };
-    (opts.extraItems||[]).forEach((it,i)=>{
-      const btn=mountEl.querySelector(`[data-extra="${i}"]`);
-      if(btn) btn.onclick=()=>{ if(it.onclick) it.onclick(); mountEl.classList.remove("open"); };
-    });
-    mountEl._refreshExtra=function(items){
-      items.forEach((it,i)=>{ set("extra"+i, it.label); });
-    };
   }
 
   function userLink(user) {
@@ -974,155 +862,6 @@ const L2M = (function () {
       </span>
       ${n.read ? "" : `<span class="notif-dot"></span>`}
     </a>`;
-  }
-
-  // Cloche dans le header : compteur de non-lus + menu déroulant des récentes.
-  async function notifBell(mountEl) {
-    let unread = 0, open = false, primed = false, prepTimer = 0;
-    mountEl.innerHTML = `
-      <button class="nb-trigger icon-btn icon-only" aria-haspopup="true" aria-label="${esc(t("notifications"))}" title="${esc(t("notifications"))}">
-        <span class="material-symbols-outlined">notifications</span>
-      </button>
-      <div class="nb-pop" role="menu" hidden></div>`;
-    const trigger = mountEl.querySelector(".nb-trigger");
-    const pop = mountEl.querySelector(".nb-pop");
-
-    function paintBadge() {
-      mountEl.querySelector(".nb-badge")?.remove();
-      // Un import prêt à compléter compte comme une notification non lue.
-      const n = unread + bgUpload.ready().length;
-      if (n > 0) trigger.insertAdjacentHTML("beforeend",
-        `<span class="nb-badge">${n > 99 ? "99+" : n}</span>`);
-    }
-    async function refreshCount() {
-      const before = unread;
-      try { unread = (await api("GET", "/api/social/notifications/count")).unread; }
-      catch (e) { unread = 0; }
-      paintBadge();
-      // Une notification apparue pendant que l'utilisateur est ailleurs sur le
-      // site mérite un signal : un rendu dure 20 min, personne ne surveille la
-      // cloche. On ne signale que les fins de rendu — les interactions
-      // sociales n'ont pas à interrompre.
-      // Premier comptage = état au chargement : déjà annoncé (ou visible dans la
-      // cloche), le rejouer à chaque page faisait clignoter les toasts.
-      if (primed && unread > before) announceRenderDone();
-      primed = true;
-    }
-
-    let announced = new Set();
-    async function announceRenderDone() {
-      let d = { items: [] };
-      try { d = await api("GET", "/api/social/notifications?limit=5"); } catch (e) { return; }
-      for (const n of d.items) {
-        if ((n.type !== "render_done" && n.type !== "video_done")
-            || n.read || announced.has(n.id)) continue;
-        announced.add(n.id);
-        renderToast(n);
-      }
-    }
-
-    function renderToast(n) {
-      const dict = TXT[LANG()] || TXT.fr;
-      const video = n.type === "video_done";
-      const who = (n.subtitle ? n.subtitle + " — " : "") + n.title;
-      showToast({ icon: video ? "movie" : "check_circle",
-        title: (video ? dict.notif_vdone_msg : dict.notif_done_msg)(who),
-        sub: t("notif_done_cta"), href: `/app/album/${encodeURIComponent(n.slug)}` });
-    }
-    async function loadPop() {
-      pop.innerHTML = `
-        <div class="nb-head"><b>${t("notifications")}</b>
-          <button class="nb-markall">${t("notif_mark_all")}</button></div>
-        <div class="nb-uploads"></div>
-        <div class="nb-list"><div class="soc-empty">…</div></div>
-        <a class="nb-all" href="/notifications">${t("notif_see_all")}</a>`;
-      let d = { items: [] };
-      try { d = await api("GET", "/api/social/notifications?limit=8"); } catch (e) {}
-      paintUploads();
-      // Préparation en cours : on rafraîchit l'avancement tant que le panneau est ouvert.
-      clearTimeout(prepTimer);
-      if (d.items.some(n => n.prep && n.prep.state === "running"))
-        prepTimer = setTimeout(() => { if (open) loadPop(); }, 8000);
-      const list = pop.querySelector(".nb-list");
-      list.innerHTML = d.items.length ? d.items.map(notifItem).join("")
-        : `<div class="soc-empty">${t("notif_empty")}</div>`;
-      loadArtistThumbs(list);
-      pop.querySelector(".nb-markall").onclick = async (e) => {
-        e.preventDefault(); e.stopPropagation();
-        try { unread = (await api("POST", "/api/social/notifications/read", { all: true })).unread; }
-        catch (e) {}
-        paintBadge();
-        // Un rappel de brouillon reste non lu : il n'est pas « lisible », seule
-        // la fin (ou la suppression) de l'import le fait disparaître.
-        list.querySelectorAll(".notif-item:not(.notif-draft):not(.notif-render)").forEach(el => {
-          el.classList.remove("unread"); el.querySelector(".notif-dot")?.remove();
-        });
-      };
-      list.querySelectorAll(".notif-item").forEach(el => {
-        const id = parseInt(el.dataset.id, 10);
-        if (!Number.isInteger(id)) return;
-        el.addEventListener("click", () => {
-          api("POST", "/api/social/notifications/read", { ids: [id] }).catch(() => {});
-        });
-      });
-    }
-    // Envois de vidéo en cours (côté navigateur) : en tête de liste, comme un
-    // rendu ; un clic reprend un envoi en pause, sinon ouvre l'album.
-    function paintUploads() {
-      const box = pop.querySelector(".nb-uploads"); if (!box) return;
-      // Simple progression : seuls les pourcentages changent, sinon l'entrée
-      // serait recréée à chaque morceau et se déroberait sous le clic.
-      const key = bgUpload.ready().map(r => r.token).join() + "|" + bgUpload.jobs().map(j => j.job.id + j.state).join();
-      if (box.dataset.key === key) {
-        bgUpload.jobs().forEach(({ job, frac }) => {
-          const el = box.querySelector(`[data-up="${CSS.escape(job.id)}"] .notif-fmt`);
-          if (el) el.textContent = Math.floor(frac * 100) + " %";
-        });
-        return;
-      }
-      box.dataset.key = key;
-      box.innerHTML = bgUpload.ready().map(r => `<a class="notif-item notif-render" href="${esc(r.href)}">
-          <span class="notif-ic material-symbols-outlined">library_add</span>
-          <span class="notif-body">
-            <span class="notif-draft-tag"><span class="material-symbols-outlined">task_alt</span>${esc(t("up_tag_import"))}</span>
-            <span class="notif-reason">${esc(t("up_import_ready"))}</span>
-            <span class="notif-post">${esc(r.title)}</span>
-          </span>
-        </a>`).join("") + bgUpload.jobs().map(({ job, frac, state }) => {
-        const msg = state === "perm" ? t("up_perm") : state === "error" ? t("up_err")
-                  : state === "save" ? t("up_saving") : t("up_msg");
-        const imp = job.kind === "import";
-        const href = imp ? `/?import=${job.token}` : `/app/album/${encodeURIComponent(job.slug)}`;
-        return `<a class="notif-item notif-render" href="${href}" data-up="${esc(job.id)}" data-st="${state}">
-          <span class="notif-ic material-symbols-outlined">${state === "send" || state === "save" ? "upload" : "pause_circle"}</span>
-          <span class="notif-body">
-            <span class="notif-draft-tag"><span class="material-symbols-outlined">upload</span>${esc(t(imp ? "up_tag_import" : "up_tag"))}<span class="notif-fmt">${Math.floor(frac * 100)} %</span></span>
-            <span class="notif-reason">${esc(msg)}</span>
-            <span class="notif-post">${esc(job.title)}${job.subtitle ? " · " + esc(job.subtitle) : ""}</span>
-          </span>
-        </a>`;
-      }).join("");
-      box.querySelectorAll("[data-st=perm],[data-st=error]").forEach(a => a.onclick = (e) => {
-        e.preventDefault(); bgUpload.resume(a.dataset.up);
-      });
-    }
-    bgUpload.subscribe(() => { paintBadge(); if (open) paintUploads(); });
-
-    const _closeNotifs = () => { open = false; mountEl.classList.remove("open"); pop.hidden = true; };
-    _registerPanel(_closeNotifs);
-    trigger.onclick = (e) => {
-      e.stopPropagation();
-      open = !open;
-      if (open) _closeAll(_closeNotifs);
-      mountEl.classList.toggle("open", open); pop.hidden = !open;
-      if (open) loadPop();
-    };
-    document.addEventListener("click", (e) => {
-      if (!mountEl.contains(e.target)) { open = false; mountEl.classList.remove("open"); pop.hidden = true; }
-    });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") _closeNotifs(); });
-    await refreshCount();
-    return { refresh: refreshCount };
   }
 
   /* ---------------- Widget commentaires ---------------- */
@@ -1667,8 +1406,8 @@ const L2M = (function () {
 
   return {
     t, esc, avatar, userLink, poster, profiles, timeAgo, loginUrl, me,
-    likeButton, followButton, roleBadge, entityHref, comments, userMenu,
-    notifBell, notifItem, bgUpload, prepLabel, prepPct, showToast, loadArtistThumbs, autocomplete, LANG,
+    likeButton, followButton, roleBadge, entityHref, comments,
+    notifItem, bgUpload, prepLabel, prepPct, showToast, loadArtistThumbs, autocomplete, LANG,
     getTheme, applyTheme, getLang, applyLang, initHeader, initFooter,
   };
 })();

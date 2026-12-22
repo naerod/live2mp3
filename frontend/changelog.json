@@ -2,9 +2,49 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.39.4",
+      "date": "2026-12-22",
+      "title": { "fr": "Artistes cliquables", "en": "Clickable artists" },
+      "fr": ["Album trié par artiste : le nom de chaque artiste ouvre sa page"],
+      "en": ["Albums sorted by artist: each artist name opens its page"]
+    },
+    {
+      "v": "1.39.3",
+      "date": "2026-12-14",
+      "title": {
+        "fr": "Téléchargements communs",
+        "en": "Shared downloads"
+      },
+      "fr": [
+        "Pochette et traycard à imprimer (PDF), archives des visuels et de la sélection : même module que Libraery (noms de fichiers accentués corrects dans tous les navigateurs)"
+      ],
+      "en": [
+        "Printable cover and tray card (PDF), artwork and selection archives: same module as Libraery (accented file names correct in every browser)"
+      ]
+    },
+    {
+      "v": "1.39.2",
+      "date": "2026-12-14",
+      "title": {
+        "fr": "Barre du haut commune",
+        "en": "Shared top bar"
+      },
+      "fr": [
+        "La barre du haut est maintenant celle de tous les sites naerod, au même aspect qu’avant.",
+        "Elle est présente sur toutes les pages, avec le pied de page légal et le badge de version communs."
+      ],
+      "en": [
+        "The top bar is now the one shared by all naerod sites, with the same look as before.",
+        "It is on every page, with the shared legal footer and version badge."
+      ]
+    },
+    {
       "v": "1.39",
       "date": "2026-12-14",
-      "title": { "fr": "Passerelle vers Libraery", "en": "Link to Libraery" },
+      "title": {
+        "fr": "Passerelle vers Libraery",
+        "en": "Link to Libraery"
+      },
       "fr": [
         "Un bouton en bas à droite ouvre Libraery, la bibliothèque des albums studio, sans se reconnecter.",
         "Le badge de version suit le modèle commun des sites naerod."

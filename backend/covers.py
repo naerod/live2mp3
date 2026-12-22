@@ -32,7 +32,7 @@ from .auth import current_identity, require_gestionnaire, require_user
 from . import db as _db
 from .db import _APP_ENV as APP_ENV, get_conn
 from .manifest import PROJECTS_DIR, Manifest
-from .printable import cover_pdf, traycard_pdf
+from naerod_kit.downloads import cover_pdf, traycard_pdf
 from . import thumbs
 from .social import (
     _album_exists,

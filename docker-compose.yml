@@ -9,7 +9,9 @@ services:
       - internal
 
   app:
-    build: .
+    build:
+      context: .
+      ssh: ["default=/root/.ssh/naerod-ui-deploy"]
     image: live2mp3${ENV_SUFFIX}:latest
     container_name: live2mp3${ENV_SUFFIX}-app
     restart: unless-stopped
@@ -38,7 +40,9 @@ services:
       - redis
 
   worker:
-    build: .
+    build:
+      context: .
+      ssh: ["default=/root/.ssh/naerod-ui-deploy"]
     image: live2mp3${ENV_SUFFIX}:latest
     container_name: live2mp3${ENV_SUFFIX}-worker
     restart: unless-stopped

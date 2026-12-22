@@ -28,7 +28,12 @@
   --nrd-on-accent:#0d0f13;
   --nrd-danger:var(--down);
   --nrd-gold:var(--run);
+  /* Barre commune <naerod-header> au gabarit de l'ancienne barre live2mp3 (pleine largeur, 70 px). */
+  --nrd-header-height:70px;
+  --nrd-header-pad:22px;
+  --nrd-header-max:none;
 }
+@media (max-width:768px){:root{--nrd-header-pad:14px}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);
   font-family:"Google Sans",system-ui,sans-serif;font-optical-sizing:auto;

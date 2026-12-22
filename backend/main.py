@@ -81,7 +81,7 @@ from .covers import (
     traycard_file,
     zip_basename,
 )
-from .printable import cover_pdf, traycard_pdf
+from naerod_kit.downloads import cover_pdf, traycard_pdf
 from .social import (
     router as social_router,
     _album_exists,
@@ -160,7 +160,7 @@ def purge_stale_tempfiles(max_age_s: float = 6 * 3600, root: str | None = None) 
     root = Path(root or tempfile.gettempdir())
     now = time.time()
     removed = 0
-    for pat in ("l2m_art_*.zip", "l2m_bulk_*.zip", "bundle-*"):
+    for pat in ("l2m_art_*.zip", "l2m_bulk_*.zip", "nrd_*.zip", "bundle-*"):
         for p in root.glob(pat):
             try:
                 if now - p.stat().st_mtime < max_age_s:
@@ -1006,15 +1006,8 @@ def download_artwork(slug: str, identity: dict = Depends(require_user)) -> FileR
                     entries.append((src, f"{slug}-{kind}{win['cover_ext']}"))
     if not entries:
         raise HTTPException(404, "aucun visuel pour cet album")
-    fd, tmp = tempfile.mkstemp(prefix="l2m_art_", suffix=".zip")
-    os.close(fd)
-    # ZIP_STORED : des JPEG/PNG déjà compressés, deflate ne gagnerait rien.
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as z:
-        for src, arc in entries:
-            z.write(src, arc)
-    return FileResponse(tmp, media_type="application/zip",
-                        filename=f"{slug}-visuels.zip",
-                        background=BackgroundTask(os.remove, tmp))
+    from naerod_kit.downloads import zip_response
+    return zip_response(entries, f"{slug}-visuels.zip")
 
 
 @app.get("/download/{slug}/cover")
@@ -1171,15 +1164,8 @@ def download_bulk(kind: str = "mp3",
         raise HTTPException(404, f"aucun album téléchargeable ({kind})")
 
     purge_stale_tempfiles()
-    fd, tmp = tempfile.mkstemp(prefix="l2m_bulk_", suffix=".zip")
-    os.close(fd)
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as z:
-        for src, arc in entries:
-            z.write(src, arc)
-
-    name = f"live2mp3_selection_{kind}_{len(entries)}.zip"
-    return FileResponse(tmp, media_type="application/zip", filename=name,
-                        background=BackgroundTask(os.remove, tmp))
+    from naerod_kit.downloads import zip_response
+    return zip_response(entries, f"live2mp3_selection_{kind}_{len(entries)}.zip")
 
 
 # --- Gestion d'album (niveau gestionnaire) --------------------------------
@@ -1624,6 +1610,21 @@ def pwa_service_worker():
     # Portée racine : le service worker doit être servi depuis « / ».
     return FileResponse(FRONTEND / "sw.js", media_type="text/javascript",
                         headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+
+# Identifiant Umami par environnement : plus en dur dans le HTML (sinon chaque
+# promotion prod rouvrait des conflits de merge). UMAMI_WEBSITE_ID l'emporte.
+_UMAMI_IDS = {"prod": "26576793-838d-4d92-b799-db40d1c23751",
+              "preprod": "d1359ac2-4b3b-4f2a-8b2a-8409690cd76a"}
+
+
+@app.get("/umami.js", include_in_schema=False)
+def umami_loader() -> Response:
+    wid = os.environ.get("UMAMI_WEBSITE_ID") or _UMAMI_IDS.get(APP_ENV, "")
+    js = ("(function(){var s=document.createElement('script');s.defer=true;"
+          "s.src='https://umami.naerod.com/s.js';"
+          f"s.setAttribute('data-website-id','{wid}');document.head.appendChild(s)}})();") if wid else ""
+    return Response(js, media_type="text/javascript", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/app", response_class=HTMLResponse)
