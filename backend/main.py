@@ -1612,6 +1612,21 @@ def pwa_service_worker():
                         headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
 
 
+# Identifiant Umami par environnement : plus en dur dans le HTML (sinon chaque
+# promotion prod rouvrait des conflits de merge). UMAMI_WEBSITE_ID l'emporte.
+_UMAMI_IDS = {"prod": "26576793-838d-4d92-b799-db40d1c23751",
+              "preprod": "d1359ac2-4b3b-4f2a-8b2a-8409690cd76a"}
+
+
+@app.get("/umami.js", include_in_schema=False)
+def umami_loader() -> Response:
+    wid = os.environ.get("UMAMI_WEBSITE_ID") or _UMAMI_IDS.get(APP_ENV, "")
+    js = ("(function(){var s=document.createElement('script');s.defer=true;"
+          "s.src='https://umami.naerod.com/s.js';"
+          f"s.setAttribute('data-website-id','{wid}');document.head.appendChild(s)}})();") if wid else ""
+    return Response(js, media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/app", response_class=HTMLResponse)
 def tool() -> HTMLResponse:
     idx = FRONTEND / "index.html"

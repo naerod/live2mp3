@@ -243,7 +243,7 @@
       <div class="artist-group" role="group" aria-label="${esc(label)}">
         <div class="artist-sep">
           <span class="artist-bar"></span>
-          <span class="artist-name">${esc(label)}</span>
+          <span class="artist-name">${o && o.sort === "artist" ? entLink(items.find((x) => (x.entities || []).some((e) => e.type === "artist" && e.label === label)) || items[0], "artist", label) : esc(label)}</span>
           <span class="artist-bar"></span>
         </div>
         <div class="albums">${items.map(cardFn).join("")}</div>

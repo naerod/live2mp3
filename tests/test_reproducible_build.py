@@ -24,4 +24,5 @@ def test_requirements_tous_epingles():
     for line in (ROOT / "requirements.txt").read_text().splitlines():
         line = line.strip()
         if line and not line.startswith("#"):
-            assert re.match(r"^[A-Za-z0-9_.\-\[\]]+==[0-9][\w.]*$", line), line
+            # PyPI : ==x.y.z ; naerod-kit (dépôt privé) : tag git py-vX.Y.Z
+            assert re.match(r"^[\w.\-\[\]]+(==[0-9][\w.]*| @ git\+ssh://\S+@py-v\d+\.\d+\.\d+#subdirectory=py)$", line), line

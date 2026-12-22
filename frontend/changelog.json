@@ -2,6 +2,13 @@
   "_comment": "SOURCE DE VÉRITÉ UNIQUE du changelog live2mp3. Servi tel quel à /static/changelog.json et rendu par changelog.html. À chaque nouvelle version du site, AJOUTER une entrée EN TÊTE de 'versions' (fr + en). Ne dupliquer nulle part ailleurs.",
   "versions": [
     {
+      "v": "1.39.4",
+      "date": "2026-12-22",
+      "title": { "fr": "Artistes cliquables", "en": "Clickable artists" },
+      "fr": ["Album trié par artiste : le nom de chaque artiste ouvre sa page"],
+      "en": ["Albums sorted by artist: each artist name opens its page"]
+    },
+    {
       "v": "1.39.3",
       "date": "2026-12-14",
       "title": {
